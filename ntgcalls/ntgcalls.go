@@ -146,6 +146,10 @@ func handleLogs(message C.ntg_log_message, _ unsafe.Pointer) {
 	switch message.level {
 	case C.NTG_LOG_ERROR:
 		utils.Log.Error(text)
+	case C.NTG_LOG_WARNING:
+		if message.source == C.NTG_LOG_SOURCE_SELF {
+			utils.Log.Warn(text)
+		}
 	}
 }
 
@@ -223,7 +227,7 @@ func handleFrames(handle *C.ntg_instance, chatID C.int64_t, streamMode C.ntg_str
 	goFrames := make([]Frame, len(raw))
 	for i, rawFrame := range raw {
 		goFrames[i] = Frame{
-			SSRC: uint32(rawFrame.ssrc),
+			SSRC: int64(rawFrame.ssrc),
 			Data: C.GoBytes(unsafe.Pointer(rawFrame.data), C.int(rawFrame.data_len)),
 			FrameData: FrameData{
 				AbsoluteCaptureTimestampMs: int64(rawFrame.frame_data.absolute_capture_timestamp_ms),
@@ -395,6 +399,8 @@ func (c *Client) GetConnectionMode(chatID int64) (ConnectionMode, error) {
 		return 0, err
 	}
 	switch buffer {
+	case C.NTG_CONNECTION_MODE_NONE:
+		return NoneConnection, nil
 	case C.NTG_CONNECTION_MODE_RTC:
 		return RTCConnection, nil
 	case C.NTG_CONNECTION_MODE_STREAM:
@@ -402,7 +408,7 @@ func (c *Client) GetConnectionMode(chatID int64) (ConnectionMode, error) {
 	case C.NTG_CONNECTION_MODE_RTMP:
 		return RTMPConnection, nil
 	default:
-		return ConnectionMode(0), fmt.Errorf("unknown connection mode")
+		return NoneConnection, fmt.Errorf("unknown connection mode")
 	}
 }
 

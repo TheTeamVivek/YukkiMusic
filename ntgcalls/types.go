@@ -67,7 +67,8 @@ const (
 )
 
 const (
-	RTCConnection ConnectionMode = iota
+	NoneConnection ConnectionMode = iota
+	RTCConnection
 	StreamConnection
 	RTMPConnection
 )
@@ -175,7 +176,7 @@ type MediaInfo struct {
 }
 
 type Frame struct {
-	SSRC      uint32
+	SSRC      int64
 	Data      []byte
 	FrameData FrameData
 }

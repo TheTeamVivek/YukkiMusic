@@ -280,12 +280,14 @@ func (r *Room) play() error {
 
 	r.mu.RLock()
 	ass := r.Assistant
-	desc := getMediaDescription(r.filePath, r.offset, r.speed, r.track.Video)
+	filePath, offset, speed, isVideo := r.filePath, r.offset, r.speed, r.track != nil && r.track.Video
 	r.mu.RUnlock()
 
 	if ass == nil || ass.Ntg == nil {
 		return ErrRoomClosed
 	}
+
+	desc := getMediaDescription(filePath, offset, speed, isVideo)
 
 	if err := ass.Ntg.Play(r.ChatID, desc); err != nil {
 		return err
@@ -304,16 +306,37 @@ func (r *Room) play() error {
 
 // Media pipeline
 
-// getMediaDescription builds an ntgcalls MediaDescription for a local file
-// or remote stream, applying start offset, speed, and native passthrough where supported.
-func getMediaDescription(
-	url string,
-	pos int,
-	speed float64,
-	isVideo bool,
-) ntgcalls.MediaDescription {
+// getMediaDescription builds the ntgcalls media description for one track.
+// Local files are probed so supported codecs can play straight from the file;
+// remote streams and altered playback (seek or speed) go through ffmpeg.
+func getMediaDescription(url string, pos int, speed float64, isVideo bool) ntgcalls.MediaDescription {
+	p := newMediaPipeline(url, pos, speed, isVideo)
+
+	desc := ntgcalls.MediaDescription{Microphone: p.audio()}
+	if p.hasVideo() {
+		desc.Camera = p.video()
+	}
+	return desc
+}
+
+// mediaPipeline caches everything the audio and video builders need so the
+// input is probed only once per (re)start.
+type mediaPipeline struct {
+	url         string
+	pos         int
+	speed       float64
+	isVideo     bool
+	isRemote    bool
+	baseCmd     string
+	mediaInfo   *ntgcalls.MediaInfo
+	remoteVideo *videoStreamInfo
+}
+
+// newMediaPipeline clamps the speed, probes the input, and prebuilds the
+// ffmpeg input prefix used by the shell-based fallbacks.
+func newMediaPipeline(url string, pos int, speed float64, isVideo bool) mediaPipeline {
 	speed = min(max(speed, minSpeed), maxSpeed)
-	isRemote := isStreamURL(url)
+	isRemote := strings.HasPrefix(url, "http://") || strings.HasPrefix(url, "https://")
 
 	var mediaInfo *ntgcalls.MediaInfo
 	if !isRemote {
@@ -327,74 +350,81 @@ func getMediaDescription(
 		remoteVideo = probeVideoStream(url)
 	}
 
-	baseCmd := buildFFmpegInputCmd(url, pos, isRemote)
-	audio := getAudioPipeline(baseCmd, url, pos, speed, isRemote, mediaInfo)
-
-	hasNoVideo := (mediaInfo != nil && mediaInfo.Video == nil) ||
-		(remoteVideo != nil && remoteVideo.audioOnly)
-	if !isVideo || hasNoVideo {
-		return ntgcalls.MediaDescription{
-			Microphone: audio,
-		}
-	}
-
-	return ntgcalls.MediaDescription{
-		Microphone: audio,
-		Camera:     getVideoPipeline(baseCmd, url, pos, speed, isRemote, mediaInfo, remoteVideo),
-	}
-}
-
-func buildFFmpegInputCmd(url string, pos int, isRemote bool) string {
-	var b strings.Builder
-	b.WriteString("ffmpeg ")
+	reconnect := ""
 	if isRemote {
-		b.WriteString("-reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 5 ")
+		reconnect = "-reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 5 "
 	}
+	seek := ""
 	if pos > 0 {
-		b.WriteString("-ss ")
-		b.WriteString(strconv.Itoa(pos))
-		b.WriteByte(' ')
+		seek = fmt.Sprintf("-ss %d ", pos)
 	}
-	b.WriteString("-v error -i ")
-	b.WriteString(shellQuote(url))
-	b.WriteByte(' ')
-	return b.String()
+
+	return mediaPipeline{
+		url:      url,
+		pos:      pos,
+		speed:    speed,
+		isVideo:  isVideo,
+		isRemote: isRemote,
+		baseCmd: fmt.Sprintf(
+			"ffmpeg %s%s-v error -i '%s' ",
+			reconnect, seek, strings.ReplaceAll(url, "'", `'\''`),
+		),
+		mediaInfo:   mediaInfo,
+		remoteVideo: remoteVideo,
+	}
 }
 
-// getAudioPipeline uses ntgcalls MediaSourceFile + FormatAuto for supported
-// local files at normal speed from position 0, Ogg/Opus passthrough when seeked
-// at 1.0x speed, or decoded 48 kHz PCM otherwise.
-func getAudioPipeline(
-	baseCmd string,
-	url string,
-	pos int,
-	speed float64,
-	isRemote bool,
-	mediaInfo *ntgcalls.MediaInfo,
-) *ntgcalls.AudioDescription {
-	bitrate := audioBitrate
+// hasVideo reports whether a camera stream should be sent. A container without
+// a video stream, or a probe that found only audio, means audio-only playback.
+func (p mediaPipeline) hasVideo() bool {
+	if !p.isVideo {
+		return false
+	}
+	if p.mediaInfo != nil {
+		return p.mediaInfo.Video != nil
+	}
+	if p.remoteVideo != nil {
+		return !p.remoteVideo.audioOnly
+	}
+	return true // probe failed; still try to decode video
+}
 
-	if !isRemote && mediaInfo != nil && mediaInfo.Audio != nil && mediaInfo.Audio.Supported {
-		channels := uint8(audioChannels)
-		if mediaInfo.Audio.Channels == 1 {
-			channels = 1
-		}
-		if pos == 0 && speed == 1.0 {
+// audio returns the audio source for this track. A supported local file at
+// 0:00 and 1.0x uses MediaSourceFile + FormatAuto so ntgcalls reads it
+// directly; Ogg/Opus at 1.0x is remuxed; anything else is decoded to 48 kHz
+// PCM, with atempo applied when speed is not 1.0x.
+func (p mediaPipeline) audio() *ntgcalls.AudioDescription {
+	bitrate := audioBitrate
+	local := !p.isRemote && p.mediaInfo != nil &&
+		p.mediaInfo.Audio != nil && p.mediaInfo.Audio.Supported
+
+	channels := uint8(audioChannels)
+	if local && p.mediaInfo.Audio.Channels == 1 {
+		channels = 1
+	}
+
+	if p.speed == 1.0 {
+		if local && p.pos == 0 {
 			format := ntgcalls.FormatAuto
 			return &ntgcalls.AudioDescription{
 				MediaSource:  ntgcalls.MediaSourceFile,
-				Input:        url,
+				Input:        p.url,
 				SampleRate:   audioSampleRate,
 				ChannelCount: channels,
 				Bitrate:      &bitrate,
 				Format:       &format,
 			}
 		}
-		if speed == 1.0 && mediaInfo.Audio.Passthrough {
+
+		passthrough := local && p.mediaInfo.Audio.Passthrough
+		if p.isRemote {
+			passthrough = hasMediaExt(p.url, ".opus", ".ogg")
+		}
+		if passthrough {
 			format := ntgcalls.FormatOgg
 			return &ntgcalls.AudioDescription{
 				MediaSource:  ntgcalls.MediaSourceShell,
-				Input:        baseCmd + "-vn -sn -dn -c:a copy -f ogg pipe:1",
+				Input:        p.baseCmd + "-vn -sn -dn -c:a copy -f ogg pipe:1",
 				SampleRate:   audioSampleRate,
 				ChannelCount: channels,
 				Format:       &format,
@@ -402,114 +432,94 @@ func getAudioPipeline(
 		}
 	}
 
-	if isRemote && speed == 1.0 && hasMediaExt(url, ".opus") {
-		format := ntgcalls.FormatOgg
-		return &ntgcalls.AudioDescription{
-			MediaSource:  ntgcalls.MediaSourceShell,
-			Input:        baseCmd + "-vn -sn -dn -c:a copy -f ogg pipe:1",
-			SampleRate:   audioSampleRate,
-			ChannelCount: audioChannels,
-			Format:       &format,
-		}
-	}
-
 	format := ntgcalls.FormatPCM
 	var filterArg string
-	if speed != 1.0 {
-		filterArg = "-filter:a \"atempo=" + strconv.FormatFloat(speed, 'f', 2, 64) + "\" "
+	if p.speed != 1.0 {
+		filterArg = "-filter:a \"atempo=" + strconv.FormatFloat(p.speed, 'f', 2, 64) + "\" "
 	}
 	return &ntgcalls.AudioDescription{
 		MediaSource: ntgcalls.MediaSourceShell,
 		Input: fmt.Sprintf(
 			"%s-vn -sn -dn %s-f s16le -ac %d -ar %d pipe:1",
-			baseCmd, filterArg, audioChannels, audioSampleRate,
+			p.baseCmd, filterArg, channels, audioSampleRate,
 		),
 		SampleRate:   audioSampleRate,
-		ChannelCount: audioChannels,
+		ChannelCount: channels,
 		Bitrate:      &bitrate,
 		Format:       &format,
 	}
 }
 
-// getVideoPipeline uses ntgcalls MediaSourceFile + FormatAuto for supported
-// local files at normal speed from position 0, Matroska passthrough when
-// forwardable at 1.0x speed, or scaled raw I420 video otherwise.
-func getVideoPipeline(
-	baseCmd string,
-	url string,
-	pos int,
-	speed float64,
-	isRemote bool,
-	mediaInfo *ntgcalls.MediaInfo,
-	remoteVideo *videoStreamInfo,
-) *ntgcalls.VideoDescription {
-	if !isRemote && mediaInfo != nil && mediaInfo.Video != nil {
-		v := mediaInfo.Video
+// video returns the camera source for this track. A supported local file at
+// 0:00 and 1.0x uses MediaSourceFile + FormatAuto so ntgcalls reads it
+// directly; 1.0x inputs that can be copied are remuxed to Matroska; anything
+// else is decoded, scaled, and sent as raw I420.
+func (p mediaPipeline) video() *ntgcalls.VideoDescription {
+	if !p.isRemote && p.mediaInfo != nil && p.mediaInfo.Video != nil {
+		v := p.mediaInfo.Video
 		w, h := clampVideoDimensions(int(v.Width), int(v.Height))
 		fps := clampVideoFPS(v.FrameRate)
 
-		if pos == 0 && speed == 1.0 && v.Supported {
+		if p.pos == 0 && p.speed == 1.0 && v.Supported {
 			format := ntgcalls.FormatAuto
 			return &ntgcalls.VideoDescription{
 				MediaSource: ntgcalls.MediaSourceFile,
-				Input:       url,
+				Input:       p.url,
 				Width:       int16(w),
 				Height:      int16(h),
 				FPS:         uint8(fps),
 				Format:      &format,
 			}
 		}
-		if speed == 1.0 && v.Passthrough &&
+		if p.speed == 1.0 && v.Passthrough &&
 			v.Width > 0 && v.Height > 0 &&
 			int(v.Width) <= defaultVideoWidth && int(v.Height) <= defaultVideoHeight {
-			format := ntgcalls.FormatMatroska
-			return &ntgcalls.VideoDescription{
-				MediaSource: ntgcalls.MediaSourceShell,
-				Input:       baseCmd + "-an -sn -dn -c:v copy -f matroska pipe:1",
-				Width:       int16(v.Width),
-				Height:      int16(v.Height),
-				FPS:         uint8(fps),
-				Format:      &format,
-			}
+			return p.matroskaVideo(int(v.Width), int(v.Height), fps)
 		}
-		return buildRawVideoDescription(baseCmd, w, h, defaultVideoFPS, speed)
+		return p.rawVideo(w, h, defaultVideoFPS)
 	}
 
-	if remoteVideo != nil && speed == 1.0 && remoteVideo.canPassthrough() {
-		format := ntgcalls.FormatMatroska
-		fps := remoteVideo.fps
+	if p.remoteVideo != nil && p.speed == 1.0 && p.remoteVideo.canPassthrough() {
+		fps := p.remoteVideo.fps
 		if fps <= 0 {
 			fps = defaultVideoFPS
 		}
-		return &ntgcalls.VideoDescription{
-			MediaSource: ntgcalls.MediaSourceShell,
-			Input:       baseCmd + "-an -sn -dn -c:v copy -f matroska pipe:1",
-			Width:       int16(remoteVideo.width),
-			Height:      int16(remoteVideo.height),
-			FPS:         uint8(fps),
-			Format:      &format,
-		}
+		return p.matroskaVideo(p.remoteVideo.width, p.remoteVideo.height, fps)
 	}
 
 	var srcW, srcH int
-	if remoteVideo != nil {
-		srcW, srcH = remoteVideo.width, remoteVideo.height
+	if p.remoteVideo != nil {
+		srcW, srcH = p.remoteVideo.width, p.remoteVideo.height
 	}
 	w, h := clampVideoDimensions(srcW, srcH)
-	return buildRawVideoDescription(baseCmd, w, h, defaultVideoFPS, speed)
+	return p.rawVideo(w, h, defaultVideoFPS)
 }
 
-func buildRawVideoDescription(baseCmd string, w, h, fps int, speed float64) *ntgcalls.VideoDescription {
+// matroskaVideo remuxes the input to Matroska without re-encoding.
+func (p mediaPipeline) matroskaVideo(w, h, fps int) *ntgcalls.VideoDescription {
+	format := ntgcalls.FormatMatroska
+	return &ntgcalls.VideoDescription{
+		MediaSource: ntgcalls.MediaSourceShell,
+		Input:       p.baseCmd + "-an -sn -dn -c:v copy -f matroska pipe:1",
+		Width:       int16(w),
+		Height:      int16(h),
+		FPS:         uint8(fps),
+		Format:      &format,
+	}
+}
+
+// rawVideo decodes and scales the input to the target raw I420 frame size.
+func (p mediaPipeline) rawVideo(w, h, fps int) *ntgcalls.VideoDescription {
 	filter := fmt.Sprintf("scale=%d:%d", w, h)
-	if speed != 1.0 {
-		filter = fmt.Sprintf("setpts=%.4f*PTS,%s", 1.0/speed, filter)
+	if p.speed != 1.0 {
+		filter = fmt.Sprintf("setpts=%.4f*PTS,%s", 1.0/p.speed, filter)
 	}
 	format := ntgcalls.FormatI420
 	return &ntgcalls.VideoDescription{
 		MediaSource: ntgcalls.MediaSourceShell,
 		Input: fmt.Sprintf(
 			"%s-an -sn -dn -filter:v %q -f rawvideo -r %d -pix_fmt yuv420p pipe:1",
-			baseCmd, filter, fps,
+			p.baseCmd, filter, fps,
 		),
 		Width:  int16(w),
 		Height: int16(h),
@@ -518,6 +528,8 @@ func buildRawVideoDescription(baseCmd string, w, h, fps int, speed float64) *ntg
 	}
 }
 
+// clampVideoDimensions fits w/h within the 1280x720 default and rounds both
+// dimensions down to an even number, which raw I420 requires.
 func clampVideoDimensions(w, h int) (int, int) {
 	if w <= 0 || h <= 0 {
 		return defaultVideoWidth, defaultVideoHeight
@@ -538,6 +550,8 @@ func clampVideoDimensions(w, h int) (int, int) {
 	return w, h
 }
 
+// clampVideoFPS rounds to the nearest whole frame rate and caps it at the
+// default, so a probe or copy path can't ask for an unsupported FPS.
 func clampVideoFPS(fps float64) int {
 	if fps <= 0 {
 		return defaultVideoFPS
@@ -683,14 +697,4 @@ func hasMediaExt(path string, exts ...string) bool {
 		}
 	}
 	return false
-}
-
-// isStreamURL reports whether path points to a remote HTTP(S) stream.
-func isStreamURL(path string) bool {
-	return strings.HasPrefix(path, "http://") ||
-		strings.HasPrefix(path, "https://")
-}
-
-func shellQuote(value string) string {
-	return "'" + strings.ReplaceAll(value, "'", `'\''`) + "'"
 }
