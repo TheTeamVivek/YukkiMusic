@@ -197,7 +197,12 @@ func (r *Room) assistant() *Assistant {
 
 // playback reads the stream status from ntgcalls.
 func (r *Room) playback() Playback {
-	ass := r.assistant()
+	return r.playbackWith(r.assistant())
+}
+
+// playbackWith reads the stream status from ntgcalls using ass without
+// acquiring r.mu, so callers already holding r.mu can check playback safely.
+func (r *Room) playbackWith(ass *Assistant) Playback {
 	if ass == nil || ass.Ntg == nil {
 		return PlaybackIdle
 	}

@@ -55,7 +55,7 @@ func (r *Room) Play(t *state.Track, path string, force ...bool) error {
 	forcePlay := len(force) > 0 && force[0]
 
 	r.mu.Lock()
-	if !forcePlay && r.track != nil && r.playback() != PlaybackIdle {
+	if !forcePlay && r.track != nil && r.playbackWith(r.Assistant) != PlaybackIdle {
 		r.queue.push(t)
 		r.mu.Unlock()
 		return nil
@@ -219,7 +219,7 @@ func (r *Room) Seek(seconds int) error {
 	newPos = max(newPos, 0)
 
 	prevOffset, prevAnchor := r.offset, r.anchor
-	wasMuted := r.playback() == PlaybackMuted
+	wasMuted := r.playbackWith(r.Assistant) == PlaybackMuted
 	r.offset, r.anchor = newPos, time.Now()
 	r.mu.Unlock()
 
