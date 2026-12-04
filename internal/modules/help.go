@@ -18,6 +18,7 @@
 package modules
 
 import (
+	"cmp"
 	"fmt"
 	"html"
 	"strings"
@@ -75,26 +76,17 @@ func helpHandler(c *td.Client, m *td.Message) error {
 // help menu it links the support chat.
 func helpRich(chatID int64, key string) *td.InputRichMessage {
 	var args locales.Arg
-
 	if key == "help_main" {
-		support := config.SupportChat
-		if support == "" {
-			support = config.SupportChannel
-		}
-		if support == "" {
-			support = "https://t.me/TheTeamVk"
-		}
+		support := cmp.Or(config.SupportChat, config.SupportChannel, "https://t.me/TheTeamVk")
 		args = locales.Arg{"support": html.EscapeString(support)}
 	}
 
-	text := F(chatID, key, args)
-
 	return &td.InputRichMessage{
-		Source: &td.RichMessageSourceHtml{Text: text},
+		Source: &td.RichMessageSourceHtml{Text: F(chatID, key, args)},
 	}
 }
 
-func helpCB(c *td.Client, cb *td.UpdateNewCallbackQuery) error {
+func editHelpMessage(c *td.Client, cb *td.UpdateNewCallbackQuery, suffix string) error {
 	cb.Answer(c, "", nil)
 
 	msg, err := cb.GetMessage(c)
@@ -102,74 +94,47 @@ func helpCB(c *td.Client, cb *td.UpdateNewCallbackQuery) error {
 		return err
 	}
 
-	rich := &td.InputMessageRichMessage{Message: helpRich(cb.ChatId, "help_main")}
-	_, err = c.EditContent(cb.ChatId, msg.Id, rich, &td.EditMessageMediaOpts{ReplyMarkup: core.GetHelpKeyboard(cb.ChatId)})
-	return err
-}
-
-func helpCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery) error {
-	data := cb.DataString()
-	cb.Answer(c, "", nil)
-	if data == "" {
-		return nil
-	}
-	chatID := cb.ChatId
-	parts := strings.SplitN(data, ":", 2)
-	if len(parts) < 2 {
-		return nil
+	btn := core.GetBackKeyboard(cb.ChatId)
+	if suffix == "main" {
+		btn = core.GetHelpKeyboard(cb.ChatId)
 	}
 
-	key := ""
-	btn := core.GetBackKeyboard(chatID)
-
-	switch parts[1] {
-	case "admins":
-		key = "help_admin"
-	case "sudoers":
-		key = "help_sudo"
-	case "owner":
-		key = "help_owner"
-	case "public":
-		key = "help_public"
-	case "main":
-		key = "help_main"
-		btn = core.GetHelpKeyboard(chatID)
-	}
-
-	msg, err := cb.GetMessage(c)
-	if err != nil {
-		return err
-	}
-
-	rich := &td.InputMessageRichMessage{Message: helpRich(chatID, key)}
+	rich := &td.InputMessageRichMessage{Message: helpRich(cb.ChatId, "help_"+suffix)}
 	_, err = c.EditContent(cb.ChatId, msg.Id, rich, &td.EditMessageMediaOpts{ReplyMarkup: btn})
 	return err
 }
 
-func showHelpFor(c *td.Client, m *td.Message, cmd string) error {
-	helpText, ok := helpTexts[cmd]
+func helpCB(c *td.Client, cb *td.UpdateNewCallbackQuery) error {
+	return editHelpMessage(c, cb, "main")
+}
+
+func helpCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery) error {
+	suffix, ok := strings.CutPrefix(cb.DataString(), "help:")
 	if !ok {
-		trimmed := strings.TrimPrefix(cmd, "/")
-		if value, exists := helpTexts[trimmed]; exists {
-			helpText = value
-		}
+		cb.Answer(c, "", nil)
+		return nil
 	}
+	switch suffix {
+	case "admin", "sudo", "owner", "public", "main":
+		return editHelpMessage(c, cb, suffix)
+	default:
+		cb.Answer(c, "", nil)
+		return nil
+	}
+}
 
+func showHelpFor(c *td.Client, m *td.Message, cmd string) error {
+	helpText := helpTexts[cmd]
 	if helpText == "" {
-		_, err := m.ReplyText(
-			c,
-			"⚠️ <i>No help found for command <code>"+
-				html.EscapeString(cmd)+
-				"</code></i>",
-			nil,
-		)
-		return err
+		helpText = helpTexts[strings.TrimPrefix(cmd, "/")]
 	}
 
-	_, err := m.ReplyText(
-		c,
-		"📘 <b>Help for</b> <code>"+cmd+"</code>:\n\n"+helpText,
-		nil,
-	)
+	escaped := html.EscapeString(cmd)
+	text := "📘 <b>Help for</b> <code>" + escaped + "</code>:\n\n" + helpText
+	if helpText == "" {
+		text = "⚠️ <i>No help found for command <code>" + escaped + "</code></i>"
+	}
+
+	_, err := m.ReplyText(c, text, nil)
 	return err
 }

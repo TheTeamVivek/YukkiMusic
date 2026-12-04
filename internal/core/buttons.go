@@ -235,12 +235,12 @@ func GetStartMarkup(chatID int64) td.ReplyMarkup {
 func GetHelpKeyboard(chatID int64) td.ReplyMarkup {
 	return keyboard(
 		row(
-			DataBtnT(chatID, "HELP_ADMINS_BTN", "help:admins"),
+			DataBtnT(chatID, "HELP_ADMINS_BTN", "help:admin"),
 			DataBtnT(chatID, "HELP_PUBLIC_BTN", "help:public"),
 		),
 		row(
 			DataBtnT(chatID, "HELP_OWNER_BTN", "help:owner"),
-			DataBtnT(chatID, "HELP_SUDOERS_BTN", "help:sudoers"),
+			DataBtnT(chatID, "HELP_SUDOERS_BTN", "help:sudo"),
 		),
 		row(styleBtnT(chatID, "BACK_BTN", "start", "")),
 	)
