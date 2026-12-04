@@ -23,7 +23,9 @@ import "C"
 
 import (
 	"fmt"
+	"os"
 	"runtime"
+	"strings"
 	"sync"
 	"unsafe"
 
@@ -39,6 +41,21 @@ func lookupClient(handle *C.ntg_instance) *Client {
 	clientRegistry.RLock()
 	defer clientRegistry.RUnlock()
 	return clientRegistry.clients[handle]
+}
+
+var ntgLogLevel = parseNTGLogLevel()
+
+func parseNTGLogLevel() int {
+	switch strings.ToLower(os.Getenv("LOG_LEVEL")) {
+	case "debug":
+		return 0
+	case "warn", "warning":
+		return 2
+	case "error":
+		return 3
+	default:
+		return 1 // info
+	}
 }
 
 func init() {
@@ -136,21 +153,31 @@ func NewClient() *Client {
 
 //export handleLogs
 func handleLogs(message C.ntg_log_message, _ unsafe.Pointer) {
-	text := fmt.Sprintf(
+	switch message.level {
+	case C.NTG_LOG_ERROR:
+		utils.Log.Error(formatNTGLog(message))
+	case C.NTG_LOG_WARNING:
+		if ntgLogLevel <= 2 && (message.source == C.NTG_LOG_SOURCE_SELF || ntgLogLevel == 0) {
+			utils.Log.Warn(formatNTGLog(message))
+		}
+	case C.NTG_LOG_INFO:
+		if ntgLogLevel <= 1 && message.source == C.NTG_LOG_SOURCE_SELF {
+			utils.Log.Info(formatNTGLog(message))
+		}
+	case C.NTG_LOG_DEBUG:
+		if ntgLogLevel == 0 {
+			utils.Log.Debug(formatNTGLog(message))
+		}
+	}
+}
+
+func formatNTGLog(message C.ntg_log_message) string {
+	return fmt.Sprintf(
 		"(%s:%d) %s",
 		C.GoString(message.file),
 		uint32(message.line),
 		C.GoString(message.message),
 	)
-
-	switch message.level {
-	case C.NTG_LOG_ERROR:
-		utils.Log.Error(text)
-	case C.NTG_LOG_WARNING:
-		if message.source == C.NTG_LOG_SOURCE_SELF {
-			utils.Log.Warn(text)
-		}
-	}
 }
 
 //export handleStreamEnd

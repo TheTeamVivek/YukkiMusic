@@ -133,3 +133,8 @@ func (ctx *Context) setCallStatus(
 	)
 	return err
 }
+
+// CpuUsage returns the estimated CPU usage of the underlying NTgCalls client.
+func (ctx *Context) CpuUsage() (float64, error) {
+	return ctx.binding.CpuUsage()
+}

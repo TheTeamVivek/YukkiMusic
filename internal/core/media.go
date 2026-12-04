@@ -206,6 +206,11 @@ func (r *Room) Seek(seconds int) error {
 		return fmt.Errorf("no track to seek")
 	}
 
+	if r.track.Duration <= 0 {
+		r.mu.Unlock()
+		return fmt.Errorf("cannot seek, unknown or live track duration")
+	}
+
 	pos := r.position()
 	if seconds > 0 && r.track.Duration-pos <= seekEndThreshold {
 		r.mu.Unlock()
@@ -328,8 +333,8 @@ type mediaPipeline struct {
 	isVideo     bool
 	isRemote    bool
 	baseCmd     string
-	mediaInfo   *ntgcalls.MediaInfo
-	remoteVideo *videoStreamInfo
+	mediaInfo *ntgcalls.MediaInfo
+	remote    *remoteStreamInfo
 }
 
 // newMediaPipeline clamps the speed, probes the input, and prebuilds the
@@ -345,9 +350,9 @@ func newMediaPipeline(url string, pos int, speed float64, isVideo bool) mediaPip
 		}
 	}
 
-	var remoteVideo *videoStreamInfo
-	if isVideo && mediaInfo == nil {
-		remoteVideo = probeVideoStream(url)
+	var remote *remoteStreamInfo
+	if mediaInfo == nil {
+		remote = probeRemoteStream(url)
 	}
 
 	reconnect := ""
@@ -369,8 +374,8 @@ func newMediaPipeline(url string, pos int, speed float64, isVideo bool) mediaPip
 			"ffmpeg %s%s-v error -i '%s' ",
 			reconnect, seek, strings.ReplaceAll(url, "'", `'\''`),
 		),
-		mediaInfo:   mediaInfo,
-		remoteVideo: remoteVideo,
+		mediaInfo: mediaInfo,
+		remote:    remote,
 	}
 }
 
@@ -383,8 +388,8 @@ func (p mediaPipeline) hasVideo() bool {
 	if p.mediaInfo != nil {
 		return p.mediaInfo.Video != nil
 	}
-	if p.remoteVideo != nil {
-		return !p.remoteVideo.audioOnly
+	if p.remote != nil {
+		return p.remote.hasVideo
 	}
 	return true // probe failed; still try to decode video
 }
@@ -400,6 +405,8 @@ func (p mediaPipeline) audio() *ntgcalls.AudioDescription {
 
 	channels := uint8(audioChannels)
 	if local && p.mediaInfo.Audio.Channels == 1 {
+		channels = 1
+	} else if p.isRemote && p.remote != nil && p.remote.audioChannels == 1 {
 		channels = 1
 	}
 
@@ -418,7 +425,11 @@ func (p mediaPipeline) audio() *ntgcalls.AudioDescription {
 
 		passthrough := local && p.mediaInfo.Audio.Passthrough
 		if p.isRemote {
-			passthrough = hasMediaExt(p.url, ".opus", ".ogg")
+			if p.remote != nil {
+				passthrough = p.remote.audioCodec == "opus"
+			} else {
+				passthrough = hasMediaExt(p.url, ".opus", ".ogg")
+			}
 		}
 		if passthrough {
 			format := ntgcalls.FormatOgg
@@ -476,23 +487,23 @@ func (p mediaPipeline) video() *ntgcalls.VideoDescription {
 			int(v.Width) <= defaultVideoWidth && int(v.Height) <= defaultVideoHeight {
 			return p.matroskaVideo(int(v.Width), int(v.Height), fps)
 		}
-		return p.rawVideo(w, h, defaultVideoFPS)
+		return p.rawVideo(w, h, fps, false)
 	}
 
-	if p.remoteVideo != nil && p.speed == 1.0 && p.remoteVideo.canPassthrough() {
-		fps := p.remoteVideo.fps
-		if fps <= 0 {
-			fps = defaultVideoFPS
-		}
-		return p.matroskaVideo(p.remoteVideo.width, p.remoteVideo.height, fps)
+	fps := defaultVideoFPS
+	if p.remote != nil && p.remote.fps > 0 {
+		fps = p.remote.fps
+	}
+	if p.remote != nil && p.speed == 1.0 && p.remote.canPassthrough() {
+		return p.matroskaVideo(p.remote.width, p.remote.height, fps)
 	}
 
 	var srcW, srcH int
-	if p.remoteVideo != nil {
-		srcW, srcH = p.remoteVideo.width, p.remoteVideo.height
+	if p.remote != nil && p.remote.hasVideo {
+		srcW, srcH = p.remote.width, p.remote.height
 	}
 	w, h := clampVideoDimensions(srcW, srcH)
-	return p.rawVideo(w, h, defaultVideoFPS)
+	return p.rawVideo(w, h, fps, srcW <= 0 || srcH <= 0)
 }
 
 // matroskaVideo remuxes the input to Matroska without re-encoding.
@@ -509,8 +520,14 @@ func (p mediaPipeline) matroskaVideo(w, h, fps int) *ntgcalls.VideoDescription {
 }
 
 // rawVideo decodes and scales the input to the target raw I420 frame size.
-func (p mediaPipeline) rawVideo(w, h, fps int) *ntgcalls.VideoDescription {
+func (p mediaPipeline) rawVideo(w, h, fps int, preserveAspect bool) *ntgcalls.VideoDescription {
 	filter := fmt.Sprintf("scale=%d:%d", w, h)
+	if preserveAspect {
+		filter = fmt.Sprintf(
+			"scale=%d:%d:force_original_aspect_ratio=decrease,pad=%d:%d:(ow-iw)/2:(oh-ih)/2",
+			w, h, w, h,
+		)
+	}
 	if p.speed != 1.0 {
 		filter = fmt.Sprintf("setpts=%.4f*PTS,%s", 1.0/p.speed, filter)
 	}
@@ -563,18 +580,20 @@ func clampVideoFPS(fps float64) int {
 	return rounded
 }
 
-type videoStreamInfo struct {
-	audioOnly  bool
-	codecName  string
-	pixFmt     string
-	width      int
-	height     int
-	fps        int
-	hasBFrames int
+type remoteStreamInfo struct {
+	audioCodec    string
+	audioChannels int
+	hasVideo      bool
+	codecName     string
+	pixFmt        string
+	width         int
+	height        int
+	fps           int
+	hasBFrames    int
 }
 
-func (v *videoStreamInfo) canPassthrough() bool {
-	if v.width <= 0 || v.height <= 0 ||
+func (v *remoteStreamInfo) canPassthrough() bool {
+	if !v.hasVideo || v.width <= 0 || v.height <= 0 ||
 		v.width > defaultVideoWidth || v.height > defaultVideoHeight {
 		return false
 	}
@@ -584,7 +603,7 @@ func (v *videoStreamInfo) canPassthrough() bool {
 	switch v.codecName {
 	case "vp8", "vp9", "av1":
 		return true
-	case "h264":
+	case "h264", "hevc":
 		return v.hasBFrames == 0
 	default:
 		return false
@@ -595,6 +614,7 @@ type ffprobeStreamOutput struct {
 	Streams []struct {
 		CodecType    string `json:"codec_type"`
 		CodecName    string `json:"codec_name"`
+		Channels     int    `json:"channels"`
 		PixFmt       string `json:"pix_fmt"`
 		Width        int    `json:"width"`
 		Height       int    `json:"height"`
@@ -607,9 +627,9 @@ type ffprobeStreamOutput struct {
 	} `json:"streams"`
 }
 
-// probeVideoStream probes stream metadata via ffprobe for remote HTTP(S) video URLs
+// probeRemoteStream probes stream metadata via ffprobe for remote HTTP(S) URLs
 // or local inputs that ntgcalls.GetMediaInfo could not inspect.
-func probeVideoStream(filePath string) *videoStreamInfo {
+func probeRemoteStream(filePath string) *remoteStreamInfo {
 	ctx, cancel := context.WithTimeout(context.Background(), ffprobeTimeout)
 	defer cancel()
 
@@ -624,44 +644,46 @@ func probeVideoStream(filePath string) *videoStreamInfo {
 
 	out, err := cmd.Output()
 	if ctx.Err() == context.DeadlineExceeded {
-		utils.Log.Error("[probeVideoStream] ffprobe timed out for " + filePath)
+		utils.Log.Error("[probeRemoteStream] ffprobe timed out for " + filePath)
 		return nil
 	}
 	if err != nil {
-		utils.Log.Error("[probeVideoStream] ffprobe failed for " + filePath + " : " + err.Error())
+		utils.Log.Error("[probeRemoteStream] ffprobe failed for " + filePath + " : " + err.Error())
 		return nil
 	}
 
 	var probe ffprobeStreamOutput
 	if err := jsonv2.Unmarshal(out, &probe); err != nil {
-		utils.Log.Error("[probeVideoStream] failed to parse ffprobe JSON for " + filePath + " : " + err.Error())
+		utils.Log.Error("[probeRemoteStream] failed to parse ffprobe JSON for " + filePath + " : " + err.Error())
 		return nil
 	}
 
-	hasAudio := false
+	info := &remoteStreamInfo{}
 	for _, s := range probe.Streams {
 		switch s.CodecType {
 		case "audio":
-			hasAudio = true
+			if info.audioCodec == "" {
+				info.audioCodec = strings.ToLower(s.CodecName)
+				info.audioChannels = s.Channels
+			}
 		case "video":
-			if s.Disposition.AttachedPic == 0 && s.Width > 0 && s.Height > 0 {
+			if !info.hasVideo && s.Disposition.AttachedPic == 0 && s.Width > 0 && s.Height > 0 {
 				fps := parseFrameRate(s.AvgFrameRate)
 				if fps <= 0 {
 					fps = parseFrameRate(s.RFrameRate)
 				}
-				return &videoStreamInfo{
-					codecName:  strings.ToLower(s.CodecName),
-					pixFmt:     strings.ToLower(s.PixFmt),
-					width:      s.Width,
-					height:     s.Height,
-					fps:        fps,
-					hasBFrames: s.HasBFrames,
-				}
+				info.hasVideo = true
+				info.codecName = strings.ToLower(s.CodecName)
+				info.pixFmt = strings.ToLower(s.PixFmt)
+				info.width = s.Width
+				info.height = s.Height
+				info.fps = fps
+				info.hasBFrames = s.HasBFrames
 			}
 		}
 	}
 
-	return &videoStreamInfo{audioOnly: hasAudio}
+	return info
 }
 
 func parseFrameRate(rate string) int {

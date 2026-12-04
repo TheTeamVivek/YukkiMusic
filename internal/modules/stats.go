@@ -35,6 +35,7 @@ import (
 	"github.com/shirou/gopsutil/v3/process"
 
 	"yukkimusic/config"
+	"yukkimusic/internal/core"
 	"yukkimusic/internal/database"
 	"yukkimusic/internal/utils"
 	"yukkimusic/ntgcalls"
@@ -160,10 +161,22 @@ func buildStats() string {
 		}
 	}
 
+	var ntgCPU float64
+	if core.Assistants != nil {
+		core.Assistants.ForEach(func(a *core.Assistant) {
+			if a.Ntg != nil {
+				if u, err := a.Ntg.CpuUsage(); err == nil {
+					ntgCPU += u
+				}
+			}
+		})
+	}
+
 	ramPct := percent(ramUsed, ramTotal)
 	section(&b, "💻 Server",
 		statRow{"Load Avg", code(fmt.Sprintf("%.2f · %.2f · %.2f", load1, load5, load15))},
 		statRow{"CPU", emoji(cpuPct, 40, 70) + " " + code(fmt.Sprintf("%.2f%%", cpuPct))},
+		statRow{"NTgCalls CPU", emoji(ntgCPU, 40, 70) + " " + code(fmt.Sprintf("%.2f%%", ntgCPU))},
 		statRow{"RAM", emoji(ramPct, 50, 80) + " " + code(fmt.Sprintf("%s / %s GiB", gib(ramUsed), gib(ramTotal)))},
 		statRow{"Swap", code(fmt.Sprintf("%s / %s GiB", gib(swapUsed), gib(swapTotal)))},
 		statRow{"Process RAM", emoji(procPct, 20, 50) + " " + code(fmt.Sprintf("%s (%.1f%%)", utils.FormatBytes(int64(procRSS)), procPct))},
@@ -209,11 +222,15 @@ func buildStats() string {
 	)
 
 	// Versions
+	ntgPing := "err"
+	if pong, err := ntgcalls.Ping(); err == nil && pong != "" {
+		ntgPing = pong
+	}
 	section(&b, "🧩 Versions",
 		statRow{"Go", code(runtime.Version())},
 		statRow{"gotdbot", code(resolveTdVersion())},
 		statRow{"TDLib", code(td.TDLibVersion)},
-		statRow{"NTgCalls", code(ntgcalls.Version())},
+		statRow{"NTgCalls", code(ntgcalls.Version() + " (" + ntgPing + ")")},
 	)
 
 	return b.String()

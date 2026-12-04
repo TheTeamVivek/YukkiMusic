@@ -252,19 +252,24 @@ func (r *Room) SetAssistant(ass *Assistant) {
 }
 
 func (r *Room) Active() bool {
-	return r.Snapshot().Active()
+	return r.Track() != nil && r.playback() != PlaybackIdle
 }
 
 func (r *Room) Paused() bool {
-	return r.Snapshot().Playback == PlaybackPaused
+	return r.playback() == PlaybackPaused
 }
 
 func (r *Room) Muted() bool {
-	return r.Snapshot().Playback == PlaybackMuted
+	return r.playback() == PlaybackMuted
 }
 
 func (r *Room) Position() int {
-	return r.Snapshot().Position
+	if r == nil {
+		return 0
+	}
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	return r.position()
 }
 
 func (r *Room) Track() *state.Track {
