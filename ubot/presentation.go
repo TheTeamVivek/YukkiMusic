@@ -1,7 +1,9 @@
 package ubot
 
 import (
+	"fmt"
 	"slices"
+	"time"
 
 	tg "github.com/xAmarnath/gogram/telegram"
 
@@ -43,9 +45,15 @@ func (ctx *Context) joinPresentation(chatID int64, join bool) error {
 		}
 
 		ctx.waitConnectMutex.Lock()
-		waitChan := make(chan error)
+		waitChan := make(chan error, 1)
 		ctx.waitConnect[chatID] = waitChan
 		ctx.waitConnectMutex.Unlock()
+
+		defer func() {
+			ctx.waitConnectMutex.Lock()
+			delete(ctx.waitConnect, chatID)
+			ctx.waitConnectMutex.Unlock()
+		}()
 
 		jsonParams, err := ctx.binding.InitPresentation(chatID)
 		if err != nil {
@@ -67,11 +75,11 @@ func (ctx *Context) joinPresentation(chatID int64, join bool) error {
 			return err
 		}
 
-		callRes := callResRaw.(*tg.UpdatesObj)
-		for _, u := range callRes.Updates {
-			switch update := u.(type) {
-			case *tg.UpdateGroupCallConnection:
-				resultParams = update.Params.Data
+		if callRes, ok := callResRaw.(*tg.UpdatesObj); ok {
+			for _, u := range callRes.Updates {
+				if update, ok := u.(*tg.UpdateGroupCallConnection); ok {
+					resultParams = update.Params.Data
+				}
 			}
 		}
 
@@ -80,7 +88,14 @@ func (ctx *Context) joinPresentation(chatID int64, join bool) error {
 			return err
 		}
 
-		<-waitChan
+		select {
+		case err := <-waitChan:
+			if err != nil {
+				return err
+			}
+		case <-time.After(20 * time.Second):
+			return fmt.Errorf("%w: presentation timeout", ErrConnectionTimeout)
+		}
 
 		ctx.presentationsMutex.Lock()
 		ctx.presentations = append(ctx.presentations, chatID)

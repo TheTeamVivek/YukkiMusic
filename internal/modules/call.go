@@ -116,3 +116,11 @@ func streamEndHandler(
 	statusMsg = sendNowPlaying(c, statusMsg, cid, r, t)
 	r.SetStatusMsg(statusMsg)
 }
+
+func callDropHandler(chatID int64) {
+	if _, ok := core.Rooms.Get(chatID); !ok {
+		return
+	}
+	utils.Log.Errorf("[callDropHandler] Call dropped in chat %d; cleaning up room", chatID)
+	core.Rooms.Delete(chatID)
+}

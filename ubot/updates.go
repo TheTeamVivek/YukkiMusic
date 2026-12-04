@@ -319,6 +319,11 @@ func (ctx *Context) registerHandlers() {
 			}
 
 			if selfUpdate != nil {
+				if selfUpdate.Left {
+					go ctx.handleDisconnect(chatID)
+					return nil
+				}
+
 				connectionMode, err := ctx.binding.GetConnectionMode(chatID)
 				if err != nil {
 					return nil
@@ -395,7 +400,8 @@ func (ctx *Context) registerHandlers() {
 					ctx.inputGroupCallsMutex.Lock()
 					delete(ctx.inputGroupCalls, chatID)
 					ctx.inputGroupCallsMutex.Unlock()
-					ctx.binding.Stop(chatID)
+					_ = ctx.binding.Stop(chatID)
+					ctx.notifyCallDrop(chatID)
 					return nil
 				}
 			}
@@ -561,16 +567,38 @@ func (ctx *Context) registerHandlers() {
 			waitChan := ctx.waitConnect[chatID]
 			ctx.waitConnectMutex.RUnlock()
 
+			if state.State == ntgcalls.Connecting {
+				if chatID < 0 && state.Kind == ntgcalls.NormalConnection && waitChan == nil {
+					go ctx.monitorReconnecting(chatID)
+				}
+				return
+			}
+
+			if state.State == ntgcalls.Connected && state.Kind == ntgcalls.NormalConnection {
+				ctx.stopReconnecting(chatID)
+			}
+
 			if waitChan != nil {
+				var err error
 				switch state.State {
 				case ntgcalls.Connected:
-					waitChan <- nil
+					err = nil
 				case ntgcalls.Closed, ntgcalls.Failed:
-					waitChan <- ErrConnectionFailed
+					err = ErrConnectionFailed
 				case ntgcalls.Timeout:
-					waitChan <- ErrConnectionTimeout
+					err = ErrConnectionTimeout
+				default:
+					return
+				}
+				select {
+				case waitChan <- err:
 				default:
 				}
+				return
+			}
+
+			if state.State != ntgcalls.Connected && state.Kind == ntgcalls.NormalConnection {
+				go ctx.clearCall(chatID)
 			}
 		},
 	)

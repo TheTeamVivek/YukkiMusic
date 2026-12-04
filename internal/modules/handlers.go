@@ -148,6 +148,7 @@ func Init(bot *td.Client, assistants *core.ClientManager) {
 
 	assistants.ForEach(func(a *core.Assistant) {
 		a.Ntg.OnStreamEnd(streamEndHandler)
+		a.Ntg.OnCallDrop(callDropHandler)
 	})
 
 	go MonitorRooms()

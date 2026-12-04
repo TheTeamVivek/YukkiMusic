@@ -73,6 +73,8 @@ func (ctx *Context) Record(
 }
 
 func (ctx *Context) Stop(chatID int64) error {
+	ctx.stopReconnecting(chatID)
+
 	ctx.presentationsMutex.Lock()
 	ctx.presentations = slices.DeleteFunc(ctx.presentations, func(id int64) bool {
 		return id == chatID

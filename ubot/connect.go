@@ -2,6 +2,7 @@ package ubot
 
 import (
 	"fmt"
+	"slices"
 	"time"
 
 	tg "github.com/xAmarnath/gogram/telegram"
@@ -17,7 +18,7 @@ func (ctx *Context) connectCall(
 	lastBlock []byte,
 ) error {
 	ctx.waitConnectMutex.Lock()
-	waitChan := make(chan error)
+	waitChan := make(chan error, 1)
 	ctx.waitConnect[chatID] = waitChan
 	ctx.waitConnectMutex.Unlock()
 
@@ -331,47 +332,18 @@ func (ctx *Context) connectCall(
 
 		inputGroupCall, err := ctx.GetInputGroupCall(chatID)
 		if err != nil {
-			ctx.binding.Stop(chatID)
+			_ = ctx.binding.Stop(chatID)
 			return err
 		}
 
-		resultParams := "{\"transport\": null}"
-		callResRaw, err := ctx.app.PhoneJoinGroupCall(
-			&tg.PhoneJoinGroupCallParams{
-				Muted:        false,
-				VideoStopped: mediaDescription.Camera == nil,
-				Call:         inputGroupCall,
-				Params: &tg.DataJson{
-					Data: jsonParams,
-				},
-				JoinAs: &tg.InputPeerUser{
-					UserID:     ctx.me.ID,
-					AccessHash: ctx.me.AccessHash,
-				},
-			},
-		)
-		if err != nil {
-			ctx.binding.Stop(chatID)
-			return err
-		}
-
-		callRes := callResRaw.(*tg.UpdatesObj)
-		for _, u := range callRes.Updates {
-			switch update := u.(type) {
-			case *tg.UpdateGroupCallConnection:
-				resultParams = update.Params.Data
-			case *tg.UpdateGroupCallMessage:
-				ctx.callMessageReceived(chatID, update.Message)
-			}
-		}
-
-		err = ctx.binding.Connect(chatID, resultParams, false)
-		if err != nil {
+		if err := ctx.joinGroupCall(chatID, inputGroupCall, jsonParams, mediaDescription.Camera == nil); err != nil {
+			_ = ctx.binding.Stop(chatID)
 			return err
 		}
 
 		connectionMode, err := ctx.binding.GetConnectionMode(chatID)
 		if err != nil {
+			_ = ctx.binding.Stop(chatID)
 			return err
 		}
 
@@ -391,7 +363,7 @@ func (ctx *Context) connectCall(
 			return err
 		}
 	case <-time.After(20 * time.Second):
-		return fmt.Errorf("connection timeout: no response from ntgcalls")
+		return fmt.Errorf("%w: no response from ntgcalls", ErrConnectionTimeout)
 	}
 
 	if conference || chatID < 0 {
@@ -403,6 +375,211 @@ func (ctx *Context) connectCall(
 			return err
 		}
 		return ctx.addIncomingSources(chatID)
+	}
+	return nil
+}
+
+func (ctx *Context) joinGroupCall(
+	chatID int64,
+	inputGroupCall tg.InputGroupCall,
+	jsonParams string,
+	videoStopped bool,
+) error {
+	joinAs := ctx.selfInputPeer()
+	if joinAs == nil {
+		return fmt.Errorf("self user unavailable")
+	}
+
+	resultParams := "{\"transport\": null}"
+	callResRaw, err := ctx.app.PhoneJoinGroupCall(
+		&tg.PhoneJoinGroupCallParams{
+			Muted:        false,
+			VideoStopped: videoStopped,
+			Call:         inputGroupCall,
+			Params: &tg.DataJson{
+				Data: jsonParams,
+			},
+			JoinAs: joinAs,
+		},
+	)
+	if err != nil {
+		return err
+	}
+
+	if callRes, ok := callResRaw.(*tg.UpdatesObj); ok {
+		for _, u := range callRes.Updates {
+			switch update := u.(type) {
+			case *tg.UpdateGroupCallConnection:
+				resultParams = update.Params.Data
+			case *tg.UpdateGroupCallMessage:
+				ctx.callMessageReceived(chatID, update.Message)
+			}
+		}
+	}
+
+	return ctx.binding.Connect(chatID, resultParams, false)
+}
+
+func (ctx *Context) isReconnecting(chatID int64) bool {
+	ctx.reconnectingMutex.Lock()
+	defer ctx.reconnectingMutex.Unlock()
+	return ctx.reconnecting[chatID]
+}
+
+func (ctx *Context) stopReconnecting(chatID int64) {
+	ctx.reconnectingMutex.Lock()
+	delete(ctx.reconnecting, chatID)
+	ctx.reconnectingMutex.Unlock()
+}
+
+func (ctx *Context) isInGroupCall(chatID int64) bool {
+	selfPeer := ctx.selfInputPeer()
+	if selfPeer == nil {
+		return false
+	}
+	groupCall, err := ctx.GetInputGroupCall(chatID)
+	if err != nil {
+		return false
+	}
+	res, err := ctx.app.PhoneGetGroupParticipants(
+		groupCall,
+		[]tg.InputPeer{selfPeer},
+		[]int32{},
+		"",
+		1,
+	)
+	if err != nil {
+		return false
+	}
+	return len(res.Participants) > 0 && !res.Participants[0].Left
+}
+
+func (ctx *Context) monitorReconnecting(chatID int64) {
+	ctx.reconnectingMutex.Lock()
+	if ctx.reconnecting[chatID] {
+		ctx.reconnectingMutex.Unlock()
+		return
+	}
+	ctx.reconnecting[chatID] = true
+	ctx.reconnectingMutex.Unlock()
+
+	ticker := time.NewTicker(4 * time.Second)
+	defer ticker.Stop()
+
+	for range ticker.C {
+		if !ctx.isReconnecting(chatID) {
+			return
+		}
+		if !ctx.isInGroupCall(chatID) {
+			ctx.handleDisconnect(chatID)
+			return
+		}
+	}
+}
+
+func (ctx *Context) clearCall(chatID int64) {
+	ctx.stopReconnecting(chatID)
+	_ = ctx.Stop(chatID)
+	ctx.notifyCallDrop(chatID)
+}
+
+func (ctx *Context) handleDisconnect(chatID int64) {
+	ctx.rejoiningMutex.Lock()
+	if ctx.rejoining[chatID] {
+		ctx.rejoiningMutex.Unlock()
+		return
+	}
+	ctx.rejoining[chatID] = true
+	ctx.rejoiningMutex.Unlock()
+
+	defer func() {
+		ctx.rejoiningMutex.Lock()
+		delete(ctx.rejoining, chatID)
+		ctx.rejoiningMutex.Unlock()
+		ctx.stopReconnecting(chatID)
+	}()
+
+	calls, err := ctx.binding.Calls()
+	if err != nil {
+		return
+	}
+	if _, ok := calls[chatID]; !ok {
+		return
+	}
+
+	if err := ctx.rejoinCall(chatID); err != nil {
+		ctx.clearCall(chatID)
+	}
+}
+
+func (ctx *Context) rejoinCall(chatID int64) error {
+	callType, err := ctx.binding.GetCallType(chatID)
+	if err != nil || callType != ntgcalls.GroupCallType {
+		return fmt.Errorf("rejoin unsupported for call type: %v", err)
+	}
+
+	inputGroupCall, err := ctx.GetInputGroupCall(chatID)
+	if err != nil {
+		return err
+	}
+
+	ctx.presentationsMutex.Lock()
+	presenting := slices.Contains(ctx.presentations, chatID)
+	if presenting {
+		ctx.presentations = slices.DeleteFunc(ctx.presentations, func(id int64) bool {
+			return id == chatID
+		})
+	}
+	ctx.presentationsMutex.Unlock()
+
+	jsonParams, err := ctx.binding.Rejoin(chatID)
+	if err != nil {
+		return err
+	}
+
+	videoStopped := true
+	if st, err := ctx.binding.GetState(chatID); err == nil {
+		videoStopped = st.VideoStopped
+	}
+
+	ctx.waitConnectMutex.Lock()
+	waitChan := make(chan error, 1)
+	ctx.waitConnect[chatID] = waitChan
+	ctx.waitConnectMutex.Unlock()
+
+	defer func() {
+		ctx.waitConnectMutex.Lock()
+		delete(ctx.waitConnect, chatID)
+		ctx.waitConnectMutex.Unlock()
+	}()
+
+	if err := ctx.joinGroupCall(chatID, inputGroupCall, jsonParams, videoStopped); err != nil {
+		return err
+	}
+
+	select {
+	case err := <-waitChan:
+		if err != nil {
+			return err
+		}
+	case <-time.After(20 * time.Second):
+		return fmt.Errorf("%w: rejoin timeout", ErrConnectionTimeout)
+	}
+
+	ctx.callSourcesMutex.Lock()
+	ctx.callSources[chatID] = &CallSources{
+		Camera: make(map[int64]string),
+		Screen: make(map[int64]string),
+	}
+	ctx.callSourcesMutex.Unlock()
+
+	_ = ctx.addIncomingSources(chatID)
+
+	if st, err := ctx.binding.GetState(chatID); err == nil {
+		_ = ctx.setCallStatus(inputGroupCall, st)
+	}
+	if presenting {
+		_ = ctx.joinPresentation(chatID, true)
 	}
 	return nil
 }
