@@ -531,7 +531,8 @@ ping_result: |
   <blockquote>{emoji:⏱️} <b>सक्रियता:</b> <code>{uptime}</code>
   {emoji:💾} <b>रैम:</b> <code>{ram_info}</code>
   {emoji:🖥️} <b>सीपीयू:</b> <code>{cpu_usage}</code>
-  {emoji:💽} <b>डिस्क:</b> <code>{disk_usage}</code></blockquote>
+  {emoji:💽} <b>डिस्क:</b> <code>{disk_usage}</code>
+  {emoji:📡} <b>एनटीजीकॉल्स लेटेंसी:</b> <code>{ntg_latency}</code></blockquote>
 
 position_now: |
   <h3>{emoji:⏱️} संगीत स्थिति</h3>

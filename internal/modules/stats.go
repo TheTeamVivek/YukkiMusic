@@ -207,6 +207,8 @@ func buildStats() string {
 	blockedUsers, e4 := database.BlacklistedUsers()
 	blockedChats, e5 := database.BlacklistedChats()
 	autoLeave, _ := database.AutoLeave()
+	autoEnd, _ := database.AutoEnd()
+	autoMute, _ := database.AutoMute()
 	loggerEnabled, _ := database.IsLoggerEnabled()
 	maintenance, _ := database.GetMaintenance()
 
@@ -217,20 +219,18 @@ func buildStats() string {
 		statRow{"Blocked Users", code(count(len(blockedUsers), e4))},
 		statRow{"Blocked Chats", code(count(len(blockedChats), e5))},
 		statRow{"Auto Leave", boolEmoji(autoLeave)},
+		statRow{"Auto End", boolEmoji(autoEnd)},
+		statRow{"Auto Mute", boolEmoji(autoMute)},
 		statRow{"Logger", boolEmoji(loggerEnabled)},
 		statRow{"Maintenance", boolEmoji(maintenance)},
 	)
 
 	// Versions
-	ntgPing := "err"
-	if pong, err := ntgcalls.Ping(); err == nil && pong != "" {
-		ntgPing = pong
-	}
 	section(&b, "🧩 Versions",
 		statRow{"Go", code(runtime.Version())},
 		statRow{"gotdbot", code(resolveTdVersion())},
 		statRow{"TDLib", code(td.TDLibVersion)},
-		statRow{"NTgCalls", code(ntgcalls.Version() + " (" + ntgPing + ")")},
+		statRow{"NTgCalls", code(ntgcalls.Version())},
 	)
 
 	return b.String()

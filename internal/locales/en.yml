@@ -509,7 +509,8 @@ ping_result: |
   <blockquote>{emoji:⏱️} <b>Uptime:</b> <code>{uptime}</code>
   {emoji:💾} <b>RAM:</b> <code>{ram_info}</code>
   {emoji:🖥️} <b>CPU:</b> <code>{cpu_usage}</code>
-  {emoji:💽} <b>Disk:</b> <code>{disk_usage}</code></blockquote>
+  {emoji:💽} <b>Disk:</b> <code>{disk_usage}</code>
+  {emoji:📡} <b>NTgCalls Latency:</b> <code>{ntg_latency}</code></blockquote>
   
 
 position_now: |

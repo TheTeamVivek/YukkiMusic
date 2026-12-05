@@ -32,6 +32,7 @@ import (
 	"yukkimusic/internal/core"
 	"yukkimusic/internal/database"
 	"yukkimusic/internal/locales"
+	"yukkimusic/ntgcalls"
 )
 
 func init() {
@@ -43,6 +44,7 @@ func init() {
 
 <b>📊 Information Shown:</b>
 • Response latency (ms)
+• NTgCalls latency (ms)
 • Uptime
 • RAM usage
 • CPU usage
@@ -121,13 +123,20 @@ func pingHandler(c *td.Client, m *td.Message) error {
 		diskUsage = fmt.Sprintf("%.2f / %.2f GB", usedGB, totalGB)
 	}
 
+	ntgStart := time.Now()
+	ntgLatency := "N/A"
+	if _, err := ntgcalls.Ping(); err == nil {
+		ntgLatency = fmt.Sprintf("%.2fms", float64(time.Since(ntgStart).Microseconds())/1000.0)
+	}
+
 	msg := F(chatID, "ping_result", locales.Arg{
-		"latency":    latency,
-		"bot":        c.Me().Mention(td.ParseModeHTML),
-		"uptime":     uptimeStr,
-		"ram_info":   ramInfo,
-		"cpu_usage":  cpuUsage,
-		"disk_usage": diskUsage,
+		"latency":     latency,
+		"ntg_latency": ntgLatency,
+		"bot":         c.Me().Mention(td.ParseModeHTML),
+		"uptime":      uptimeStr,
+		"ram_info":    ramInfo,
+		"cpu_usage":   cpuUsage,
+		"disk_usage":  diskUsage,
 	})
 
 	markup := core.SuppMarkup(chatID)

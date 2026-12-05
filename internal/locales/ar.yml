@@ -495,7 +495,8 @@ ping_result: |
   <blockquote>{emoji:⏱️} <b>مدة التشغيل:</b> <code>{uptime}</code>
   {emoji:💾} <b>الرام:</b> <code>{ram_info}</code>
   {emoji:🖥️} <b>المعالج:</b> <code>{cpu_usage}</code>
-  {emoji:💽} <b>القرص:</b> <code>{disk_usage}</code></blockquote>
+  {emoji:💽} <b>القرص:</b> <code>{disk_usage}</code>
+  {emoji:📡} <b>زمن استجابة NTgCalls:</b> <code>{ntg_latency}</code></blockquote>
 
 position_now: |
   <h3>{emoji:⏱️} موضع التشغيل</h3>

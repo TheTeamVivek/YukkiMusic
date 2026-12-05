@@ -496,7 +496,8 @@ ping_result: |
   <blockquote>{emoji:⏱️} <b>Çalışma Süresi:</b> <code>{uptime}</code>
   {emoji:💾} <b>RAM:</b> <code>{ram_info}</code>
   {emoji:🖥️} <b>CPU:</b> <code>{cpu_usage}</code>
-  {emoji:💽} <b>Disk:</b> <code>{disk_usage}</code></blockquote>
+  {emoji:💽} <b>Disk:</b> <code>{disk_usage}</code>
+  {emoji:📡} <b>NTgCalls Gecikmesi:</b> <code>{ntg_latency}</code></blockquote>
 
 position_now: |
   <h3>{emoji:⏱️} Oynatma Konumu</h3>
