@@ -222,7 +222,7 @@ autoend_update_fail: "{emoji:⚠️} <b>Failed to update AutoEnd state.</b>"
 autoend_stopped: "{emoji:⏹️} <b>Playback stopped</b> — no one was listening in the voice chat."
 automute_fetch_fail: "{emoji:⚠️} <b>Failed to fetch AutoMute state.</b>"
 automute_title: "{emoji:🔇} AutoMute Guard"
-automute_desc: "When enabled, playback stops and the assistant leaves if muted in the voice chat for over 5 minutes."
+automute_desc: "When enabled, playback pauses if the assistant is muted in the voice chat, resumes when unmuted, and stops after 5 minutes if still muted."
 automute_update_fail: "{emoji:⚠️} <b>Failed to update AutoMute state.</b>"
 automute_stopped: "{emoji:⏹️} <b>Playback stopped</b> — assistant remained muted in the voice chat for over 5 minutes."
 

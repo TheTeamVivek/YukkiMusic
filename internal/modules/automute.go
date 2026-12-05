@@ -38,7 +38,7 @@ type autoMuteService struct {
 }
 
 func init() {
-	helpTexts["/automute"] = `<i>Automatically stop playback and leave the voice chat if the assistant remains muted for 5 minutes. (Playback automatically pauses on mute and resumes on unmute.)</i>
+	helpTexts["/automute"] = `<i>Automatically pause playback when the assistant is muted in the voice chat, resume when unmuted, and stop after 5 minutes if still muted.</i>
 
 <u>Usage:</u>
 <b>/automute</b> — Show current auto-mute status.
@@ -113,6 +113,10 @@ func automuteHandler(c *td.Client, m *td.Message) error {
 }
 
 func adminMuteHandler(chatID int64, muted bool) {
+	if !autoMuteSvc.Enabled() {
+		return
+	}
+
 	r, ok := core.Rooms.Get(chatID)
 	if !ok || !r.Active() {
 		return
@@ -139,6 +143,9 @@ func adminMuteHandler(chatID int64, muted bool) {
 // server-muted in the voice chat for longer than autoMuteDelay.
 func checkRoomAutoMute(r *core.Room) bool {
 	if !autoMuteSvc.Enabled() {
+		if !r.AdminMutedSince().IsZero() {
+			r.SetAdminMutedSince(time.Time{})
+		}
 		return false
 	}
 
