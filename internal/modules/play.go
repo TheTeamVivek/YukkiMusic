@@ -502,7 +502,8 @@ func (p *playReq) onPlayError(err error) (wait time.Duration, stop error) {
 		return 0, err
 	case flood > 0:
 		return time.Duration(flood) * time.Second, nil
-	case strings.Contains(msg, "INTERDC_X_CALL_ERROR"):
+	case strings.Contains(msg, "INTERDC_X_CALL_ERROR"),
+		strings.Contains(msg, "GROUPCALL_ADD_PARTICIPANTS_FAILED"):
 		return 2 * time.Second, nil
 	case strings.Contains(msg, "GROUPCALL_INVALID"):
 		return 0, p.closeRoom("play_unable")

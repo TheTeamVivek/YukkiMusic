@@ -28,6 +28,7 @@ import (
 	td "github.com/AshokShau/gotdbot"
 
 	"yukkimusic/internal/core"
+	state "yukkimusic/internal/core/models"
 	"yukkimusic/internal/database"
 	"yukkimusic/internal/locales"
 	"yukkimusic/internal/platforms"
@@ -339,26 +340,47 @@ func handleSkipAction(c *td.Client, u *td.UpdateNewCallbackQuery, r *core.Room) 
 	sender, _ := c.GetUser(u.SenderUserId)
 	utils.Log.Infof("Callback → skip, chatID=%d", chatID)
 
+	var (
+		autoplayCandidates []*state.Track
+		t                  *state.Track
+	)
 	if r.QueueLen() == 0 {
-		core.Rooms.Delete(r.ChatID)
-		editCallbackMessage(c, u, F(chatID, "skip_stopped", locales.Arg{
-			"user": mention(sender, u.SenderUserId),
-		}))
-		u.Answer(c, F(chatID, "cb_skip_queue_empty"), &td.CallbackAnswerOpts{ShowAlert: true})
-		return nil
+		autoplayCandidates = pickAutoplayTracks(r, r.Track())
+		if len(autoplayCandidates) == 0 {
+			core.Rooms.Delete(r.ChatID)
+			editCallbackMessage(c, u, F(chatID, "skip_stopped", locales.Arg{
+				"user": mention(sender, u.SenderUserId),
+			}))
+			u.Answer(c, F(chatID, "cb_skip_queue_empty"), &td.CallbackAnswerOpts{ShowAlert: true})
+			return nil
+		}
 	}
 
 	r.SetLoop(0)
-	t := r.NextTrack()
 
-	statusMsg := cbRespond(c, u, F(chatID, "stream_downloading_next"), nil)
+	statusText := F(chatID, "stream_downloading_next")
+	if len(autoplayCandidates) > 0 {
+		statusText = autoplayStatusText(chatID, autoplayCandidates[0])
+	} else {
+		t = r.NextTrack()
+	}
+
+	statusMsg := cbRespond(c, u, statusText, nil)
 	if statusMsg == nil {
 		utils.Log.Errorf("Failed to send status message")
 	}
 
-	path, err := platforms.Download(context.Background(), t, statusMsg)
+	var (
+		path string
+		err  error
+	)
+	if len(autoplayCandidates) > 0 {
+		t, path, err = downloadAutoplayTrack(context.Background(), r, autoplayCandidates, statusMsg)
+	} else {
+		path, err = platforms.Download(context.Background(), t, statusMsg)
+	}
 	if err != nil {
-		utils.Log.Errorf("Download failed for %s: %v", t.URL, err)
+		utils.Log.Errorf("Download failed: %v", err)
 		utils.EOR(c, statusMsg, F(chatID, "stream_download_fail", locales.Arg{
 			"error": err.Error(),
 		}), nil)

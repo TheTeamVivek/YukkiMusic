@@ -18,6 +18,7 @@
 package modules
 
 import (
+	"context"
 	"errors"
 	"math/rand"
 	"strings"
@@ -27,6 +28,7 @@ import (
 	"yukkimusic/config"
 	"yukkimusic/internal/core"
 	state "yukkimusic/internal/core/models"
+	"yukkimusic/internal/locales"
 	"yukkimusic/internal/platforms"
 	"yukkimusic/internal/utils"
 )
@@ -102,12 +104,16 @@ func autoplayHandler(c *td.Client, m *td.Message) error {
 	return sendDashboard(c, m, "autoplay")
 }
 
-// pickAutoplayTrack resolves a recommended track to keep playback going once
-// the user queue is empty. It returns nil when autoplay is disabled, the last
-// track is not from YouTube, or no suitable recommendation was found.
-func pickAutoplayTrack(r *core.Room, last *state.Track) *state.Track {
-	if r == nil || last == nil || !r.Autoplay() ||
-		last.Source != platforms.PlatformYouTube {
+// pickAutoplayTracks returns shuffled, unseen recommended tracks to keep
+// playback going once the user queue is empty.
+func pickAutoplayTracks(r *core.Room, last *state.Track) []*state.Track {
+	if r == nil || last == nil || !r.Autoplay() {
+		return nil
+	}
+
+	maxHistory := max(config.QueueLimit, 25)
+	if r.AutoplayHistoryLen() >= maxHistory {
+		utils.Log.Infof("[autoplay] reached history limit (%d) in chat %d", maxHistory, r.ChatID)
 		return nil
 	}
 
@@ -116,18 +122,16 @@ func pickAutoplayTrack(r *core.Room, last *state.Track) *state.Track {
 		limit = 10
 	}
 
-	candidates, err := platforms.AutoplayTracks(last, limit)
-	if err != nil || len(candidates) == 0 {
-		utils.Log.Warnf(
-			"[autoplay] no recommendations for %s: %v",
-			last.ID,
-			err,
-		)
+	raw, err := platforms.AutoplayTracks(last, limit)
+	if err != nil || len(raw) == 0 {
+		utils.Log.Warnf("[autoplay] no recommendations for %s: %v", last.ID, err)
 		return nil
 	}
 
 	seen := make(map[string]struct{}, limit+1)
-	seen[last.ID] = struct{}{}
+	if last.ID != "" {
+		seen[last.ID] = struct{}{}
+	}
 	for _, t := range r.Queue() {
 		if t == nil {
 			continue
@@ -137,22 +141,60 @@ func pickAutoplayTrack(r *core.Room, last *state.Track) *state.Track {
 	}
 
 	requester := F(r.ControlChatID, "autoplay_requester")
-	rand.Shuffle(len(candidates), func(i, j int) {
-		candidates[i], candidates[j] = candidates[j], candidates[i]
-	})
-
-	for _, t := range candidates {
-		if t == nil || t.ID == "" ||
-			config.DurationLimit > 0 && t.Duration > config.DurationLimit {
+	candidates := make([]*state.Track, 0, len(raw))
+	for _, t := range raw {
+		if t == nil || t.ID == "" || t.Duration <= 0 {
 			continue
 		}
-		if _, dup := seen[t.ID]; dup {
+		if config.DurationLimit > 0 && t.Duration > config.DurationLimit {
+			continue
+		}
+		if _, dup := seen[t.ID]; dup || r.HasAutoplayHistory(t.ID) {
 			continue
 		}
 		t.Requester = requester
-		return t
+		candidates = append(candidates, t)
 	}
 
-	utils.Log.Infof("[autoplay] all %d recommendations were unsuitable", len(candidates))
-	return nil
+	if len(candidates) == 0 {
+		utils.Log.Infof("[autoplay] all %d recommendations were filtered", len(raw))
+		return nil
+	}
+
+	rand.Shuffle(len(candidates), func(i, j int) {
+		candidates[i], candidates[j] = candidates[j], candidates[i]
+	})
+	return candidates
+}
+
+// downloadAutoplayTrack tries up to 3 recommended candidates until one
+// downloads cleanly, recording played IDs in the room's autoplay history.
+func downloadAutoplayTrack(
+	ctx context.Context,
+	r *core.Room,
+	candidates []*state.Track,
+	statusMsg *td.Message,
+) (*state.Track, string, error) {
+	if cur := r.Track(); cur != nil && cur.ID != "" {
+		r.AddAutoplayHistory(cur.ID)
+	}
+
+	attempts := min(len(candidates), 3)
+	var lastErr error
+	for _, t := range candidates[:attempts] {
+		path, err := platforms.Download(ctx, t, statusMsg)
+		if err == nil {
+			r.AddAutoplayHistory(t.ID)
+			return t, path, nil
+		}
+		lastErr = err
+		utils.Log.Warnf("[autoplay] download failed for %s: %v", t.ID, err)
+	}
+	return nil, "", lastErr
+}
+
+func autoplayStatusText(chatID int64, t *state.Track) string {
+	return F(chatID, "stream_autoplay_next", locales.Arg{
+		"title": utils.EscapeHTML(utils.ShortTitle(t.Title, 25)),
+	})
 }

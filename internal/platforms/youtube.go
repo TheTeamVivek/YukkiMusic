@@ -423,19 +423,8 @@ func (p *YouTubePlatform) fetchPlaylist(playlistID string, limit int) ([]*state.
 
 func (p *YouTubePlatform) fetchMixPlaylist(playlistID string, limit int) ([]*state.Track, error) {
 	utils.Log.Debugf("[YouTube] fetchMix: %s", playlistID)
-	var result map[string]any
-
-	payload := map[string]any{
-		"context": map[string]any{
-			"client": map[string]any{
-				"clientName":    innerTubeClientName,
-				"clientVersion": innerTubeClientVersion,
-			},
-		},
-		"playlistId": playlistID,
-	}
-
-	if err := p.callInnerTube("next", payload, &result); err != nil {
+	result, err := p.fetchNext(map[string]any{"playlistId": playlistID})
+	if err != nil {
 		return nil, err
 	}
 
@@ -448,12 +437,55 @@ func (p *YouTubePlatform) fetchMixPlaylist(playlistID string, limit int) ([]*sta
 		return nil, errors.New("mix contents not found")
 	}
 
+	return p.parseNextTracks(items, "playlistPanelVideoRenderer", limit), nil
+}
+
+func (p *YouTubePlatform) fetchRelatedTracks(videoID string, limit int) ([]*state.Track, error) {
+	utils.Log.Debugf("[YouTube] fetchRelated: %s", videoID)
+	result, err := p.fetchNext(map[string]any{"videoId": videoID})
+	if err != nil {
+		return nil, err
+	}
+
+	items, ok := dig(
+		result,
+		"contents", "twoColumnWatchNextResults",
+		"secondaryResults", "secondaryResults", "results",
+	).([]any)
+	if !ok {
+		return nil, errors.New("related contents not found")
+	}
+
+	return p.parseNextTracks(items, "compactVideoRenderer", limit), nil
+}
+
+func (p *YouTubePlatform) fetchNext(extra map[string]any) (map[string]any, error) {
+	payload := map[string]any{
+		"context": map[string]any{
+			"client": map[string]any{
+				"clientName":    innerTubeClientName,
+				"clientVersion": innerTubeClientVersion,
+			},
+		},
+	}
+	for k, v := range extra {
+		payload[k] = v
+	}
+
+	var result map[string]any
+	if err := p.callInnerTube("next", payload, &result); err != nil {
+		return nil, err
+	}
+	return result, nil
+}
+
+func (p *YouTubePlatform) parseNextTracks(items []any, rendererKey string, limit int) []*state.Track {
 	var tracks []*state.Track
 	for _, item := range items {
 		if limit > 0 && len(tracks) >= limit {
 			break
 		}
-		vid, ok := dig(item, "playlistPanelVideoRenderer").(map[string]any)
+		vid, ok := dig(item, rendererKey).(map[string]any)
 		if !ok {
 			continue
 		}
@@ -472,8 +504,7 @@ func (p *YouTubePlatform) fetchMixPlaylist(playlistID string, limit int) ([]*sta
 		tracks = append(tracks, t)
 		p.cache.Set("track:"+id, []*state.Track{t})
 	}
-
-	return tracks, nil
+	return tracks
 }
 
 func (p *YouTubePlatform) callInnerTube(endpoint string, body, result any) error {

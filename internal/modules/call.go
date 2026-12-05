@@ -47,32 +47,30 @@ func streamEndHandler(
 	c := core.Bot
 	cid := r.ControlChatID
 
-	var t *state.Track
-	var wasLooping bool
+	var (
+		t                  *state.Track
+		wasLooping         bool
+		autoplayCandidates []*state.Track
+	)
 	if r.QueueLen() == 0 && r.Loop() == 0 {
-		if autoplay := pickAutoplayTrack(r, r.Track()); autoplay != nil {
-			r.AddTracks(autoplay)
-		}
-
-		if r.QueueLen() == 0 {
+		autoplayCandidates = pickAutoplayTracks(r, r.Track())
+		if len(autoplayCandidates) == 0 {
 			core.Rooms.Delete(chatID)
 			if _, err := c.SendMessage(cid, F(cid, "stream_queue_finished"), nil); err != nil {
 				utils.Log.Error(err.Error())
 			}
 			return
 		}
+	} else {
+		wasLooping = r.Loop() > 0
+		t = r.NextTrack()
 	}
 
-	wasLooping = r.Loop() > 0
-	t = r.NextTrack()
-
 	statusText := F(cid, "stream_downloading_next")
-	if wasLooping && t != nil && r.FilePath() != "" {
+	if len(autoplayCandidates) > 0 {
+		statusText = autoplayStatusText(cid, autoplayCandidates[0])
+	} else if wasLooping && t != nil && r.FilePath() != "" {
 		statusText = F(cid, "cb_replaying")
-	} else if t != nil && t.Requester == F(cid, "autoplay_requester") {
-		statusText = F(cid, "stream_autoplay_next", locales.Arg{
-			"title": utils.EscapeHTML(utils.ShortTitle(t.Title, 25)),
-		})
 	}
 
 	statusMsg, err := c.SendMessage(cid, statusText, nil)
@@ -81,23 +79,20 @@ func streamEndHandler(
 	}
 
 	var filePath string
-	if wasLooping && t != nil && r.FilePath() != "" {
+	if len(autoplayCandidates) > 0 {
+		t, filePath, err = downloadAutoplayTrack(context.Background(), r, autoplayCandidates, statusMsg)
+	} else if wasLooping && t != nil && r.FilePath() != "" {
 		filePath = r.FilePath()
 	} else {
 		filePath, err = platforms.Download(context.Background(), t, statusMsg)
 	}
 
 	if err != nil {
-		utils.Log.Errorf(
-			"[onStreamEndHandler] Download failed for %s: %v",
-			t.URL,
-			err,
-		)
+		utils.Log.Errorf("[onStreamEndHandler] Download failed: %v", err)
 		utils.EOR(c, statusMsg, F(cid, "stream_download_fail", locales.Arg{
 			"error": err.Error(),
 		}), nil)
 		core.Rooms.Delete(chatID)
-
 		return
 	}
 

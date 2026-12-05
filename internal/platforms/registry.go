@@ -192,18 +192,34 @@ func fetchFromURLs(urls []string, video bool) ([]*state.Track, []string) {
 }
 
 func AutoplayTracks(last *state.Track, limit int) ([]*state.Track, error) {
-	if last == nil || last.ID == "" || last.Source != PlatformYouTube {
-		return nil, errors.New("autoplay requires a YouTube track")
+	if last == nil {
+		return nil, errors.New("autoplay requires a track")
 	}
 
-	yt, ok := GetPlatform(PlatformYouTube)
+	ytRaw, ok := GetPlatform(PlatformYouTube)
 	if !ok {
 		return nil, errors.New("youtube platform not registered")
 	}
+	yt := ytRaw.(*YouTubePlatform)
 
-	tracks, err := yt.(*YouTubePlatform).fetchMixPlaylist("RD"+last.ID, limit)
-	if err != nil {
-		return nil, err
+	seedID := ""
+	if last.Source == PlatformYouTube && last.ID != "" {
+		seedID = last.ID
+	} else if last.Title != "" {
+		if found, err := yt.Get(last.Title, last.Video); err == nil && len(found) > 0 {
+			seedID = found[0].ID
+		}
+	}
+	if seedID == "" {
+		return nil, errors.New("autoplay could not resolve a YouTube seed")
+	}
+
+	tracks, err := yt.fetchMixPlaylist("RD"+seedID, limit)
+	if err != nil || len(tracks) == 0 {
+		tracks, err = yt.fetchRelatedTracks(seedID, limit)
+		if err != nil {
+			return nil, err
+		}
 	}
 	return withVideo(tracks, last.Video), nil
 }

@@ -133,8 +133,9 @@ type Room struct {
 	offset int
 	anchor time.Time
 
-	autoplay  bool
-	statusMsg *td.Message
+	autoplay        bool
+	autoplayHistory map[string]struct{}
+	statusMsg       *td.Message
 }
 
 // Playback is what the stream of a room is doing.
@@ -336,6 +337,40 @@ func (r *Room) SetAutoplay(enabled bool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.autoplay = enabled
+	if !enabled {
+		r.autoplayHistory = nil
+	}
+}
+
+func (r *Room) AddAutoplayHistory(id string) {
+	if r == nil || id == "" {
+		return
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.autoplayHistory == nil {
+		r.autoplayHistory = make(map[string]struct{})
+	}
+	r.autoplayHistory[id] = struct{}{}
+}
+
+func (r *Room) HasAutoplayHistory(id string) bool {
+	if r == nil || id == "" {
+		return false
+	}
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	_, ok := r.autoplayHistory[id]
+	return ok
+}
+
+func (r *Room) AutoplayHistoryLen() int {
+	if r == nil {
+		return 0
+	}
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	return len(r.autoplayHistory)
 }
 
 func (r *Room) StatusMsg() *td.Message {
