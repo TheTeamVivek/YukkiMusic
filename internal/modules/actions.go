@@ -164,10 +164,6 @@ func memberStatus(m *td.ChatMember) status {
 }
 
 func handleParticipantUpdate(c *td.Client, u *td.UpdateChatMember) error {
-	if !canBypassMaintenance(u.ActorUserId) {
-		return nil
-	}
-
 	chatID := u.ChatId
 	userID := cmp.Or(memberID(u.NewChatMember), memberID(u.OldChatMember))
 	if chatID == 0 || userID == 0 {
@@ -184,6 +180,10 @@ func handleParticipantUpdate(c *td.Client, u *td.UpdateChatMember) error {
 			return nil
 		}
 		handleBotRemoved(c, u, chatID)
+		return nil
+	}
+
+	if !canBypassMaintenance(u.ActorUserId) {
 		return nil
 	}
 
@@ -221,6 +221,15 @@ func handleParticipantUpdate(c *td.Client, u *td.UpdateChatMember) error {
 }
 
 func handleBotRemoved(c *td.Client, u *td.UpdateChatMember, chatID int64) {
+	if chatID < 0 && chatID != config.LoggerID && u.ActorUserId != c.Me().Id {
+		core.Assistants.WithAssistant(chatID, func(ass *core.Assistant) {
+			go func() {
+				if err := ass.Client.LeaveChannel(chatID); err != nil {
+					utils.Log.Debugf("assistant failed to leave chat %d: %v", chatID, err)
+				}
+			}()
+		})
+	}
 	dropChat(chatID)
 	database.RemoveServedChat(chatID)
 
