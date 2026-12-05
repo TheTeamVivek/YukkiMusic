@@ -77,7 +77,8 @@ func handleSkip(c *td.Client, m *td.Message, cplay bool) error {
 		return err
 	}
 
-	mention := mention(nil, m.SenderID())
+	sender, _ := m.GetUser(c)
+	mention := mention(sender, m.SenderID())
 	skipCount := 1
 
 	if args := m.Args(); args != "" {
