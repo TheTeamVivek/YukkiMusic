@@ -18,11 +18,14 @@
 package modules
 
 import (
+	"context"
 	"time"
 
 	td "github.com/AshokShau/gotdbot"
 
 	"yukkimusic/internal/core"
+	state "yukkimusic/internal/core/models"
+	"yukkimusic/internal/platforms"
 )
 
 func MonitorRooms() {
@@ -50,6 +53,8 @@ func MonitorRooms() {
 					return
 				}
 
+				maybePreDownload(r, snap)
+
 				track := snap.Track
 				statusMsg := r.StatusMsg()
 				if statusMsg == nil {
@@ -74,5 +79,26 @@ func MonitorRooms() {
 				}
 			}(room)
 		}
+	}
+}
+
+const (
+	preDownloadMinDuration = 60
+	preDownloadLeadSeconds = 15
+)
+
+func maybePreDownload(r *core.Room, snap core.RoomState) {
+	if snap.Track == nil || snap.Track.Duration <= preDownloadMinDuration ||
+		snap.QueueLen == 0 || r.Loop() > 0 || r.Shuffle() {
+		return
+	}
+	remaining := float64(snap.Track.Duration-snap.Position) / r.Speed()
+	if remaining <= 0 || remaining > preDownloadLeadSeconds {
+		return
+	}
+	if q := r.Queue(); len(q) > 0 && q[0] != nil {
+		r.StartPreDownload(q[0], func(ctx context.Context, t *state.Track) (string, error) {
+			return platforms.Download(ctx, t, nil)
+		})
 	}
 }

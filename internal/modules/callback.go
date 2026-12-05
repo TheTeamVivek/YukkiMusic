@@ -31,7 +31,6 @@ import (
 	state "yukkimusic/internal/core/models"
 	"yukkimusic/internal/database"
 	"yukkimusic/internal/locales"
-	"yukkimusic/internal/platforms"
 	"yukkimusic/internal/utils"
 )
 
@@ -358,26 +357,26 @@ func handleSkipAction(c *td.Client, u *td.UpdateNewCallbackQuery, r *core.Room) 
 
 	r.SetLoop(0)
 
-	statusText := F(chatID, "stream_downloading_next")
-	if len(autoplayCandidates) > 0 {
-		statusText = autoplayStatusText(chatID, autoplayCandidates[0])
-	} else {
-		t = r.NextTrack()
-	}
-
-	statusMsg := cbRespond(c, u, statusText, nil)
-	if statusMsg == nil {
-		utils.Log.Errorf("Failed to send status message")
-	}
-
 	var (
-		path string
-		err  error
+		statusMsg *td.Message
+		path      string
+		err       error
 	)
 	if len(autoplayCandidates) > 0 {
+		statusMsg = cbRespond(c, u, autoplayStatusText(chatID, autoplayCandidates[0]), nil)
+		if statusMsg == nil {
+			utils.Log.Errorf("Failed to send status message")
+		}
 		t, path, err = downloadAutoplayTrack(context.Background(), r, autoplayCandidates, statusMsg)
 	} else {
-		path, err = platforms.Download(context.Background(), t, statusMsg)
+		t = r.NextTrack()
+		path, statusMsg, err = downloadQueuedTrack(r, t, func() *td.Message {
+			m := cbRespond(c, u, F(chatID, "stream_downloading_next"), nil)
+			if m == nil {
+				utils.Log.Errorf("Failed to send status message")
+			}
+			return m
+		})
 	}
 	if err != nil {
 		utils.Log.Errorf("Download failed: %v", err)

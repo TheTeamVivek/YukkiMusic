@@ -183,6 +183,7 @@ func (r *Room) Replay() error {
 
 // Stop stops the stream and forgets the current track.
 func (r *Room) Stop() error {
+	r.CancelPreDownload()
 	var err error
 	if ass := r.assistant(); ass != nil && ass.Ntg != nil {
 		err = ass.Ntg.Stop(r.ChatID)

@@ -18,8 +18,10 @@
 package core
 
 import (
+	"context"
 	"errors"
 	"maps"
+	"os"
 	"sync"
 	"time"
 
@@ -136,7 +138,16 @@ type Room struct {
 	autoplay        bool
 	autoplayHistory map[string]struct{}
 	emptySince      time.Time
+	preDL           *preDownload
 	statusMsg       *td.Message
+}
+
+type preDownload struct {
+	track  *state.Track
+	done   chan struct{}
+	path   string
+	err    error
+	cancel context.CancelFunc
 }
 
 // Playback is what the stream of a room is doing.
@@ -326,6 +337,9 @@ func (r *Room) SetShuffle(enabled bool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.queue.shuffle = enabled
+	if enabled {
+		r.cancelPreDownloadLocked()
+	}
 }
 
 func (r *Room) Autoplay() bool {
@@ -390,6 +404,116 @@ func (r *Room) SetEmptySince(t time.Time) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.emptySince = t
+}
+
+func (r *Room) cancelPreDownloadLocked() {
+	if r.preDL != nil {
+		r.preDL.cancel()
+		r.preDL = nil
+	}
+}
+
+func (r *Room) syncPreDownloadLocked() {
+	if r.preDL == nil {
+		return
+	}
+	if len(r.queue.tracks) == 0 || r.queue.tracks[0] != r.preDL.track {
+		r.cancelPreDownloadLocked()
+	}
+}
+
+// CancelPreDownload aborts any in-flight or cached pre-download for the room.
+func (r *Room) CancelPreDownload() {
+	if r == nil {
+		return
+	}
+	r.mu.Lock()
+	r.cancelPreDownloadLocked()
+	r.mu.Unlock()
+}
+
+// StartPreDownload begins downloading t in the background if it is not already
+// pre-downloading or cached for this room.
+func (r *Room) StartPreDownload(
+	t *state.Track,
+	fn func(context.Context, *state.Track) (string, error),
+) {
+	if r == nil || t == nil {
+		return
+	}
+	r.mu.Lock()
+	if r.preDL != nil {
+		if r.preDL.track == t {
+			r.mu.Unlock()
+			return
+		}
+		r.preDL.cancel()
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	pd := &preDownload{
+		track:  t,
+		done:   make(chan struct{}),
+		cancel: cancel,
+	}
+	r.preDL = pd
+	r.mu.Unlock()
+
+	go func() {
+		path, err := fn(ctx, t)
+		pd.path, pd.err = path, err
+		close(pd.done)
+	}()
+}
+
+// HasReadyPreDownload reports whether t has already finished pre-downloading
+// successfully and its file exists on disk.
+func (r *Room) HasReadyPreDownload(t *state.Track) bool {
+	if r == nil || t == nil {
+		return false
+	}
+	r.mu.RLock()
+	pd := r.preDL
+	r.mu.RUnlock()
+	if pd == nil || pd.track != t {
+		return false
+	}
+	select {
+	case <-pd.done:
+		if pd.err != nil || pd.path == "" {
+			return false
+		}
+		_, err := os.Stat(pd.path)
+		return err == nil
+	default:
+		return false
+	}
+}
+
+// TakePreDownload consumes any matching pre-download for t, waiting for an
+// in-flight download to finish if needed.
+func (r *Room) TakePreDownload(t *state.Track) (string, bool) {
+	if r == nil || t == nil {
+		return "", false
+	}
+	r.mu.Lock()
+	pd := r.preDL
+	r.preDL = nil
+	r.mu.Unlock()
+	if pd == nil {
+		return "", false
+	}
+	if pd.track != t {
+		pd.cancel()
+		return "", false
+	}
+	<-pd.done
+	if pd.err != nil || pd.path == "" {
+		return "", false
+	}
+	if _, err := os.Stat(pd.path); err != nil {
+		return "", false
+	}
+	return pd.path, true
 }
 
 func (r *Room) StatusMsg() *td.Message {

@@ -20,6 +20,8 @@ package modules
 import (
 	"context"
 
+	td "github.com/AshokShau/gotdbot"
+
 	"yukkimusic/internal/core"
 	state "yukkimusic/internal/core/models"
 	"yukkimusic/internal/locales"
@@ -66,25 +68,31 @@ func streamEndHandler(
 		t = r.NextTrack()
 	}
 
-	statusText := F(cid, "stream_downloading_next")
+	var (
+		statusMsg *td.Message
+		filePath  string
+		err       error
+	)
 	if len(autoplayCandidates) > 0 {
-		statusText = autoplayStatusText(cid, autoplayCandidates[0])
-	} else if wasLooping && t != nil && r.FilePath() != "" {
-		statusText = F(cid, "cb_replaying")
-	}
-
-	statusMsg, err := c.SendMessage(cid, statusText, nil)
-	if err != nil {
-		utils.Log.Errorf("[call.go] Failed to send msg: %v", err)
-	}
-
-	var filePath string
-	if len(autoplayCandidates) > 0 {
+		statusMsg, err = c.SendMessage(cid, autoplayStatusText(cid, autoplayCandidates[0]), nil)
+		if err != nil {
+			utils.Log.Errorf("[call.go] Failed to send msg: %v", err)
+		}
 		t, filePath, err = downloadAutoplayTrack(context.Background(), r, autoplayCandidates, statusMsg)
 	} else if wasLooping && t != nil && r.FilePath() != "" {
+		statusMsg, err = c.SendMessage(cid, F(cid, "cb_replaying"), nil)
+		if err != nil {
+			utils.Log.Errorf("[call.go] Failed to send msg: %v", err)
+		}
 		filePath = r.FilePath()
 	} else {
-		filePath, err = platforms.Download(context.Background(), t, statusMsg)
+		filePath, statusMsg, err = downloadQueuedTrack(r, t, func() *td.Message {
+			m, sendErr := c.SendMessage(cid, F(cid, "stream_downloading_next"), nil)
+			if sendErr != nil {
+				utils.Log.Errorf("[call.go] Failed to send msg: %v", sendErr)
+			}
+			return m
+		})
 	}
 
 	if err != nil {
@@ -118,4 +126,23 @@ func callDropHandler(chatID int64) {
 	}
 	utils.Log.Errorf("[callDropHandler] Call dropped in chat %d; cleaning up room", chatID)
 	core.Rooms.Delete(chatID)
+}
+
+func downloadQueuedTrack(
+	r *core.Room,
+	t *state.Track,
+	sendStatus func() *td.Message,
+) (string, *td.Message, error) {
+	if r.HasReadyPreDownload(t) {
+		if path, ok := r.TakePreDownload(t); ok {
+			return path, nil, nil
+		}
+	}
+
+	statusMsg := sendStatus()
+	if path, ok := r.TakePreDownload(t); ok {
+		return path, statusMsg, nil
+	}
+	path, err := platforms.Download(context.Background(), t, statusMsg)
+	return path, statusMsg, err
 }

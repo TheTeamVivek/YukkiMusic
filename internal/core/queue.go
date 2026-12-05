@@ -130,6 +130,7 @@ func (r *Room) RemoveTrack(index int) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.queue.remove(index)
+	r.syncPreDownloadLocked()
 }
 
 // RemoveTrackByID removes the first queued track with the given ID.
@@ -137,7 +138,11 @@ func (r *Room) RemoveTrack(index int) {
 func (r *Room) RemoveTrackByID(id string) bool {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	return r.queue.removeByID(id)
+	ok := r.queue.removeByID(id)
+	if ok {
+		r.syncPreDownloadLocked()
+	}
+	return ok
 }
 
 // MoveTrack moves the queued track at from to position to, where both indices
@@ -146,6 +151,7 @@ func (r *Room) MoveTrack(from, to int) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.queue.move(from, to)
+	r.syncPreDownloadLocked()
 }
 
 // ClearQueue removes every queued track.
@@ -153,6 +159,7 @@ func (r *Room) ClearQueue() {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.queue.clear()
+	r.cancelPreDownloadLocked()
 }
 
 // NextTrack advances playback and returns the next track to play, or nil when

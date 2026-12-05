@@ -26,7 +26,6 @@ import (
 	"yukkimusic/internal/core"
 	state "yukkimusic/internal/core/models"
 	"yukkimusic/internal/locales"
-	"yukkimusic/internal/platforms"
 	"yukkimusic/internal/utils"
 )
 
@@ -134,21 +133,24 @@ func handleSkip(c *td.Client, m *td.Message, cplay bool) error {
 		}
 	}
 
-	statusText := F(chatID, "stream_downloading_next")
+	var (
+		statusMsg *td.Message
+		path      string
+	)
 	if len(autoplayCandidates) > 0 {
-		statusText = autoplayStatusText(chatID, autoplayCandidates[0])
-	}
-
-	statusMsg, err := core.Bot.SendMessage(chatID, statusText, nil)
-	if err != nil {
-		utils.Log.Errorf("[skip.go] err: %v", err)
-	}
-
-	var path string
-	if len(autoplayCandidates) > 0 {
+		statusMsg, err = core.Bot.SendMessage(chatID, autoplayStatusText(chatID, autoplayCandidates[0]), nil)
+		if err != nil {
+			utils.Log.Errorf("[skip.go] err: %v", err)
+		}
 		t, path, err = downloadAutoplayTrack(context.Background(), r, autoplayCandidates, statusMsg)
 	} else {
-		path, err = platforms.Download(context.Background(), t, statusMsg)
+		path, statusMsg, err = downloadQueuedTrack(r, t, func() *td.Message {
+			m, sendErr := core.Bot.SendMessage(chatID, F(chatID, "stream_downloading_next"), nil)
+			if sendErr != nil {
+				utils.Log.Errorf("[skip.go] err: %v", sendErr)
+			}
+			return m
+		})
 	}
 	if err != nil {
 		txt := F(chatID, "stream_download_fail", locales.Arg{
