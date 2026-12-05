@@ -29,7 +29,7 @@ import (
 	"yukkimusic/internal/utils"
 )
 
-const autoEndDelay = 30 * time.Second
+const autoEndDelay = 120 * time.Second
 
 var autoEndSvc = &autoEndService{}
 
@@ -38,7 +38,7 @@ type autoEndService struct {
 }
 
 func init() {
-	helpTexts["/autoend"] = `<i>Automatically stop playback after 30 seconds when no one is listening in the voice chat.</i>
+	helpTexts["/autoend"] = `<i>Automatically stop playback after 120 seconds when no one is listening in the voice chat.</i>
 
 <u>Usage:</u>
 <b>/autoend</b> — Show current auto-end status.

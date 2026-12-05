@@ -213,7 +213,7 @@ autoleave_desc: "Etkinleştirildiğinde asistan, her 10 dakikada bir etkin olmay
 autoleave_update_fail: "{emoji:⚠️} <b>Otomatik Ayrılma durumu güncellenemedi.</b>"
 autoend_fetch_fail: "{emoji:⚠️} <b>Otomatik Bitirme (AutoEnd) durumu alınamadı.</b>"
 autoend_title: "{emoji:⏹️} Otomatik Bitirme Kontrolü"
-autoend_desc: "Etkinleştirildiğinde, sesli sohbette kimse dinlemiyorsa oynatma 30 saniye sonra otomatik olarak durur."
+autoend_desc: "Etkinleştirildiğinde, sesli sohbette kimse dinlemiyorsa oynatma 120 saniye sonra otomatik olarak durur."
 autoend_update_fail: "{emoji:⚠️} <b>Otomatik Bitirme durumu güncellenemedi.</b>"
 autoend_stopped: "{emoji:⏹️} <b>Oynatma durduruldu</b> — sesli sohbette kimse dinlemiyordu."
 automute_fetch_fail: "{emoji:⚠️} <b>Otomatik Susturma (AutoMute) durumu alınamadı.</b>"
@@ -810,6 +810,8 @@ help_sudo: |
   <tr><td><code>/logs</code></td><td>Geçerli günlük dosyasını indir.</td></tr>
   <tr><td><code>/json</code></td><td>Yanıtlanan bir mesajın ham JSON'unu göster.</td></tr>
   <tr><td><code>/autoleave</code></td><td>Etkin olmayan sohbetlerden otomatik ayrıl.</td></tr>
+  <tr><td><code>/autoend</code></td><td>Kimse dinlemiyorsa oynatmayı 120 saniye sonra otomatik durdur.</td></tr>
+  <tr><td><code>/automute</code></td><td>Asistan 5 dakika susturulursa oynatmayı otomatik durdur.</td></tr>
   <tr><td><code>/logger</code></td><td>Bot etkinliğini günlük kanalına kaydet.</td></tr>
   </table>
   <footer>Herhangi bir komut hakkında bilgi için /help &lt;command&gt; kullan.</footer>

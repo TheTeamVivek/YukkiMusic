@@ -217,7 +217,7 @@ autoleave_desc: "When enabled, the assistant automatically leaves inactive or un
 autoleave_update_fail: "{emoji:⚠️} <b>Failed to update AutoLeave state.</b>"
 autoend_fetch_fail: "{emoji:⚠️} <b>Failed to fetch AutoEnd state.</b>"
 autoend_title: "{emoji:⏹️} AutoEnd Control"
-autoend_desc: "When enabled, playback automatically stops after 30 seconds if no one is listening in the voice chat."
+autoend_desc: "When enabled, playback automatically stops after 120 seconds if no one is listening in the voice chat."
 autoend_update_fail: "{emoji:⚠️} <b>Failed to update AutoEnd state.</b>"
 autoend_stopped: "{emoji:⏹️} <b>Playback stopped</b> — no one was listening in the voice chat."
 automute_fetch_fail: "{emoji:⚠️} <b>Failed to fetch AutoMute state.</b>"
@@ -823,6 +823,8 @@ help_sudo: |
   <tr><td><code>/logs</code></td><td>Download the current log file.</td></tr>
   <tr><td><code>/json</code></td><td>Show the raw JSON of a replied message.</td></tr>
   <tr><td><code>/autoleave</code></td><td>Automatically leave inactive chats.</td></tr>
+  <tr><td><code>/autoend</code></td><td>Automatically stop playback after 120s when no one is listening.</td></tr>
+  <tr><td><code>/automute</code></td><td>Automatically stop playback if assistant stays muted for 5 minutes.</td></tr>
   <tr><td><code>/logger</code></td><td>Log bot activity to the logger channel.</td></tr>
   </table>
   <footer>Use /help &lt;command&gt; for details on any command.</footer>
