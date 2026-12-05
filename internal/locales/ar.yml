@@ -210,6 +210,11 @@ autoleave_fetch_fail: "{emoji:⚠️} <b>فشل جلب حالة المغادرة
 autoleave_title: "{emoji:🏃‍♂️} التحكم بالمغادرة التلقائية"
 autoleave_desc: "عند التفعيل، يغادر المساعد تلقائياً المحادثات غير النشطة أو غير الضرورية كل 10 دقائق."
 autoleave_update_fail: "{emoji:⚠️} <b>فشل تحديث حالة المغادرة التلقائية.</b>"
+autoend_fetch_fail: "{emoji:⚠️} <b>فشل جلب حالة الإنهاء التلقائي.</b>"
+autoend_title: "{emoji:⏹️} التحكم بالإنهاء التلقائي"
+autoend_desc: "عند التفعيل، يتوقف التشغيل تلقائياً بعد 30 ثانية إذا لم يكن هناك مستمعون في المحادثة الصوتية."
+autoend_update_fail: "{emoji:⚠️} <b>فشل تحديث حالة الإنهاء التلقائي.</b>"
+autoend_stopped: "{emoji:⏹️} <b>تم إيقاف التشغيل</b> — لم يكن هناك مستمعون في المحادثة الصوتية."
 
 dashboard_status: "{emoji:ℹ️} الحالة: <b>{status}</b>"
 dashboard_enabled: "مفعلة {emoji:✅}"

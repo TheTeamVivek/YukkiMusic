@@ -40,7 +40,13 @@ func MonitorRooms() {
 				defer func() { <-sem }()
 
 				snap := r.Snapshot()
-				if !snap.Active() || snap.Playback == core.PlaybackPaused {
+				if !snap.Active() {
+					return
+				}
+				if checkRoomAutoEnd(r) {
+					return
+				}
+				if snap.Playback == core.PlaybackPaused {
 					return
 				}
 

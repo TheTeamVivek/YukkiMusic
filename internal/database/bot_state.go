@@ -35,6 +35,7 @@ type BotState struct {
 	Sudoers       []int64    `bson:"sudoers"`
 	Blacklisted   UsersChats `bson:"blacklisted"`
 	AutoLeave     bool       `bson:"autoleave"`
+	AutoEnd       bool       `bson:"autoend"`
 	LoggerEnabled bool       `bson:"logger"`
 	Maintenance   bool       `bson:"maintenance,omitempty"`
 

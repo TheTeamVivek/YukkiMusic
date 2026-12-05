@@ -55,6 +55,31 @@ func (ctx *Context) GetParticipants(
 	), nil
 }
 
+// HasOtherListeners reports whether at least one participant other than the
+// assistant itself is currently in the group call.
+func (ctx *Context) HasOtherListeners(chatID int64) (bool, error) {
+	participants, err := ctx.GetParticipants(chatID)
+	if err != nil {
+		return false, err
+	}
+
+	var selfID int64
+	if me := ctx.getSelf(); me != nil {
+		selfID = me.ID
+	}
+
+	for _, p := range participants {
+		if p == nil || p.Left {
+			continue
+		}
+		if selfID != 0 && getParticipantID(p.Peer) == selfID {
+			continue
+		}
+		return true, nil
+	}
+	return false, nil
+}
+
 func getParticipantID(peer tg.Peer) int64 {
 	var participantID int64
 	switch chatObj := peer.(type) {

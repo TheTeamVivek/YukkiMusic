@@ -211,6 +211,11 @@ autoleave_fetch_fail: "{emoji:⚠️} <b>Otomatik Ayrılma (AutoLeave) durumu al
 autoleave_title: "{emoji:🏃‍♂️} Otomatik Ayrılma Kontrolü"
 autoleave_desc: "Etkinleştirildiğinde asistan, her 10 dakikada bir etkin olmayan veya gereksiz sohbetlerden otomatik olarak ayrılır."
 autoleave_update_fail: "{emoji:⚠️} <b>Otomatik Ayrılma durumu güncellenemedi.</b>"
+autoend_fetch_fail: "{emoji:⚠️} <b>Otomatik Bitirme (AutoEnd) durumu alınamadı.</b>"
+autoend_title: "{emoji:⏹️} Otomatik Bitirme Kontrolü"
+autoend_desc: "Etkinleştirildiğinde, sesli sohbette kimse dinlemiyorsa oynatma 30 saniye sonra otomatik olarak durur."
+autoend_update_fail: "{emoji:⚠️} <b>Otomatik Bitirme durumu güncellenemedi.</b>"
+autoend_stopped: "{emoji:⏹️} <b>Oynatma durduruldu</b> — sesli sohbette kimse dinlemiyordu."
 
 dashboard_status: "{emoji:ℹ️} Durum: <b>{status}</b>"
 dashboard_enabled: "Etkin {emoji:✅}"

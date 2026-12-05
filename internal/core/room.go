@@ -135,6 +135,7 @@ type Room struct {
 
 	autoplay        bool
 	autoplayHistory map[string]struct{}
+	emptySince      time.Time
 	statusMsg       *td.Message
 }
 
@@ -371,6 +372,24 @@ func (r *Room) AutoplayHistoryLen() int {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 	return len(r.autoplayHistory)
+}
+
+func (r *Room) EmptySince() time.Time {
+	if r == nil {
+		return time.Time{}
+	}
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	return r.emptySince
+}
+
+func (r *Room) SetEmptySince(t time.Time) {
+	if r == nil {
+		return
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.emptySince = t
 }
 
 func (r *Room) StatusMsg() *td.Message {
