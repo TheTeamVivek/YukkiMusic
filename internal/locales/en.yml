@@ -325,8 +325,8 @@ lang_success: "{emoji:✅} Language successfully updated to {lang_name}."
 
 logger_title: "{emoji:📝} Logger"
 logger_desc: "When enabled, the bot logs playback activity and events to the logger channel."
-logger_playback_started: "Playback Started"
-logger_playback_queued: "Playback Queued"
+logger_playback_started: "{emoji:▶️} Playback Started"
+logger_playback_queued: "{emoji:📥} Playback Queued"
 
 logger_bot_added: |
   {emoji:🤖} <b>Bot Added to New Group</b>
@@ -366,7 +366,17 @@ logger_bot_started: |
   <b>ID:</b> {user_id}
   
 
-logger_playback_template: "<b>{emoji:🎧} Track:</b> <a href=\"{track_url}\">{track}</a>\n<b>{emoji:🔗} Source:</b> {source}\n<b>{emoji:📌} Group:</b> {group} ({group_id})\n<b>{emoji:👤} Requested by:</b> {requested_by} (<code>{requested_by_id}</code>)"
+logger_playback_template: |
+  <h3>{header}</h3>
+  <aside>
+  <b>{emoji:🎧} <a href="{track_url}">{track}</a></b>
+  </aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:🔗} Source</b></td><td><code>{source}</code> · <code>{duration}</code> · <i>{media_type}</i></td></tr>
+  <tr><td><b>{emoji:📌} Group</b></td><td>{group} · <code>{group_id}</code></td></tr>
+  <tr><td><b>{emoji:👤} Requested by</b></td><td>{requested_by} · <code>{requested_by_id}</code></td></tr>
+  </table>
+  <footer>{time}</footer>
 
 loop_usage: "{emoji:🔁} <b>Loop Control</b>\n\nUsage: {cmd} [count]\n• 0 - Disable loop\n• 1-10 - Loop count\n\n<i>{count_line}</i>"
 loop_invalid: "{emoji:⚠️} <b>Invalid loop count.</b>\nUse 0 to disable or 1-10 to set loop count."

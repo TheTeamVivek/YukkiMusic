@@ -319,8 +319,8 @@ lang_success: "{emoji:✅} تم تحديث اللغة بنجاح إلى {lang_na
 
 logger_title: "{emoji:📝} السجل"
 logger_desc: "عند التفعيل، يسجّل البوت نشاط التشغيل والأحداث في قناة السجل."
-logger_playback_started: "بدأ التشغيل"
-logger_playback_queued: "أُضيف للانتظار"
+logger_playback_started: "{emoji:▶️} بدأ التشغيل"
+logger_playback_queued: "{emoji:📥} أُضيف للانتظار"
 
 logger_bot_added: |
   {emoji:🤖} <b>تمت إضافة المساعد لمجموعة جديدة</b>
@@ -360,7 +360,17 @@ logger_bot_started: |
   <b>المعرف:</b> {user_id}
   
 
-logger_playback_template: "<b>{emoji:🎧} المقطع:</b> <a href=\"{track_url}\">{track}</a>\n<b>{emoji:🔗} المصدر:</b> {source}\n<b>{emoji:📌} المجموعة:</b> {group} ({group_id})\n<b>{emoji:👤} طلب بواسطة:</b> {requested_by} (<code>{requested_by_id}</code>)"
+logger_playback_template: |
+  <h3>{header}</h3>
+  <aside>
+  <b>{emoji:🎧} <a href="{track_url}">{track}</a></b>
+  </aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:🔗} المصدر</b></td><td><code>{source}</code> · <code>{duration}</code> · <i>{media_type}</i></td></tr>
+  <tr><td><b>{emoji:📌} المجموعة</b></td><td>{group} · <code>{group_id}</code></td></tr>
+  <tr><td><b>{emoji:👤} طلب بواسطة</b></td><td>{requested_by} · <code>{requested_by_id}</code></td></tr>
+  </table>
+  <footer>{time}</footer>
 
 loop_usage: "{emoji:🔁} <b>التحكم في التكرار</b>\n\nالاستخدام: {cmd} [العدد]\n• 0 - تعطيل التكرار\n• 1-10 - عدد مرات التكرار\n\n<i>{count_line}</i>"
 loop_invalid: "{emoji:⚠️} <b>عدد تكرار غير صالح.</b>\nاستخدم 0 للتعطيل أو 1-10 لتحديد عدد مرات التكرار."

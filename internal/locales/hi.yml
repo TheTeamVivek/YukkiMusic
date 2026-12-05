@@ -348,8 +348,8 @@ logger_title: "{emoji:📝} गतिविधि अभिलेख"
 
 logger_desc: "सक्षम होने पर, बोट संगीत प्रसारण गतिविधि और घटनाओं को अभिलेख चैनल में दर्ज करता है।"
 
-logger_playback_started: "संगीत आरम्भ"
-logger_playback_queued: "संगीत प्रतीक्षा सूची में"
+logger_playback_started: "{emoji:▶️} संगीत आरम्भ"
+logger_playback_queued: "{emoji:📥} संगीत प्रतीक्षा सूची में"
 
 logger_bot_added: |
   {emoji:🤖} <b>बोट नवीन समूह में जोड़ा गया</b>
@@ -389,7 +389,17 @@ logger_bot_started: |
   <b>परिचय पत्र:</b> {user_id}
   
 
-logger_playback_template: "<b>{emoji:🎧} संगीत:</b> <a href=\"{track_url}\">{track}</a>\n<b>{emoji:🔗} स्रोत:</b> {source}\n<b>{emoji:📌} समूह:</b> {group} ({group_id})\n<b>{emoji:👤} अनुरुद्धकर्ता:</b> {requested_by} (<code>{requested_by_id}</code>)"
+logger_playback_template: |
+  <h3>{header}</h3>
+  <aside>
+  <b>{emoji:🎧} <a href="{track_url}">{track}</a></b>
+  </aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:🔗} स्रोत</b></td><td><code>{source}</code> · <code>{duration}</code> · <i>{media_type}</i></td></tr>
+  <tr><td><b>{emoji:📌} समूह</b></td><td>{group} · <code>{group_id}</code></td></tr>
+  <tr><td><b>{emoji:👤} अनुरुद्धकर्ता</b></td><td>{requested_by} · <code>{requested_by_id}</code></td></tr>
+  </table>
+  <footer>{time}</footer>
 
 loop_usage: "{emoji:🔁} <b>आवृत्ति नियन्त्रण</b>\n\nप्रयोग: {cmd} [संख्या]\n• 0 - आवृत्ति अक्षम करें\n• 1-10 - आवृत्ति संख्या\n\n<i>{count_line}</i>"
 loop_invalid: "{emoji:⚠️} <b>अमान्य आवृत्ति संख्या।</b>\nअक्षम करने के लिए 0 या आवृत्ति निर्धारित करने के लिए 1-10 का प्रयोग करें।"
