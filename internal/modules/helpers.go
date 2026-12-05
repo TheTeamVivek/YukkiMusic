@@ -271,7 +271,7 @@ func showTrackMessage(
 		DisableWebPagePreview: true,
 	}
 
-	if noThumb, _ := database.ThumbnailsDisabled(chatID); t.Artwork != "" && !noThumb {
+	if noThumb, _ := database.ThumbnailsDisabled(chatID); !queued && t.Artwork != "" && !noThumb {
 		content := &td.InputMessagePhoto{
 			Photo: &td.InputPhoto{
 				Photo: td.InputFileRemote{Id: utils.CleanURL(t.Artwork)},
