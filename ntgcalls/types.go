@@ -58,6 +58,7 @@ const (
 	CodecVP8
 	CodecVP9
 	CodecAV1
+	CodecH265
 )
 
 const (
@@ -356,6 +357,8 @@ func (c Codec) ParseToC() C.ntg_codec {
 		return C.NTG_CODEC_VP9
 	case CodecAV1:
 		return C.NTG_CODEC_AV1
+	case CodecH265:
+		return C.NTG_CODEC_H265
 	default:
 		return C.NTG_CODEC_PCM
 	}
@@ -375,6 +378,8 @@ func parseCodec(codec C.ntg_codec) Codec {
 		return CodecVP9
 	case C.NTG_CODEC_AV1:
 		return CodecAV1
+	case C.NTG_CODEC_H265:
+		return CodecH265
 	default:
 		return CodecPCM
 	}

@@ -82,7 +82,7 @@ func roomHandle(c *td.Client, u *td.UpdateNewCallbackQuery) error {
 	r, ok := core.Rooms.Get(roomID)
 	if !ok || !r.Active() {
 		u.Answer(c, F(chatID, "room_not_active_cb"), &td.CallbackAnswerOpts{ShowAlert: true})
-		u.EditMessageText(c, F(chatID, "room_no_active"), nil)
+		editCallbackMessage(c, u, F(chatID, "room_no_active"))
 		return nil
 	}
 
@@ -328,11 +328,9 @@ func handleReplayAction(c *td.Client, u *td.UpdateNewCallbackQuery, r *core.Room
 	r.SetStatusMsg(statusMsg)
 
 	u.Answer(c, F(chatID, "cb_replay_success"), &td.CallbackAnswerOpts{ShowAlert: true})
-	if _, err := u.EditMessageText(c, F(chatID, "cb_replay_edited", locales.Arg{
+	editCallbackMessage(c, u, F(chatID, "cb_replay_edited", locales.Arg{
 		"user": mention(sender, u.SenderUserId),
-	}), &td.EditMessageTextOpts{ParseMode: "HTML"}); err != nil {
-		utils.Log.Errorf("Edit error: %v", err)
-	}
+	}))
 	return nil
 }
 
@@ -343,11 +341,9 @@ func handleSkipAction(c *td.Client, u *td.UpdateNewCallbackQuery, r *core.Room) 
 
 	if r.QueueLen() == 0 {
 		core.Rooms.Delete(r.ChatID)
-		if _, err := u.EditMessageText(c, F(chatID, "skip_stopped", locales.Arg{
+		editCallbackMessage(c, u, F(chatID, "skip_stopped", locales.Arg{
 			"user": mention(sender, u.SenderUserId),
-		}), &td.EditMessageTextOpts{ParseMode: "HTML"}); err != nil {
-			utils.Log.Errorf("Edit error: %v", err)
-		}
+		}))
 		u.Answer(c, F(chatID, "cb_skip_queue_empty"), &td.CallbackAnswerOpts{ShowAlert: true})
 		return nil
 	}
@@ -400,12 +396,30 @@ func handleStopAction(c *td.Client, u *td.UpdateNewCallbackQuery, r *core.Room) 
 	core.Rooms.Delete(r.ChatID)
 
 	u.Answer(c, F(chatID, "cb_stop_success"), &td.CallbackAnswerOpts{ShowAlert: true})
-	if _, err := u.EditMessageText(c, F(chatID, "stopped", locales.Arg{
+	editCallbackMessage(c, u, F(chatID, "stopped", locales.Arg{
 		"user": mention(sender, u.SenderUserId),
-	}), &td.EditMessageTextOpts{ParseMode: "HTML"}); err != nil {
+	}))
+	return nil
+}
+
+func editCallbackMessage(c *td.Client, u *td.UpdateNewCallbackQuery, text string) {
+	msg, err := u.GetMessage(c)
+	if err != nil || msg == nil {
+		return
+	}
+	if isPhotoMessage(msg) {
+		_, err = msg.EditCaption(c, text, &td.EditMessageCaptionOpts{
+			ParseMode: "HTML",
+		})
+	} else {
+		_, err = msg.EditText(c, text, &td.EditMessageTextOpts{
+			ParseMode:             "HTML",
+			DisableWebPagePreview: true,
+		})
+	}
+	if err != nil {
 		utils.Log.Errorf("Edit error: %v", err)
 	}
-	return nil
 }
 
 func handleMuteAction(c *td.Client, u *td.UpdateNewCallbackQuery, r *core.Room) error {
