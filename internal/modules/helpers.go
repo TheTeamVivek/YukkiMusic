@@ -312,6 +312,10 @@ func showTrackMessage(
 		return photo
 	}
 
+	if queued {
+		return editOrSendRichHTML(c, chatID, statusMsg, msgText, markup)
+	}
+
 	if statusMsg != nil {
 		m, _ := utils.EOR(c, statusMsg, msgText, &td.EditMessageTextOpts{
 			ParseMode:             "HTML",
@@ -321,6 +325,32 @@ func showTrackMessage(
 		return m
 	}
 	m, _ := c.SendMessage(chatID, msgText, opts)
+	return m
+}
+
+func editOrSendRichHTML(
+	c *td.Client,
+	chatID int64,
+	statusMsg *td.Message,
+	htmlText string,
+	markup td.ReplyMarkup,
+) *td.Message {
+	if statusMsg != nil {
+		m, err := statusMsg.EditRichMessageHTML(c, htmlText, &td.EditRichTextOpts{
+			ReplyMarkup: markup,
+		})
+		if err == nil {
+			return m
+		}
+		_ = statusMsg.Delete(c, &td.DeleteMessagesOpts{Revoke: true})
+	}
+	m, err := c.SendRichMessageHTML(chatID, htmlText, &td.SendRichTextOpts{
+		SendMessageOpts: td.SendMessageOpts{ReplyMarkup: markup},
+	})
+	if err != nil {
+		utils.Log.Errorf("SendRichMessageHTML failed: %v", err)
+		return nil
+	}
 	return m
 }
 
@@ -374,31 +404,37 @@ func sendPlayLogs(c *td.Client, m *td.Message, track *state.Track, queued bool) 
 		}
 	}
 
-	var sb strings.Builder
-	sb.WriteString("🎵 ")
+	groupDisplay := html.EscapeString(groupName)
 	if groupLink != "" {
-		fmt.Fprintf(&sb, "<b><a href=\"%s\">%s</a></b>\n\n", groupLink, header)
-	} else {
-		fmt.Fprintf(&sb, "<b><u>%s</u></b>\n\n", header)
+		groupDisplay = fmt.Sprintf(`<a href="%s">%s</a>`, html.EscapeString(groupLink), groupDisplay)
+	}
+
+	mediaType := "Audio"
+	if track.Video {
+		mediaType = "Video"
 	}
 
 	sender, _ := m.GetUser(c)
 	requestedBy := mention(sender, m.SenderID())
 
-	sb.WriteString(F(m.ChatID(), "logger_playback_template", locales.Arg{
-		"track_url":       track.URL,
+	body := F(m.ChatID(), "logger_playback_template", locales.Arg{
+		"header":          header,
+		"track_url":       html.EscapeString(track.URL),
 		"track":           utils.EscapeHTML(utils.ShortTitle(track.Title)),
-		"source":          string(track.Source),
-		"group":           groupName,
+		"source":          html.EscapeString(string(track.Source)),
+		"duration":        utils.FormatDuration(track.Duration),
+		"media_type":      mediaType,
+		"group":           groupDisplay,
 		"group_id":        m.ChatID(),
 		"requested_by":    requestedBy,
 		"requested_by_id": m.SenderID(),
-	}))
+		"time":            time.Now().UTC().Format("2006-01-02 15:04:05 UTC"),
+	})
 
-	_, err := core.Bot.SendMessage(
+	_, err := core.Bot.SendRichMessage(
 		config.LoggerID,
-		sb.String(),
-		&td.SendMessageOpts{ParseMode: "HTML", DisableWebPagePreview: true},
+		&td.InputRichMessage{Source: &td.RichMessageSourceHtml{Text: body}},
+		&td.SendMessageOpts{DisableWebPagePreview: true},
 	)
 	if err != nil {
 		utils.Log.Error("failed to send logger msg: " + err.Error())

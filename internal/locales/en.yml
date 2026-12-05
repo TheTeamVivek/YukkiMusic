@@ -325,8 +325,8 @@ lang_success: "{emoji:✅} Language successfully updated to {lang_name}."
 
 logger_title: "{emoji:📝} Logger"
 logger_desc: "When enabled, the bot logs playback activity and events to the logger channel."
-logger_playback_started: "Playback Started"
-logger_playback_queued: "Playback Queued"
+logger_playback_started: "{emoji:▶️} Playback Started"
+logger_playback_queued: "{emoji:📥} Playback Queued"
 
 logger_bot_added: |
   {emoji:🤖} <b>Bot Added to New Group</b>
@@ -366,7 +366,17 @@ logger_bot_started: |
   <b>ID:</b> {user_id}
   
 
-logger_playback_template: "<b>{emoji:🎧} Track:</b> <a href=\"{track_url}\">{track}</a>\n<b>{emoji:🔗} Source:</b> {source}\n<b>{emoji:📌} Group:</b> {group} ({group_id})\n<b>{emoji:👤} Requested by:</b> {requested_by} (<code>{requested_by_id}</code>)"
+logger_playback_template: |
+  <h3>{header}</h3>
+  <aside>
+  <b>{emoji:🎧} <a href="{track_url}">{track}</a></b>
+  </aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:🔗} Source</b></td><td><code>{source}</code> · <code>{duration}</code> · <i>{media_type}</i></td></tr>
+  <tr><td><b>{emoji:📌} Group</b></td><td>{group} · <code>{group_id}</code></td></tr>
+  <tr><td><b>{emoji:👤} Requested by</b></td><td>{requested_by} · <code>{requested_by_id}</code></td></tr>
+  </table>
+  <footer>{time}</footer>
 
 loop_usage: "{emoji:🔁} <b>Loop Control</b>\n\nUsage: {cmd} [count]\n• 0 - Disable loop\n• 1-10 - Loop count\n\n<i>{count_line}</i>"
 loop_invalid: "{emoji:⚠️} <b>Invalid loop count.</b>\nUse 0 to disable or 1-10 to set loop count."
@@ -471,11 +481,15 @@ play_single_track_too_long: |
 play_download_failed: "{emoji:❌} Download failed. Please try again."
 
 play_added_to_queue_single: |
-  <b>{emoji:🎵} Added to Queue:</b> #{index}
-
-  <b>▫ Track:</b> <a href="{url}">{title}</a>
-  <b>▫ Duration:</b> {duration}
-  <b>▫ Requested by:</b> {by}
+  <h3>{emoji:📥} Added to Queue · #{index}</h3>
+  <aside>
+  <b>{emoji:🎧} <a href="{url}">{title}</a></b>
+  </aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:⏱️} Duration</b></td><td><code>{duration}</code></td></tr>
+  <tr><td><b>{emoji:👤} Requested by</b></td><td>{by}</td></tr>
+  </table>
+  <footer>Use /queue to view full list.</footer>
 
 play_multiple_tracks_too_long_header: "<b>{emoji:⚠️} {count} tracks were skipped (max duration {limit_mins} mins):</b>"
 play_multiple_tracks_too_long_item: "— <i>{title}</i>"
@@ -489,10 +503,16 @@ play_downloading_song: "{emoji:📥} Downloading song \"{title}\""
 play_download_canceled: "{emoji:⚠️} Download canceled by {user}."
 play_already_in_queue: "{emoji:✅} <b>Track already added!</b>\n\n<i>{title}</i> is already playing or in the queue."
 play_already_playing: "{emoji:⚠️} <b>A song is already playing.</b>\n\nPlease wait for it to finish or use <code>/stop</code> to stop it first."
-play_added_multiple_header: "{emoji:➕} <b>Added {count} tracks</b> by {user}."
-
+play_added_multiple: |
+  <h3>{emoji:➕} <b>Added {count} tracks</b></h3>
+  {queue_hint}
+  <table bordered striped compact>
+  <tr><td><b>{emoji:➕} Added</b></td><td><code>{count}</code></td></tr>
+  <tr><td><b>{emoji:📜} Queue Size</b></td><td><code>{queue_size}</code></td></tr>
+  <tr><td><b>{emoji:👤} Requested by</b></td><td>{user}</td></tr>
+  </table>
+  <footer><i>Use /queue to view full list.</i></footer>
 play_queue_limit_hint: "{emoji:⚠️} <i>Queue limit reached — some tracks were skipped.</i>"
-play_queue_view_hint: "<i>Use /queue to view full list.</i>"
 
 playmode_title: "{emoji:🎵} Play Mode"
 playmode_desc: "When enabled, only admins and authorized users can use /play."

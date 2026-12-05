@@ -320,8 +320,8 @@ lang_success: "{emoji:✅} Dil başarıyla {lang_name} olarak güncellendi."
 
 logger_title: "{emoji:📝} Kayıt Tutucu"
 logger_desc: "Etkinleştirildiğinde, bot oynatma etkinliğini ve olayları kayıt kanalına kaydeder."
-logger_playback_started: "Oynatma Başlatıldı"
-logger_playback_queued: "Oynatma Sıraya Alındı"
+logger_playback_started: "{emoji:▶️} Oynatma Başlatıldı"
+logger_playback_queued: "{emoji:📥} Oynatma Sıraya Alındı"
 
 logger_bot_added: |
   {emoji:🤖} <b>Bot Yeni Gruba Eklendi</b>
@@ -361,7 +361,17 @@ logger_bot_started: |
   <b>ID:</b> {user_id}
   
 
-logger_playback_template: "<b>{emoji:🎧} Parça:</b> <a href=\"{track_url}\">{track}</a>\n<b>{emoji:🔗} Kaynak:</b> {source}\n<b>{emoji:📌} Grup:</b> {group} ({group_id})\n<b>{emoji:👤} İsteyen:</b> {requested_by} (<code>{requested_by_id}</code>)"
+logger_playback_template: |
+  <h3>{header}</h3>
+  <aside>
+  <b>{emoji:🎧} <a href="{track_url}">{track}</a></b>
+  </aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:🔗} Kaynak</b></td><td><code>{source}</code> · <code>{duration}</code> · <i>{media_type}</i></td></tr>
+  <tr><td><b>{emoji:📌} Grup</b></td><td>{group} · <code>{group_id}</code></td></tr>
+  <tr><td><b>{emoji:👤} İsteyen</b></td><td>{requested_by} · <code>{requested_by_id}</code></td></tr>
+  </table>
+  <footer>{time}</footer>
 
 loop_usage: "{emoji:🔁} <b>Döngü Kontrolü</b>\n\nKullanım: {cmd} [sayı]\n• 0 - Döngüyü devre dışı bırak\n• 1-10 - Döngü sayısı\n\n<i>{count_line}</i>"
 loop_invalid: "{emoji:⚠️} <b>Geçersiz döngü sayısı.</b>\nDevre dışı bırakmak için 0, döngü sayısını ayarlamak için 1-10 arası bir değer kullan."
@@ -460,11 +470,15 @@ play_single_track_too_long: |
 play_download_failed: "{emoji:❌} İndirme başarısız. Lütfen tekrar deneyin."
 
 play_added_to_queue_single: |
-  <b>{emoji:🎵} Sıraya Eklendi:</b> #{index}
-
-  <b>▫ Parça:</b> <a href="{url}">{title}</a>
-  <b>▫ Süre:</b> {duration}
-  <b>▫ İsteyen:</b> {by}
+  <h3>{emoji:📥} Sıraya Eklendi · #{index}</h3>
+  <aside>
+  <b>{emoji:🎧} <a href="{url}">{title}</a></b>
+  </aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:⏱️} Süre</b></td><td><code>{duration}</code></td></tr>
+  <tr><td><b>{emoji:👤} İsteyen</b></td><td>{by}</td></tr>
+  </table>
+  <footer>Listenin tamamını görmek için /queue kullan.</footer>
 
 play_multiple_tracks_too_long_header: "<b>{emoji:⚠️} {count} parça atlandı (maksimum süre {limit_mins} dk):</b>"
 play_multiple_tracks_too_long_item: "— <i>{title}</i>"
@@ -477,9 +491,16 @@ play_downloading_song: "{emoji:📥} \"{title}\" şarkısı indiriliyor"
 play_download_canceled: "{emoji:⚠️} İndirme {user} tarafından iptal edildi."
 play_already_in_queue: "{emoji:✅} <b>Parça zaten ekli!</b>\n\n<i>{title}</i> zaten çalıyor veya sırada bekliyor."
 play_already_playing: "{emoji:⚠️} <b>Şu anda bir parça çalıyor.</b>\n\nLütfen bitmesini bekleyin veya önce durdurmak için <code>/stop</code> kullanın."
-play_added_multiple_header: "{emoji:➕} {user} tarafından <b>{count} parça eklendi</b>"
+play_added_multiple: |
+  <h3>{emoji:➕} <b>{count} parça eklendi</b></h3>
+  {queue_hint}
+  <table bordered striped compact>
+  <tr><td><b>{emoji:➕} Eklenen</b></td><td><code>{count}</code></td></tr>
+  <tr><td><b>{emoji:📜} Sıra Boyutu</b></td><td><code>{queue_size}</code></td></tr>
+  <tr><td><b>{emoji:👤} İsteyen</b></td><td>{user}</td></tr>
+  </table>
+  <footer><i>Listenin tamamını görmek için /queue kullan.</i></footer>
 play_queue_limit_hint: "{emoji:⚠️} <i>Sıra sınırına ulaşıldı — bazı parçalar atlandı.</i>"
-play_queue_view_hint: "<i>Listenin tamamını görmek için /queue kullan.</i>"
 
 playmode_title: "{emoji:🎵} Oynatma Modu"
 playmode_desc: "Etkinleştirildiğinde, yalnızca yöneticiler ve yetkili kullanıcılar /play komutunu kullanabilir."

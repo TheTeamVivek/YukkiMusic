@@ -348,8 +348,8 @@ logger_title: "{emoji:📝} गतिविधि अभिलेख"
 
 logger_desc: "सक्षम होने पर, बोट संगीत प्रसारण गतिविधि और घटनाओं को अभिलेख चैनल में दर्ज करता है।"
 
-logger_playback_started: "संगीत आरम्भ"
-logger_playback_queued: "संगीत प्रतीक्षा सूची में"
+logger_playback_started: "{emoji:▶️} संगीत आरम्भ"
+logger_playback_queued: "{emoji:📥} संगीत प्रतीक्षा सूची में"
 
 logger_bot_added: |
   {emoji:🤖} <b>बोट नवीन समूह में जोड़ा गया</b>
@@ -389,7 +389,17 @@ logger_bot_started: |
   <b>परिचय पत्र:</b> {user_id}
   
 
-logger_playback_template: "<b>{emoji:🎧} संगीत:</b> <a href=\"{track_url}\">{track}</a>\n<b>{emoji:🔗} स्रोत:</b> {source}\n<b>{emoji:📌} समूह:</b> {group} ({group_id})\n<b>{emoji:👤} अनुरुद्धकर्ता:</b> {requested_by} (<code>{requested_by_id}</code>)"
+logger_playback_template: |
+  <h3>{header}</h3>
+  <aside>
+  <b>{emoji:🎧} <a href="{track_url}">{track}</a></b>
+  </aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:🔗} स्रोत</b></td><td><code>{source}</code> · <code>{duration}</code> · <i>{media_type}</i></td></tr>
+  <tr><td><b>{emoji:📌} समूह</b></td><td>{group} · <code>{group_id}</code></td></tr>
+  <tr><td><b>{emoji:👤} अनुरुद्धकर्ता</b></td><td>{requested_by} · <code>{requested_by_id}</code></td></tr>
+  </table>
+  <footer>{time}</footer>
 
 loop_usage: "{emoji:🔁} <b>आवृत्ति नियन्त्रण</b>\n\nप्रयोग: {cmd} [संख्या]\n• 0 - आवृत्ति अक्षम करें\n• 1-10 - आवृत्ति संख्या\n\n<i>{count_line}</i>"
 loop_invalid: "{emoji:⚠️} <b>अमान्य आवृत्ति संख्या।</b>\nअक्षम करने के लिए 0 या आवृत्ति निर्धारित करने के लिए 1-10 का प्रयोग करें।"
@@ -494,11 +504,15 @@ play_single_track_too_long: |
 play_download_failed: "{emoji:❌} डाउनलोड विफल। कृपया पुनः प्रयास करें।"
 
 play_added_to_queue_single: |
-  <b>{emoji:🎵} प्रतीक्षा सूची में जोड़ा गया:</b> #{index}
-
-  <b>▫ संगीत:</b> <a href="{url}">{title}</a>
-  <b>▫ अवधि:</b> {duration}
-  <b>▫ अनुरुद्धकर्ता:</b> {by}
+  <h3>{emoji:📥} प्रतीक्षा सूची में जोड़ा गया · #{index}</h3>
+  <aside>
+  <b>{emoji:🎧} <a href="{url}">{title}</a></b>
+  </aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:⏱️} अवधि</b></td><td><code>{duration}</code></td></tr>
+  <tr><td><b>{emoji:👤} अनुरुद्धकर्ता</b></td><td>{by}</td></tr>
+  </table>
+  <footer>पूर्ण सूची देखने के लिए /queue का प्रयोग करें।</footer>
 
 play_multiple_tracks_too_long_header: "<b>{emoji:⚠️} {count} संगीत छोड़ दिए गए (अधिकतम अवधि {limit_mins} मिनट):</b>"
 play_multiple_tracks_too_long_item: "— <i>{title}</i>"
@@ -512,9 +526,16 @@ play_downloading_song: "{emoji:📥} संगीत \"{title}\" डाउनल
 play_download_canceled: "{emoji:⚠️} {user} द्वारा डाउनलोड रद्द।"
 play_already_in_queue: "{emoji:✅} <b>गीत पूर्व से ही सम्मिलित!</b>\n\n<i>{title}</i> पूर्व से ही चल रहा है अथवा प्रतीक्षा सूची में है।"
 play_already_playing: "{emoji:⚠️} <b>एक संगीत पहले से ही चल रहा है.</b>\n\nकृपया इसके समाप्त होने का इंतज़ार करें या पहले इसे रोकने के लिए <code>/stop</code> का उपयोग करें."
-play_added_multiple_header: "{emoji:➕} {user} द्वारा <b>{count} संगीत जोड़े गए</b>"
+play_added_multiple: |
+  <h3>{emoji:➕} <b>{count} संगीत जोड़े गए</b></h3>
+  {queue_hint}
+  <table bordered striped compact>
+  <tr><td><b>{emoji:➕} जोड़े गए</b></td><td><code>{count}</code></td></tr>
+  <tr><td><b>{emoji:📜} कुल प्रतीक्षा सूची</b></td><td><code>{queue_size}</code></td></tr>
+  <tr><td><b>{emoji:👤} अनुरुद्धकर्ता</b></td><td>{user}</td></tr>
+  </table>
+  <footer><i>पूर्ण सूची देखने के लिए /queue का प्रयोग करें।</i></footer>
 play_queue_limit_hint: "{emoji:⚠️} <i>प्रतीक्षा सूची की सीमा पूर्ण — कुछ संगीत छोड़ दिए गए।</i>"
-play_queue_view_hint: "<i>पूर्ण सूची देखने के लिए /queue का प्रयोग करें।</i>"
 
 playmode_title: "{emoji:🎵} प्ले मोड"
 playmode_desc: "सक्षम होने पर, केवल एडमिन और अधिकृत उपयोगकर्ता ही /play का उपयोग कर सकते हैं।"

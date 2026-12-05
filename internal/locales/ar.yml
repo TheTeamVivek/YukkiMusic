@@ -319,8 +319,8 @@ lang_success: "{emoji:✅} تم تحديث اللغة بنجاح إلى {lang_na
 
 logger_title: "{emoji:📝} السجل"
 logger_desc: "عند التفعيل، يسجّل البوت نشاط التشغيل والأحداث في قناة السجل."
-logger_playback_started: "بدأ التشغيل"
-logger_playback_queued: "أُضيف للانتظار"
+logger_playback_started: "{emoji:▶️} بدأ التشغيل"
+logger_playback_queued: "{emoji:📥} أُضيف للانتظار"
 
 logger_bot_added: |
   {emoji:🤖} <b>تمت إضافة المساعد لمجموعة جديدة</b>
@@ -360,7 +360,17 @@ logger_bot_started: |
   <b>المعرف:</b> {user_id}
   
 
-logger_playback_template: "<b>{emoji:🎧} المقطع:</b> <a href=\"{track_url}\">{track}</a>\n<b>{emoji:🔗} المصدر:</b> {source}\n<b>{emoji:📌} المجموعة:</b> {group} ({group_id})\n<b>{emoji:👤} طلب بواسطة:</b> {requested_by} (<code>{requested_by_id}</code>)"
+logger_playback_template: |
+  <h3>{header}</h3>
+  <aside>
+  <b>{emoji:🎧} <a href="{track_url}">{track}</a></b>
+  </aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:🔗} المصدر</b></td><td><code>{source}</code> · <code>{duration}</code> · <i>{media_type}</i></td></tr>
+  <tr><td><b>{emoji:📌} المجموعة</b></td><td>{group} · <code>{group_id}</code></td></tr>
+  <tr><td><b>{emoji:👤} طلب بواسطة</b></td><td>{requested_by} · <code>{requested_by_id}</code></td></tr>
+  </table>
+  <footer>{time}</footer>
 
 loop_usage: "{emoji:🔁} <b>التحكم في التكرار</b>\n\nالاستخدام: {cmd} [العدد]\n• 0 - تعطيل التكرار\n• 1-10 - عدد مرات التكرار\n\n<i>{count_line}</i>"
 loop_invalid: "{emoji:⚠️} <b>عدد تكرار غير صالح.</b>\nاستخدم 0 للتعطيل أو 1-10 لتحديد عدد مرات التكرار."
@@ -459,11 +469,15 @@ play_single_track_too_long: |
 play_download_failed: "{emoji:❌} فشل التنزيل. حاول مرة أخرى."
 
 play_added_to_queue_single: |
-  <b>{emoji:🎵} تمت الإضافة لقائمة الانتظار:</b> #{index}
-
-  <b>▫ المقطع:</b> <a href="{url}">{title}</a>
-  <b>▫ المدة:</b> {duration}
-  <b>▫ طلب بواسطة:</b> {by}
+  <h3>{emoji:📥} تمت الإضافة لقائمة الانتظار · #{index}</h3>
+  <aside>
+  <b>{emoji:🎧} <a href="{url}">{title}</a></b>
+  </aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:⏱️} المدة</b></td><td><code>{duration}</code></td></tr>
+  <tr><td><b>{emoji:👤} طلب بواسطة</b></td><td>{by}</td></tr>
+  </table>
+  <footer>استخدم /queue لعرض القائمة الكاملة.</footer>
 
 play_multiple_tracks_too_long_header: "<b>{emoji:⚠️} تم تخطي {count} مقاطع (المدة القصوى {limit_mins} دقيقة):</b>"
 play_multiple_tracks_too_long_item: "— <i>{title}</i>"
@@ -476,9 +490,16 @@ play_downloading_song: "{emoji:📥} جاري تنزيل الأغنية \"{title
 play_download_canceled: "{emoji:⚠️} تم إلغاء التنزيل بواسطة {user}."
 play_already_in_queue: "{emoji:✅} <b>المقطع مضاف بالفعل!</b>\n\n<i>{title}</i> قيد التشغيل بالفعل أو في قائمة الانتظار."
 play_already_playing: "{emoji:⚠️} <b>هناك مقطع قيد التشغيل بالفعل.</b>\n\nيرجى الانتظار حتى ينتهي أو استخدم <code>/stop</code> لإيقافه أولاً."
-play_added_multiple_header: "{emoji:➕} <b>تمت إضافة {count} مقاطع</b> بواسطة {user}"
+play_added_multiple: |
+  <h3>{emoji:➕} <b>تمت إضافة {count} مقاطع</b></h3>
+  {queue_hint}
+  <table bordered striped compact>
+  <tr><td><b>{emoji:➕} المضافة</b></td><td><code>{count}</code></td></tr>
+  <tr><td><b>{emoji:📜} حجم القائمة</b></td><td><code>{queue_size}</code></td></tr>
+  <tr><td><b>{emoji:👤} طلب بواسطة</b></td><td>{user}</td></tr>
+  </table>
+  <footer><i>استخدم /queue لعرض القائمة الكاملة.</i></footer>
 play_queue_limit_hint: "{emoji:⚠️} <i>وصلت قائمة الانتظار للحد الأقصى — تم تخطي بعض المقاطع.</i>"
-play_queue_view_hint: "<i>استخدم /queue لعرض القائمة الكاملة.</i>"
 
 playmode_title: "{emoji:🎵} وضع التشغيل"
 playmode_desc: "عند التفعيل، يمكن للمشرفين والمستخدمين المصرح لهم فقط استخدام /play."
