@@ -217,7 +217,6 @@ autoend_desc: "Etkinleştirildiğinde, sesli sohbette kimse dinlemiyorsa oynatma
 autoend_update_fail: "{emoji:⚠️} <b>Otomatik Bitirme durumu güncellenemedi.</b>"
 autoend_stopped: "{emoji:⏹️} <b>Oynatma durduruldu</b> — sesli sohbette kimse dinlemiyordu."
 
-dashboard_status: "{emoji:ℹ️} Durum: <b>{status}</b>"
 dashboard_enabled: "Etkin {emoji:✅}"
 dashboard_disabled: "Devre Dışı {emoji:❌}"
 dashboard_toggled_cb: "✅ Ayar {status} olarak güncellendi."
@@ -814,7 +813,8 @@ help_admin: |
   <h3>{emoji:🛠} Yönetici Komutları</h3>
   <p><i>Sohbet yöneticileri ve yetkili kullanıcılar için tam oynatma ve yapılandırma kontrolü.</i></p>
 
-  <p><b>🎵 Oynatma</b></p>
+  <details open>
+  <summary><b>🎵 Oynatma</b></summary>
   <table bordered striped compact>
   <tr><th>Komut</th><th>Açıklama</th></tr>
   <tr><td><code>/play</code></td><td>Arama, bağlantı veya yanıtlanan dosyadan şarkı çal.</td></tr>
@@ -829,8 +829,10 @@ help_admin: |
   <tr><td><code>/mute</code></td><td>Sesli sohbette asistanı sessize al.</td></tr>
   <tr><td><code>/unmute</code></td><td>Sesli sohbette asistanın sesini aç.</td></tr>
   </table>
+  </details>
 
-  <p><b>📜 Sıra</b></p>
+  <details>
+  <summary><b>📜 Sıra</b></summary>
   <table bordered striped compact>
   <tr><th>Komut</th><th>Açıklama</th></tr>
   <tr><td><code>/queue</code></td><td>Bekleyen tüm parçaları göster.</td></tr>
@@ -842,16 +844,20 @@ help_admin: |
   <tr><td><code>/loop</code></td><td>Mevcut parçayı 0–10 kez tekrarla.</td></tr>
   <tr><td><code>/jump</code></td><td>Parçada seçilen konuma doğrudan atla.</td></tr>
   </table>
+  </details>
 
-  <p><b>⏩ Sarma ve Hız</b></p>
+  <details>
+  <summary><b>⏩ Sarma ve Hız</b></summary>
   <table bordered striped compact>
   <tr><th>Komut</th><th>Açıklama</th></tr>
   <tr><td><code>/seek</code></td><td>Verilen saniye kadar ileri sar.</td></tr>
   <tr><td><code>/seekback</code></td><td>Verilen saniye kadar geri sar.</td></tr>
   <tr><td><code>/speed</code></td><td>Oynatma hızını değiştir (0.5x–4.0x).</td></tr>
   </table>
+  </details>
 
-  <p><b>⚙️ Ayarlar ve Erişim</b></p>
+  <details>
+  <summary><b>⚙️ Ayarlar ve Erişim</b></summary>
   <table bordered striped compact>
   <tr><th>Komut</th><th>Açıklama</th></tr>
   <tr><td><code>/settings</code></td><td>Etkileşimli ayarlar panelini aç.</td></tr>
@@ -866,6 +872,7 @@ help_admin: |
   <tr><td><code>/delauth</code></td><td>Bir kullanıcının yetkisini kaldır.</td></tr>
   <tr><td><code>/reload</code></td><td>Yönetici önbelleğini ve sesli sohbet durumunu yenile.</td></tr>
   </table>
+  </details>
   <footer>Kanal varyantları (ör. /cpause, /cskip) bağlı kanalın sesli sohbetinde çalışır.</footer>
 
 help_public: |

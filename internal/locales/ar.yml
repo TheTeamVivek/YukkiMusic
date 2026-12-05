@@ -216,7 +216,6 @@ autoend_desc: "عند التفعيل، يتوقف التشغيل تلقائيا�
 autoend_update_fail: "{emoji:⚠️} <b>فشل تحديث حالة الإنهاء التلقائي.</b>"
 autoend_stopped: "{emoji:⏹️} <b>تم إيقاف التشغيل</b> — لم يكن هناك مستمعون في المحادثة الصوتية."
 
-dashboard_status: "{emoji:ℹ️} الحالة: <b>{status}</b>"
 dashboard_enabled: "مفعلة {emoji:✅}"
 dashboard_disabled: "معطلة {emoji:❌}"
 dashboard_toggled_cb: "✅ تم تحديث الإعداد إلى {status}."
@@ -813,7 +812,8 @@ help_admin: |
   <h3>{emoji:🛠} أوامر المشرفين</h3>
   <p><i>تحكم كامل في التشغيل والإعدادات لمشرفي الدردشة والمستخدمين المصرّح لهم.</i></p>
 
-  <p><b>🎵 التشغيل</b></p>
+  <details open>
+  <summary><b>🎵 التشغيل</b></summary>
   <table bordered striped compact>
   <tr><th>الأمر</th><th>الوصف</th></tr>
   <tr><td><code>/play</code></td><td>شغّل أغنية من بحث أو رابط أو ملف تم الرد عليه.</td></tr>
@@ -828,8 +828,10 @@ help_admin: |
   <tr><td><code>/mute</code></td><td>اكتم صوت المساعد في المحادثة الصوتية.</td></tr>
   <tr><td><code>/unmute</code></td><td>ألغِ كتم صوت المساعد في المحادثة الصوتية.</td></tr>
   </table>
+  </details>
 
-  <p><b>📜 قائمة الانتظار</b></p>
+  <details>
+  <summary><b>📜 قائمة الانتظار</b></summary>
   <table bordered striped compact>
   <tr><th>الأمر</th><th>الوصف</th></tr>
   <tr><td><code>/queue</code></td><td>اعرض جميع المقاطع المنتظرة.</td></tr>
@@ -841,16 +843,20 @@ help_admin: |
   <tr><td><code>/loop</code></td><td>كرّر المقطع الحالي من 0 إلى 10 مرات.</td></tr>
   <tr><td><code>/jump</code></td><td>انتقل مباشرة إلى موضع مختار في المقطع.</td></tr>
   </table>
+  </details>
 
-  <p><b>⏩ التقديم والإرجاع والسرعة</b></p>
+  <details>
+  <summary><b>⏩ التقديم والإرجاع والسرعة</b></summary>
   <table bordered striped compact>
   <tr><th>الأمر</th><th>الوصف</th></tr>
   <tr><td><code>/seek</code></td><td>تقدّم بعدد الثواني المحدد.</td></tr>
   <tr><td><code>/seekback</code></td><td>أرجع للخلف بعدد الثواني المحدد.</td></tr>
   <tr><td><code>/speed</code></td><td>غيّر سرعة التشغيل (0.5x–4.0x).</td></tr>
   </table>
+  </details>
 
-  <p><b>⚙️ الإعدادات والوصول</b></p>
+  <details>
+  <summary><b>⚙️ الإعدادات والوصول</b></summary>
   <table bordered striped compact>
   <tr><th>الأمر</th><th>الوصف</th></tr>
   <tr><td><code>/settings</code></td><td>افتح لوحة الإعدادات التفاعلية.</td></tr>
@@ -865,6 +871,7 @@ help_admin: |
   <tr><td><code>/delauth</code></td><td>أزل تصريح مستخدم.</td></tr>
   <tr><td><code>/reload</code></td><td>حدّث ذاكرة المشرفين وحالة المحادثة الصوتية.</td></tr>
   </table>
+  </details>
   <footer>صيغ القناة (مثل /cpause و/cskip) تعمل على المحادثة الصوتية للقناة المرتبطة.</footer>
 
 help_public: |

@@ -69,7 +69,7 @@ This command can only be used by <b>owners</b> or <b>sudo users</b>.`
 	}
 }
 
-func (s *autoEndService) Load() {
+func (s *autoEndService) Start() {
 	if on, err := database.AutoEnd(); err == nil {
 		s.enabled.Store(on)
 	}

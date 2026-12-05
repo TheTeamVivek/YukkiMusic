@@ -221,7 +221,6 @@ autoend_desc: "When enabled, playback automatically stops after 30 seconds if no
 autoend_update_fail: "{emoji:⚠️} <b>Failed to update AutoEnd state.</b>"
 autoend_stopped: "{emoji:⏹️} <b>Playback stopped</b> — no one was listening in the voice chat."
 
-dashboard_status: "{emoji:ℹ️} Status: <b>{status}</b>"
 dashboard_enabled: "Enabled {emoji:✅}"
 dashboard_disabled: "Disabled {emoji:❌}"
 dashboard_toggled_cb: "✅ Setting updated to {status}."
@@ -827,7 +826,8 @@ help_admin: |
   <h3>{emoji:🛠} Admin Commands</h3>
   <p><i>Full playback and configuration control for chat admins and authorized users.</i></p>
 
-  <p><b>🎵 Playback</b></p>
+  <details open>
+  <summary><b>🎵 Playback</b></summary>
   <table bordered striped compact>
   <tr><th>Command</th><th>Description</th></tr>
   <tr><td><code>/play</code></td><td>Play a song from a search query, a link or a replied-to file.</td></tr>
@@ -842,8 +842,10 @@ help_admin: |
   <tr><td><code>/mute</code></td><td>Mute the assistant in the voice chat.</td></tr>
   <tr><td><code>/unmute</code></td><td>Unmute the assistant in the voice chat.</td></tr>
   </table>
+  </details>
 
-  <p><b>📜 Queue</b></p>
+  <details>
+  <summary><b>📜 Queue</b></summary>
   <table bordered striped compact>
   <tr><th>Command</th><th>Description</th></tr>
   <tr><td><code>/queue</code></td><td>Show every waiting track.</td></tr>
@@ -855,16 +857,20 @@ help_admin: |
   <tr><td><code>/loop</code></td><td>Repeat the current track 0–10 times.</td></tr>
   <tr><td><code>/jump</code></td><td>Skip straight to a chosen position in the track.</td></tr>
   </table>
+  </details>
 
-  <p><b>⏩ Seek &amp; Speed</b></p>
+  <details>
+  <summary><b>⏩ Seek &amp; Speed</b></summary>
   <table bordered striped compact>
   <tr><th>Command</th><th>Description</th></tr>
   <tr><td><code>/seek</code></td><td>Jump forward by the given number of seconds.</td></tr>
   <tr><td><code>/seekback</code></td><td>Jump backward by the given number of seconds.</td></tr>
   <tr><td><code>/speed</code></td><td>Change playback speed (0.5x–4.0x).</td></tr>
   </table>
+  </details>
 
-  <p><b>⚙️ Settings &amp; Access</b></p>
+  <details>
+  <summary><b>⚙️ Settings &amp; Access</b></summary>
   <table bordered striped compact>
   <tr><th>Command</th><th>Description</th></tr>
   <tr><td><code>/settings</code></td><td>Open the interactive settings panel.</td></tr>
@@ -879,6 +885,7 @@ help_admin: |
   <tr><td><code>/delauth</code></td><td>Remove a user's authorization.</td></tr>
   <tr><td><code>/reload</code></td><td>Refresh the admin cache and voice-chat state.</td></tr>
   </table>
+  </details>
   <footer>Channel variants (e.g. /cpause, /cskip) act on the linked channel's voice chat.</footer>
 
 help_public: |

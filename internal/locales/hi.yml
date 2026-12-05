@@ -238,7 +238,6 @@ autoend_desc: "सक्षम होने पर, यदि वॉइस च�
 autoend_update_fail: "{emoji:⚠️} <b>ऑटो-एंड स्थिति अद्यतन करने में विफल।</b>"
 autoend_stopped: "{emoji:⏹️} <b>प्लेबैक बंद कर दिया गया</b> — वॉइस चैट में कोई नहीं सुन रहा था।"
 
-dashboard_status: "{emoji:ℹ️} स्थिति: <b>{status}</b>"
 dashboard_enabled: "सक्षम {emoji:✅}"
 dashboard_disabled: "अक्षम {emoji:❌}"
 dashboard_toggled_cb: "✅ सेटिंग {status} कर दी गई।"
@@ -864,7 +863,8 @@ help_admin: |
   <h3>{emoji:🛠} प्रशासक आदेश</h3>
   <p><i>चैट प्रशासकों और अधिकृत उपयोगकर्ताओं के लिए पूर्ण पुनःप्रसारण और विन्यास नियन्त्रण।</i></p>
 
-  <p><b>🎵 पुनःप्रसारण</b></p>
+  <details open>
+  <summary><b>🎵 पुनःप्रसारण</b></summary>
   <table bordered striped compact>
   <tr><th>आदेश</th><th>विवरण</th></tr>
   <tr><td><code>/play</code></td><td>खोज शब्द, लिंक या उत्तर दिए गए फ़ाइल से गाना चलाएँ।</td></tr>
@@ -879,8 +879,10 @@ help_admin: |
   <tr><td><code>/mute</code></td><td>ध्वनि वार्तालाप में सहायक को निःशब्द करें।</td></tr>
   <tr><td><code>/unmute</code></td><td>ध्वनि वार्तालाप में सहायक को सशब्द करें।</td></tr>
   </table>
+  </details>
 
-  <p><b>📜 प्रतीक्षा सूची</b></p>
+  <details>
+  <summary><b>📜 प्रतीक्षा सूची</b></summary>
   <table bordered striped compact>
   <tr><th>आदेश</th><th>विवरण</th></tr>
   <tr><td><code>/queue</code></td><td>प्रतीक्षा सूची के सभी गीत दिखाएँ।</td></tr>
@@ -892,16 +894,20 @@ help_admin: |
   <tr><td><code>/loop</code></td><td>वर्तमान गीत को 0–10 बार दोहराएँ।</td></tr>
   <tr><td><code>/jump</code></td><td>गीत में चुने गए स्थान पर सीधे जाएँ।</td></tr>
   </table>
+  </details>
 
-  <p><b>⏩ आगे/पीछे और गति</b></p>
+  <details>
+  <summary><b>⏩ आगे/पीछे और गति</b></summary>
   <table bordered striped compact>
   <tr><th>आदेश</th><th>विवरण</th></tr>
   <tr><td><code>/seek</code></td><td>दिए गए सेकण्ड आगे बढ़ें।</td></tr>
   <tr><td><code>/seekback</code></td><td>दिए गए सेकण्ड पीछे जाएँ।</td></tr>
   <tr><td><code>/speed</code></td><td>पुनःप्रसारण गति बदलें (0.5x–4.0x)।</td></tr>
   </table>
+  </details>
 
-  <p><b>⚙️ विन्यास और पहुँच</b></p>
+  <details>
+  <summary><b>⚙️ विन्यास और पहुँच</b></summary>
   <table bordered striped compact>
   <tr><th>आदेश</th><th>विवरण</th></tr>
   <tr><td><code>/settings</code></td><td>इंटरैक्टिव विन्यास पैनल खोलें।</td></tr>
@@ -916,6 +922,7 @@ help_admin: |
   <tr><td><code>/delauth</code></td><td>किसी उपयोगकर्ता की अनुमति हटाएँ।</td></tr>
   <tr><td><code>/reload</code></td><td>प्रशासक कैश और ध्वनि वार्तालाप स्थिति ताज़ा करें।</td></tr>
   </table>
+  </details>
   <footer>चैनल रूप (जैसे /cpause, /cskip) सम्बद्ध चैनल के ध्वनि वार्तालाप पर लागू होते हैं।</footer>
 
 help_public: |

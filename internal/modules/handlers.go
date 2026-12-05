@@ -155,7 +155,7 @@ func Init(bot *td.Client, assistants *core.ClientManager) {
 	go MonitorRooms()
 
 	autoLeaveSvc.Start()
-	autoEndSvc.Load()
+	autoEndSvc.Start()
 	go cleaner.Run(context.Background())
 
 	if config.SetCmds && config.OwnerID != 0 {
