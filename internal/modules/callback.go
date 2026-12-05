@@ -262,6 +262,7 @@ func handlePauseAction(c *td.Client, u *td.UpdateNewCallbackQuery, r *core.Room)
 
 	if r.Paused() {
 		u.Answer(c, F(chatID, "room_already_paused"), &td.CallbackAnswerOpts{ShowAlert: true})
+		applyActionEdit(c, u, r, "paused", "pause_success", core.GetPauseToggle(chatID, r))
 		return nil
 	}
 
@@ -288,6 +289,7 @@ func handleResumeAction(c *td.Client, u *td.UpdateNewCallbackQuery, r *core.Room
 
 	if !r.Paused() {
 		u.Answer(c, F(chatID, "cb_already_playing"), &td.CallbackAnswerOpts{ShowAlert: true})
+		applyActionEdit(c, u, r, "playing", "resume_success", core.GetPauseToggle(chatID, r))
 		return nil
 	}
 
