@@ -504,11 +504,15 @@ play_single_track_too_long: |
 play_download_failed: "{emoji:❌} डाउनलोड विफल। कृपया पुनः प्रयास करें।"
 
 play_added_to_queue_single: |
-  <b>{emoji:🎵} प्रतीक्षा सूची में जोड़ा गया:</b> #{index}
-
-  <b>▫ संगीत:</b> <a href="{url}">{title}</a>
-  <b>▫ अवधि:</b> {duration}
-  <b>▫ अनुरुद्धकर्ता:</b> {by}
+  <h3>{emoji:📥} प्रतीक्षा सूची में जोड़ा गया · #{index}</h3>
+  <aside>
+  <b>{emoji:🎧} <a href="{url}">{title}</a></b>
+  </aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:⏱️} अवधि</b></td><td><code>{duration}</code></td></tr>
+  <tr><td><b>{emoji:👤} अनुरुद्धकर्ता</b></td><td>{by}</td></tr>
+  </table>
+  <footer>पूर्ण सूची देखने के लिए /queue का प्रयोग करें।</footer>
 
 play_multiple_tracks_too_long_header: "<b>{emoji:⚠️} {count} संगीत छोड़ दिए गए (अधिकतम अवधि {limit_mins} मिनट):</b>"
 play_multiple_tracks_too_long_item: "— <i>{title}</i>"
@@ -525,6 +529,9 @@ play_already_playing: "{emoji:⚠️} <b>एक संगीत पहले स
 play_added_multiple_header: "{emoji:➕} {user} द्वारा <b>{count} संगीत जोड़े गए</b>"
 play_queue_limit_hint: "{emoji:⚠️} <i>प्रतीक्षा सूची की सीमा पूर्ण — कुछ संगीत छोड़ दिए गए।</i>"
 play_queue_view_hint: "<i>पूर्ण सूची देखने के लिए /queue का प्रयोग करें।</i>"
+play_queue_tracks_label: "{emoji:➕} जोड़े गए"
+play_queue_total_label: "{emoji:📜} कुल प्रतीक्षा सूची"
+play_queue_by_label: "{emoji:👤} अनुरुद्धकर्ता"
 
 playmode_title: "{emoji:🎵} प्ले मोड"
 playmode_desc: "सक्षम होने पर, केवल एडमिन और अधिकृत उपयोगकर्ता ही /play का उपयोग कर सकते हैं।"

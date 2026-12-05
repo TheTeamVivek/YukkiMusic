@@ -469,11 +469,15 @@ play_single_track_too_long: |
 play_download_failed: "{emoji:❌} فشل التنزيل. حاول مرة أخرى."
 
 play_added_to_queue_single: |
-  <b>{emoji:🎵} تمت الإضافة لقائمة الانتظار:</b> #{index}
-
-  <b>▫ المقطع:</b> <a href="{url}">{title}</a>
-  <b>▫ المدة:</b> {duration}
-  <b>▫ طلب بواسطة:</b> {by}
+  <h3>{emoji:📥} تمت الإضافة لقائمة الانتظار · #{index}</h3>
+  <aside>
+  <b>{emoji:🎧} <a href="{url}">{title}</a></b>
+  </aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:⏱️} المدة</b></td><td><code>{duration}</code></td></tr>
+  <tr><td><b>{emoji:👤} طلب بواسطة</b></td><td>{by}</td></tr>
+  </table>
+  <footer>استخدم /queue لعرض القائمة الكاملة.</footer>
 
 play_multiple_tracks_too_long_header: "<b>{emoji:⚠️} تم تخطي {count} مقاطع (المدة القصوى {limit_mins} دقيقة):</b>"
 play_multiple_tracks_too_long_item: "— <i>{title}</i>"
@@ -489,6 +493,9 @@ play_already_playing: "{emoji:⚠️} <b>هناك مقطع قيد التشغيل
 play_added_multiple_header: "{emoji:➕} <b>تمت إضافة {count} مقاطع</b> بواسطة {user}"
 play_queue_limit_hint: "{emoji:⚠️} <i>وصلت قائمة الانتظار للحد الأقصى — تم تخطي بعض المقاطع.</i>"
 play_queue_view_hint: "<i>استخدم /queue لعرض القائمة الكاملة.</i>"
+play_queue_tracks_label: "{emoji:➕} المضافة"
+play_queue_total_label: "{emoji:📜} حجم القائمة"
+play_queue_by_label: "{emoji:👤} طلب بواسطة"
 
 playmode_title: "{emoji:🎵} وضع التشغيل"
 playmode_desc: "عند التفعيل، يمكن للمشرفين والمستخدمين المصرح لهم فقط استخدام /play."

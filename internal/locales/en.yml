@@ -481,11 +481,15 @@ play_single_track_too_long: |
 play_download_failed: "{emoji:❌} Download failed. Please try again."
 
 play_added_to_queue_single: |
-  <b>{emoji:🎵} Added to Queue:</b> #{index}
-
-  <b>▫ Track:</b> <a href="{url}">{title}</a>
-  <b>▫ Duration:</b> {duration}
-  <b>▫ Requested by:</b> {by}
+  <h3>{emoji:📥} Added to Queue · #{index}</h3>
+  <aside>
+  <b>{emoji:🎧} <a href="{url}">{title}</a></b>
+  </aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:⏱️} Duration</b></td><td><code>{duration}</code></td></tr>
+  <tr><td><b>{emoji:👤} Requested by</b></td><td>{by}</td></tr>
+  </table>
+  <footer>Use /queue to view full list.</footer>
 
 play_multiple_tracks_too_long_header: "<b>{emoji:⚠️} {count} tracks were skipped (max duration {limit_mins} mins):</b>"
 play_multiple_tracks_too_long_item: "— <i>{title}</i>"
@@ -503,6 +507,9 @@ play_added_multiple_header: "{emoji:➕} <b>Added {count} tracks</b> by {user}."
 
 play_queue_limit_hint: "{emoji:⚠️} <i>Queue limit reached — some tracks were skipped.</i>"
 play_queue_view_hint: "<i>Use /queue to view full list.</i>"
+play_queue_tracks_label: "{emoji:➕} Added"
+play_queue_total_label: "{emoji:📜} Queue Size"
+play_queue_by_label: "{emoji:👤} Requested by"
 
 playmode_title: "{emoji:🎵} Play Mode"
 playmode_desc: "When enabled, only admins and authorized users can use /play."

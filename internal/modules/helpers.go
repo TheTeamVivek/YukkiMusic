@@ -312,6 +312,10 @@ func showTrackMessage(
 		return photo
 	}
 
+	if queued {
+		return editOrSendRichHTML(c, chatID, statusMsg, msgText, markup)
+	}
+
 	if statusMsg != nil {
 		m, _ := utils.EOR(c, statusMsg, msgText, &td.EditMessageTextOpts{
 			ParseMode:             "HTML",
@@ -321,6 +325,32 @@ func showTrackMessage(
 		return m
 	}
 	m, _ := c.SendMessage(chatID, msgText, opts)
+	return m
+}
+
+func editOrSendRichHTML(
+	c *td.Client,
+	chatID int64,
+	statusMsg *td.Message,
+	htmlText string,
+	markup td.ReplyMarkup,
+) *td.Message {
+	if statusMsg != nil {
+		m, err := statusMsg.EditRichMessageHTML(c, htmlText, &td.EditRichTextOpts{
+			ReplyMarkup: markup,
+		})
+		if err == nil {
+			return m
+		}
+		_ = statusMsg.Delete(c, &td.DeleteMessagesOpts{Revoke: true})
+	}
+	m, err := c.SendRichMessageHTML(chatID, htmlText, &td.SendRichTextOpts{
+		SendMessageOpts: td.SendMessageOpts{ReplyMarkup: markup},
+	})
+	if err != nil {
+		utils.Log.Errorf("SendRichMessageHTML failed: %v", err)
+		return nil
+	}
 	return m
 }
 

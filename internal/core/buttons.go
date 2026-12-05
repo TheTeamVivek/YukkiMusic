@@ -176,7 +176,15 @@ func GetStopConfirmMarkup(
 	))
 }
 
+func GetCloseKeyboard(chatID int64) td.ReplyMarkup {
+	return keyboard(row(dataBtn(F(chatID, "CLOSE_BTN"), "close")))
+}
+
 func GetPlayMarkup(chatID, roomChatID int64, snap RoomState, queued bool) td.ReplyMarkup {
+	if queued {
+		return GetCloseKeyboard(chatID)
+	}
+
 	prefix := fmt.Sprintf("room:%d:", roomChatID)
 	duration := 0
 	if snap.Track != nil {
@@ -186,13 +194,10 @@ func GetPlayMarkup(chatID, roomChatID int64, snap RoomState, queued bool) td.Rep
 	bar := utils.GetProgressBar(snap.Position, duration)
 	progress := utils.FormatTime(snap.Position) + " " + bar + " " + utils.FormatTime(duration)
 
-	rows := make([][]td.InlineKeyboardButton, 0, 4)
-
-	if !queued {
-		rows = append(rows, []td.InlineKeyboardButton{
-			dataBtn(progress, "progress"),
-		})
-	}
+	rows := make([][]td.InlineKeyboardButton, 0, 3)
+	rows = append(rows, []td.InlineKeyboardButton{
+		dataBtn(progress, "progress"),
+	})
 	// Toggle: show play when paused, pause while playing.
 	toggle, toggleCB := "II", prefix+"pause"
 	if snap.Playback == PlaybackPaused {

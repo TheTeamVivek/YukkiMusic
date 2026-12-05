@@ -470,11 +470,15 @@ play_single_track_too_long: |
 play_download_failed: "{emoji:❌} İndirme başarısız. Lütfen tekrar deneyin."
 
 play_added_to_queue_single: |
-  <b>{emoji:🎵} Sıraya Eklendi:</b> #{index}
-
-  <b>▫ Parça:</b> <a href="{url}">{title}</a>
-  <b>▫ Süre:</b> {duration}
-  <b>▫ İsteyen:</b> {by}
+  <h3>{emoji:📥} Sıraya Eklendi · #{index}</h3>
+  <aside>
+  <b>{emoji:🎧} <a href="{url}">{title}</a></b>
+  </aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:⏱️} Süre</b></td><td><code>{duration}</code></td></tr>
+  <tr><td><b>{emoji:👤} İsteyen</b></td><td>{by}</td></tr>
+  </table>
+  <footer>Listenin tamamını görmek için /queue kullan.</footer>
 
 play_multiple_tracks_too_long_header: "<b>{emoji:⚠️} {count} parça atlandı (maksimum süre {limit_mins} dk):</b>"
 play_multiple_tracks_too_long_item: "— <i>{title}</i>"
@@ -490,6 +494,9 @@ play_already_playing: "{emoji:⚠️} <b>Şu anda bir parça çalıyor.</b>\n\nL
 play_added_multiple_header: "{emoji:➕} {user} tarafından <b>{count} parça eklendi</b>"
 play_queue_limit_hint: "{emoji:⚠️} <i>Sıra sınırına ulaşıldı — bazı parçalar atlandı.</i>"
 play_queue_view_hint: "<i>Listenin tamamını görmek için /queue kullan.</i>"
+play_queue_tracks_label: "{emoji:➕} Eklenen"
+play_queue_total_label: "{emoji:📜} Sıra Boyutu"
+play_queue_by_label: "{emoji:👤} İsteyen"
 
 playmode_title: "{emoji:🎵} Oynatma Modu"
 playmode_desc: "Etkinleştirildiğinde, yalnızca yöneticiler ve yetkili kullanıcılar /play komutunu kullanabilir."

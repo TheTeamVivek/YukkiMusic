@@ -20,6 +20,7 @@ package modules
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"time"
 
@@ -424,25 +425,36 @@ func (p *playReq) reply(started bool) {
 		}
 		p.room.SetStatusMsg(msg)
 		if n > 1 {
-			msg.ReplyText(p.c, p.addedText(n-1), nil)
+			msg.ReplyRichMessageHTML(p.c, p.addedText(n-1), &td.SendRichTextOpts{
+				SendMessageOpts: td.SendMessageOpts{ReplyMarkup: core.GetCloseKeyboard(p.chatID)},
+			})
 		}
 	case n == 1:
 		showTrackMessage(p.c, p.status, p.chatID, p.room, first,
 			buildSingleQueueReply(p.chatID, p.room, first, p.by), true)
 	default:
-		utils.EOR(p.c, p.status, p.addedText(n), &td.EditMessageTextOpts{ParseMode: "HTML"})
+		editOrSendRichHTML(p.c, p.chatID, p.status, p.addedText(n), core.GetCloseKeyboard(p.chatID))
 	}
 }
 
 func (p *playReq) addedText(count int) string {
 	var b strings.Builder
+	b.WriteString("<h3>")
 	b.WriteString(F(p.chatID, "play_added_multiple_header", locales.Arg{"count": count, "user": p.by}))
-	b.WriteString("\n\n")
+	b.WriteString("</h3>\n")
+	b.WriteString("<table bordered striped compact>\n")
+	fmt.Fprintf(&b, "<tr><td><b>%s</b></td><td><code>%d</code></td></tr>\n", F(p.chatID, "play_queue_tracks_label"), count)
+	fmt.Fprintf(&b, "<tr><td><b>%s</b></td><td><code>%d</code></td></tr>\n", F(p.chatID, "play_queue_total_label"), p.room.QueueLen())
+	fmt.Fprintf(&b, "<tr><td><b>%s</b></td><td>%s</td></tr>\n", F(p.chatID, "play_queue_by_label"), p.by)
+	b.WriteString("</table>\n")
 	if p.full {
+		b.WriteString("<aside>\n")
 		b.WriteString(F(p.chatID, "play_queue_limit_hint"))
-		b.WriteString("\n")
+		b.WriteString("\n</aside>\n")
 	}
+	b.WriteString("<footer>")
 	b.WriteString(F(p.chatID, "play_queue_view_hint"))
+	b.WriteString("</footer>")
 	return b.String()
 }
 
