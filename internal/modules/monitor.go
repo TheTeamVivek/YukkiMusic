@@ -49,6 +49,9 @@ func MonitorRooms() {
 				if checkRoomAutoEnd(r) {
 					return
 				}
+				if checkRoomAutoMute(r) {
+					return
+				}
 				if snap.Playback == core.PlaybackPaused {
 					return
 				}

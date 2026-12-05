@@ -165,10 +165,14 @@ func (ctx *Context) addIncomingSources(chatID int64) error {
 
 	if shouldAddToMutedByAdmin {
 		ctx.mutedByAdminMutex.Lock()
-		if !slices.Contains(ctx.mutedByAdmin, chatID) {
+		newlyMuted := !slices.Contains(ctx.mutedByAdmin, chatID)
+		if newlyMuted {
 			ctx.mutedByAdmin = append(ctx.mutedByAdmin, chatID)
 		}
 		ctx.mutedByAdminMutex.Unlock()
+		if newlyMuted {
+			ctx.notifyAdminMute(chatID, true)
+		}
 	}
 
 	return nil

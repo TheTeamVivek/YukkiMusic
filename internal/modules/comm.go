@@ -53,6 +53,7 @@ var AllCommands = BotCommands{
 		cmd("logger", "📝 Enable/disable logger channel"),
 		cmd("autoleave", "⏳ Enable/disable auto leave"),
 		cmd("autoend", "⏹️ Enable/disable auto end on empty VC"),
+		cmd("automute", "🔇 Enable/disable auto pause/stop on VC mute"),
 	},
 
 	PrivateOwnerCommands: []td.BotCommand{

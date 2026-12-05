@@ -138,6 +138,7 @@ type Room struct {
 	autoplay        bool
 	autoplayHistory map[string]struct{}
 	emptySince      time.Time
+	adminMutedSince time.Time
 	preDL           *preDownload
 	statusMsg       *td.Message
 }
@@ -404,6 +405,24 @@ func (r *Room) SetEmptySince(t time.Time) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.emptySince = t
+}
+
+func (r *Room) AdminMutedSince() time.Time {
+	if r == nil {
+		return time.Time{}
+	}
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	return r.adminMutedSince
+}
+
+func (r *Room) SetAdminMutedSince(t time.Time) {
+	if r == nil {
+		return
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.adminMutedSince = t
 }
 
 func (r *Room) cancelPreDownloadLocked() {

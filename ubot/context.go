@@ -57,6 +57,7 @@ type Context struct {
 	emojisCallbacks       []ntgcalls.EmojisCallback
 	callMessageCallbacks  []CallMessageCallback
 	callDropCallbacks     []func(chatID int64)
+	adminMuteCallbacks    []func(chatID int64, muted bool)
 
 	messagesMutex sync.Mutex
 	callMessages  map[int64]*CallMessagesCache
@@ -142,6 +143,22 @@ func (ctx *Context) notifyCallDrop(chatID int64) {
 
 	for _, cb := range cbs {
 		go cb(chatID)
+	}
+}
+
+func (ctx *Context) OnAdminMute(callback func(chatID int64, muted bool)) {
+	ctx.callbacksMutex.Lock()
+	defer ctx.callbacksMutex.Unlock()
+	ctx.adminMuteCallbacks = append(ctx.adminMuteCallbacks, callback)
+}
+
+func (ctx *Context) notifyAdminMute(chatID int64, muted bool) {
+	ctx.callbacksMutex.RLock()
+	cbs := append([]func(int64, bool){}, ctx.adminMuteCallbacks...)
+	ctx.callbacksMutex.RUnlock()
+
+	for _, cb := range cbs {
+		go cb(chatID, muted)
 	}
 }
 

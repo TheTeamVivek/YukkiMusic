@@ -93,7 +93,7 @@ func initBot() error {
 	Bot = client
 
 	if config.LoggerID != 0 {
-		_, _ = client.SendMessage(config.LoggerID, "Bot Started", nil)
+		go func() { _, _ = client.SendMessage(config.LoggerID, "Bot Started", nil) }()
 	}
 
 	utils.Log.Infof("Bot started as @%s", botUsername())

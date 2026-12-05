@@ -36,6 +36,7 @@ type BotState struct {
 	Blacklisted   UsersChats `bson:"blacklisted"`
 	AutoLeave     bool       `bson:"autoleave"`
 	AutoEnd       bool       `bson:"autoend"`
+	AutoMute      bool       `bson:"automute"`
 	LoggerEnabled bool       `bson:"logger"`
 	Maintenance   bool       `bson:"maintenance,omitempty"`
 

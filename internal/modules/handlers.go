@@ -99,6 +99,7 @@ func Init(bot *td.Client, assistants *core.ClientManager) {
 	bot.OnCommand("unblockuser", WithBlacklistMessage(handleUnblockUser)).AddAliases("unblacklistuser", "unbluser", "whitelistuser")
 	bot.OnCommand("autoleave", WithBlacklistMessage(autoLeaveHandler))
 	bot.OnCommand("autoend", WithBlacklistMessage(autoendHandler))
+	bot.OnCommand("automute", WithBlacklistMessage(automuteHandler))
 	bot.OnCommand("adminmode", WithBlacklistMessage(adminModeHandler))
 	bot.OnCommand("cleanmode", WithBlacklistMessage(cleanModeHandler))
 	bot.OnCommand("logger", WithBlacklistMessage(handleLogger))
@@ -150,12 +151,14 @@ func Init(bot *td.Client, assistants *core.ClientManager) {
 	assistants.ForEach(func(a *core.Assistant) {
 		a.Ntg.OnStreamEnd(streamEndHandler)
 		a.Ntg.OnCallDrop(callDropHandler)
+		a.Ntg.OnAdminMute(adminMuteHandler)
 	})
 
 	go MonitorRooms()
 
 	autoLeaveSvc.Start()
 	autoEndSvc.Start()
+	autoMuteSvc.Start()
 	go cleaner.Run(context.Background())
 
 	if config.SetCmds && config.OwnerID != 0 {

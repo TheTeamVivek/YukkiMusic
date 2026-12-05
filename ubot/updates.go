@@ -347,10 +347,14 @@ func (ctx *Context) registerHandlers() {
 
 				} else if !selfUpdate.CanSelfUnmute {
 					ctx.mutedByAdminMutex.Lock()
-					if !slices.Contains(ctx.mutedByAdmin, chatID) {
+					newlyMuted := !slices.Contains(ctx.mutedByAdmin, chatID)
+					if newlyMuted {
 						ctx.mutedByAdmin = append(ctx.mutedByAdmin, chatID)
 					}
 					ctx.mutedByAdminMutex.Unlock()
+					if newlyMuted {
+						ctx.notifyAdminMute(chatID, true)
+					}
 
 				} else {
 					ctx.mutedByAdminMutex.Lock()
@@ -363,6 +367,7 @@ func (ctx *Context) registerHandlers() {
 					ctx.mutedByAdminMutex.Unlock()
 
 					if wasMuted {
+						ctx.notifyAdminMute(chatID, false)
 						state, err := ctx.binding.GetState(chatID)
 						if err != nil {
 							return nil
