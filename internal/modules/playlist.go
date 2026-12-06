@@ -484,11 +484,6 @@ func renderPlaylistView(chatID, userID int64, pl *database.Playlist) (string, *t
 	if len(pl.Tracks) > 0 {
 		b.WriteString("<details open>\n" + F(chatID, "playlist_view_tracks_hdr") + "\n")
 		b.WriteString("<table bordered striped compact>\n")
-		if isOwner {
-			b.WriteString("<tr><th>#</th><th>🎵</th><th>⏱️</th><th>🗑️</th></tr>\n")
-		} else {
-			b.WriteString("<tr><th>#</th><th>🎵</th><th>⏱️</th></tr>\n")
-		}
 		for i, t := range pl.Tracks {
 			if isOwner {
 				tok := playlistTrackToken(t)
@@ -500,10 +495,6 @@ func renderPlaylistView(chatID, userID int64, pl *database.Playlist) (string, *t
 			}
 		}
 		b.WriteString("</table>\n</details>\n")
-		b.WriteString(F(chatID, "playlist_view_footer", locales.Arg{
-			"id":   pl.ID,
-			"slug": html.EscapeString(strings.ToLower(pl.Name)),
-		}) + "\n")
 	} else {
 		b.WriteString(F(chatID, "playlist_view_empty", locales.Arg{
 			"name": html.EscapeString(pl.Name),

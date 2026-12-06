@@ -1034,7 +1034,6 @@ playlist_list: "<h3>🎵 आपकी प्लेलिस्ट</h3>\n<table b
 playlist_list_empty: "<h3>🎵 आपकी प्लेलिस्ट</h3>\n<aside>आपने अभी तक कोई प्लेलिस्ट नहीं बनाई है।</aside>\n<footer><code>/createplaylist &lt;नाम&gt;</code> या <code>/addplaylist &lt;गीत&gt;</code> का उपयोग करें।</footer>"
 playlist_view_tracks_hdr: "<summary><b>📜 गीत</b></summary>"
 playlist_view_empty: "<footer>प्लेलिस्ट खाली है। <code>/addplaylist {name} &lt;गीत&gt;</code> का उपयोग करें</footer>"
-playlist_view_footer: "<footer>चलाने के लिए <code>/play {id}</code> या <code>/play pl_{slug}</code> का उपयोग करें (<code>/vplay</code>, <code>/fplay</code>, <code>/cplay</code> समर्थित)</footer>"
 playlist_btn_delete_all: "🗑️ पूरी प्लेलिस्ट हटाएँ"
 playlist_btn_confirm_delete: "✅ हटाने की पुष्टि करें"
 playlist_btn_cancel: "⬅️ रद्द करें"

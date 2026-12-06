@@ -983,7 +983,6 @@ playlist_list: "<h3>🎵 Çalma Listeleriniz</h3>\n<table bordered striped compa
 playlist_list_empty: "<h3>🎵 Çalma Listeleriniz</h3>\n<aside>Henüz hiç çalma listesi oluşturmadınız.</aside>\n<footer><code>/createplaylist &lt;ad&gt;</code> veya <code>/addplaylist &lt;şarkı&gt;</code> kullanın.</footer>"
 playlist_view_tracks_hdr: "<summary><b>📜 Parçalar</b></summary>"
 playlist_view_empty: "<footer>Boş liste. <code>/addplaylist {name} &lt;şarkı&gt;</code> kullanın</footer>"
-playlist_view_footer: "<footer>Oynatmak için <code>/play {id}</code> veya <code>/play pl_{slug}</code> kullanın (<code>/vplay</code>, <code>/fplay</code>, <code>/cplay</code> destekler)</footer>"
 playlist_btn_delete_all: "🗑️ Tüm Listeyi Sil"
 playlist_btn_confirm_delete: "✅ Silmeyi Onayla"
 playlist_btn_cancel: "⬅️ İptal"

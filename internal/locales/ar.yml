@@ -982,7 +982,6 @@ playlist_list: "<h3>🎵 قوائم التشغيل الخاصة بك</h3>\n<tabl
 playlist_list_empty: "<h3>🎵 قوائم التشغيل الخاصة بك</h3>\n<aside>لم تقم بإنشاء أي قوائم تشغيل بعد.</aside>\n<footer>استخدم <code>/createplaylist &lt;الاسم&gt;</code> أو <code>/addplaylist &lt;أغنية&gt;</code>.</footer>"
 playlist_view_tracks_hdr: "<summary><b>📜 المقاطع</b></summary>"
 playlist_view_empty: "<footer>قائمة فارغة. استخدم <code>/addplaylist {name} &lt;أغنية&gt;</code></footer>"
-playlist_view_footer: "<footer>استخدم <code>/play {id}</code> أو <code>/play pl_{slug}</code> (يدعم <code>/vplay</code> و<code>/fplay</code> و<code>/cplay</code>)</footer>"
 playlist_btn_delete_all: "🗑️ حذف القائمة بالكامل"
 playlist_btn_confirm_delete: "✅ تأكيد الحذف"
 playlist_btn_cancel: "⬅️ إلغاء"
