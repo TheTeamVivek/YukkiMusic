@@ -645,9 +645,12 @@ settings_info_playmode: |
   /play komutunu kimlerin kullanabileceğini kontrol eder. Etkinleştirilirse yalnızca yöneticiler ve yetkili kullanıcılar oynatmayı başlatabilir.
 
 settings_main: |
-  <h2>{emoji:⚙️} Sohbet Ayarları</h2>
-  <p><b>Başlık:</b> {title}<br/><b>ChatID:</b> <code>{id}</code></p>
-  <p>Aşağıdaki butonları kullanarak bot ayarlarını yapılandırın.</p>
+  <h3>{emoji:⚙️} Sohbet Ayarları</h3>
+  <aside>
+  <b>{title}</b><br>
+  <code>{id}</code>
+  </aside>
+  <footer>Ayrıntılar için ayar adına, değiştirmek için değerine dokunun.</footer>
 
 settings_updated: "✅ Ayarlar güncellendi!"
 

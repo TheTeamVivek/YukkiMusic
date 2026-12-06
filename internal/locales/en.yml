@@ -660,9 +660,12 @@ settings_info_playmode: |
   Control who can use the /play command. If enabled, only administrators and authorized users can start playback.
 
 settings_main: |
-  <h2>{emoji:⚙️} Chat Settings</h2>
-  <p><b>Title:</b> {title}<br/><b>ChatID:</b> <code>{id}</code></p>
-  <p>Configure the bot's behavior in this group using the buttons below.</p>
+  <h3>{emoji:⚙️} Chat Settings</h3>
+  <aside>
+  <b>{title}</b><br>
+  <code>{id}</code>
+  </aside>
+  <footer>Tap a setting name for details, or tap its value to toggle.</footer>
 
 settings_updated: "✅ Settings updated!"
 

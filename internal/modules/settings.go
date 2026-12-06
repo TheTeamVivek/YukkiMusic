@@ -103,64 +103,39 @@ func init() {
 	}
 }
 
-func playmodeHandler(c *td.Client, m *td.Message) error {
+func handleBoolDashboardCmd(c *td.Client, m *td.Message, name string) error {
 	if !isSuperGroup(c, m) || !filterAuthUsers(c, m) {
 		return nil
 	}
 	chatID := m.ChatID()
+	def, ok := dashboards[name]
+	if !ok {
+		return nil
+	}
 
 	if args := strings.Fields(m.Text()); len(args) > 1 {
 		if enabled, err := utils.ParseBool(args[1]); err == nil {
-			if current, cerr := database.PlayModeAdminsOnly(chatID); cerr == nil && enabled != current {
-				if err := database.SetPlayModeAdminsOnly(chatID, enabled); err != nil {
+			if current, cerr := def.get(chatID); cerr == nil && enabled != current {
+				if err := def.set(chatID, enabled); err != nil {
 					return err
 				}
 			}
 		}
 	}
 
-	return sendDashboard(c, m, "playmode")
+	return sendDashboard(c, m, name)
+}
+
+func playmodeHandler(c *td.Client, m *td.Message) error {
+	return handleBoolDashboardCmd(c, m, "playmode")
 }
 
 func cmdDeleteHandler(c *td.Client, m *td.Message) error {
-	if !isSuperGroup(c, m) || !filterAuthUsers(c, m) {
-		return nil
-	}
-	chatID := m.ChatID()
-
-	if args := strings.Fields(m.Text()); len(args) > 1 {
-		if enabled, err := utils.ParseBool(args[1]); err == nil {
-			if current, cerr := database.CommandDelete(chatID); cerr == nil && enabled != current {
-				if err := database.SetCommandDelete(chatID, enabled); err != nil {
-					return err
-				}
-			}
-		}
-	}
-
-	return sendDashboard(c, m, "cmddelete")
+	return handleBoolDashboardCmd(c, m, "cmddelete")
 }
 
 func cleanModeHandler(c *td.Client, m *td.Message) error {
-	if !isSuperGroup(c, m) || !filterAuthUsers(c, m) {
-		return nil
-	}
-	chatID := m.ChatID()
-
-	if args := strings.Fields(m.Text()); len(args) > 1 {
-		if enabled, err := utils.ParseBool(args[1]); err == nil {
-			if current, cerr := database.CleanMode(chatID); cerr == nil && enabled != current {
-				if err := database.SetCleanMode(chatID, enabled); err != nil {
-					return err
-				}
-				if !enabled {
-					cleaner.Clear(chatID)
-				}
-			}
-		}
-	}
-
-	return sendDashboard(c, m, "cleanmode")
+	return handleBoolDashboardCmd(c, m, "cleanmode")
 }
 
 func adminModeHandler(c *td.Client, m *td.Message) error {
@@ -221,6 +196,23 @@ func parseAdminMode(input string) (database.AdminMode, bool) {
 	}
 }
 
+func settingsPanelHTML(c *td.Client, chatID int64) string {
+	title := "Chat"
+	if chat, err := c.GetChat(chatID); err == nil && chat != nil && chat.Title != "" {
+		title = chat.Title
+	}
+	return F(chatID, "settings_main", locales.Arg{
+		"title": html.EscapeString(title),
+		"id":    chatID,
+	})
+}
+
+func editSettingsPanel(c *td.Client, chatID, msgID int64, settings *database.ChatSettings) {
+	_, _ = c.EditContent(chatID, msgID, &td.InputMessageRichMessage{
+		Message: &td.InputRichMessage{Source: &td.RichMessageSourceHtml{Text: settingsPanelHTML(c, chatID)}},
+	}, &td.EditMessageMediaOpts{ReplyMarkup: buildSettingsMarkup(chatID, settings)})
+}
+
 func settingsHandler(c *td.Client, m *td.Message) error {
 	if !isSuperGroup(c, m) || !filterAuthUsers(c, m) {
 		return nil
@@ -231,63 +223,56 @@ func settingsHandler(c *td.Client, m *td.Message) error {
 		return err
 	}
 
-	title := "Chat"
-	if chat, err := c.GetChat(chatID); err == nil && chat != nil && chat.Title != "" {
-		title = chat.Title
-	}
-
-	text := F(chatID, "settings_main", locales.Arg{
-		"title": html.EscapeString(title),
-		"id":    chatID,
-	})
-	kb := buildSettingsMarkup(chatID, settings)
 	_, err = m.ReplyRichMessage(c, &td.InputRichMessage{
-		Source: &td.RichMessageSourceHtml{Text: text},
-	}, &td.SendMessageOpts{ReplyMarkup: kb})
+		Source: &td.RichMessageSourceHtml{Text: settingsPanelHTML(c, chatID)},
+	}, &td.SendMessageOpts{ReplyMarkup: buildSettingsMarkup(chatID, settings)})
 	return err
 }
 
 func settingsCallbackHandler(c *td.Client, u *td.UpdateNewCallbackQuery) error {
 	chatID := u.ChatId
-	data := u.DataString()
-	parts := strings.Split(data, ":")
-	title := "Chat"
-	if chat, err := c.GetChat(chatID); err == nil && chat != nil && chat.Title != "" {
-		title = chat.Title
-	}
-
-	if len(parts) < 2 {
+	kind, action, ok := strings.Cut(u.DataString(), ":")
+	if !ok || action == "" {
 		return nil
 	}
 
-	// Check permissions
-	if isAdmin, err := utils.IsChatAdmin(c, chatID, u.SenderUserId); err != nil ||
-		!isAdmin {
-		_ = u.Answer(c, F(chatID, "only_admin_cb"), &td.CallbackAnswerOpts{ShowAlert: true})
+	if !canUseAdminCallback(c, u) {
+		return nil
+	}
+
+	if kind == "info" {
+		_ = u.Answer(c, F(chatID, "settings_info_"+action), &td.CallbackAnswerOpts{ShowAlert: true})
 		return nil
 	}
 
 	settings, err := database.GetChatSettings(chatID)
 	if err != nil {
+		_ = u.Answer(c, F(chatID, "dashboard_fail_cb"), &td.CallbackAnswerOpts{ShowAlert: true})
 		return nil
 	}
 
-	panel := F(chatID, "settings_main", locales.Arg{
-		"title": html.EscapeString(title),
-		"id":    chatID,
-	})
-
-	action := parts[1]
-	if strings.HasPrefix(data, "info:") {
-		_ = u.Answer(c, F(chatID, "settings_info_"+action), &td.CallbackAnswerOpts{ShowAlert: true})
-		return nil
-	}
 	if action == "main" {
-		_, _ = c.EditContent(chatID, u.MessageId, &td.InputMessageRichMessage{
-			Message: &td.InputRichMessage{Source: &td.RichMessageSourceHtml{Text: panel}},
-		}, &td.EditMessageMediaOpts{ReplyMarkup: buildSettingsMarkup(chatID, settings)})
+		_ = u.Answer(c, "", nil)
+		editSettingsPanel(c, chatID, u.MessageId, settings)
 		return nil
 	}
+
+	if !applySettingAction(chatID, settings, action) {
+		_ = u.Answer(c, F(chatID, "invalid_request"), &td.CallbackAnswerOpts{ShowAlert: true})
+		return nil
+	}
+
+	if err := database.UpdateChatSettings(settings); err != nil {
+		_ = u.Answer(c, F(chatID, "dashboard_fail_cb"), &td.CallbackAnswerOpts{ShowAlert: true})
+		return nil
+	}
+
+	_ = u.Answer(c, F(chatID, "settings_updated"), nil)
+	editSettingsPanel(c, chatID, u.MessageId, settings)
+	return nil
+}
+
+func applySettingAction(chatID int64, settings *database.ChatSettings, action string) bool {
 	switch action {
 	case "playmode":
 		settings.PlayModeAdminsOnly = !settings.PlayModeAdminsOnly
@@ -318,17 +303,10 @@ func settingsCallbackHandler(c *td.Client, u *td.UpdateNewCallbackQuery) error {
 		settings.CleanModeDurationMins = next
 	case "nothumb":
 		settings.ThumbnailsDisabled = !settings.ThumbnailsDisabled
+	default:
+		return false
 	}
-
-	if err := database.UpdateChatSettings(settings); err != nil {
-		return nil
-	}
-
-	_ = u.Answer(c, F(chatID, "settings_updated"), nil)
-	_, _ = c.EditContent(chatID, u.MessageId, &td.InputMessageRichMessage{
-		Message: &td.InputRichMessage{Source: &td.RichMessageSourceHtml{Text: panel}},
-	}, &td.EditMessageMediaOpts{ReplyMarkup: buildSettingsMarkup(chatID, settings)})
-	return nil
+	return true
 }
 
 func settingRow(label, status, name string) []td.InlineKeyboardButton {

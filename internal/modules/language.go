@@ -88,6 +88,7 @@ func langCallbackHandler(c *td.Client, u *td.UpdateNewCallbackQuery) error {
 		if err != nil {
 			cur = config.DefaultLang
 		}
+		_ = u.Answer(c, "", nil)
 		markup := core.GetLangKeyboard(cur, "set:main")
 		_, _ = c.EditRichMessageHTML(chatID, u.MessageId, F(chatID, "lang_select"), &td.EditRichTextOpts{
 			ReplyMarkup: markup,
@@ -112,7 +113,9 @@ func langCallbackHandler(c *td.Client, u *td.UpdateNewCallbackQuery) error {
 
 	msg := F(chatID, "lang_success", locales.Arg{"lang_name": langName})
 	_ = u.Answer(c, msg, &td.CallbackAnswerOpts{ShowAlert: true})
-	_, _ = c.EditRichMessageHTML(chatID, u.MessageId, msg, nil)
+	_, _ = c.EditRichMessageHTML(chatID, u.MessageId, F(chatID, "lang_select"), &td.EditRichTextOpts{
+		ReplyMarkup: core.GetLangKeyboard(lang, "set:main"),
+	})
 	return nil
 }
 
@@ -124,6 +127,7 @@ func privateLangCallback(c *td.Client, u *td.UpdateNewCallbackQuery, lang string
 		if err != nil {
 			cur = config.DefaultLang
 		}
+		_ = u.Answer(c, "", nil)
 		markup := core.GetLangKeyboard(cur, "start")
 		_, _ = c.EditRichMessageHTML(chatID, u.MessageId, F(chatID, "lang_select"), &td.EditRichTextOpts{
 			ReplyMarkup: markup,
