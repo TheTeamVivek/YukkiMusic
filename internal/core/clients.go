@@ -79,6 +79,7 @@ func initBot() error {
 		MaxFloodWait:    15 * time.Second,
 	}
 	opts.DatabaseDirectory = "database"
+	opts.DropPendingUpdates = true
 	opts.Logger = utils.Log
 
 	client, err := td.NewClient(config.APIID, config.APIHash, config.Token, opts)

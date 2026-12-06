@@ -132,6 +132,12 @@ func Init(bot *td.Client, assistants *core.ClientManager) {
 		}
 		return td.ContinueGroups
 	}, nil)
+	bot.AddUpdateNewMessageHandlerGroup(func(_ *td.Client, u *td.UpdateNewMessage) error {
+		if m := u.Message; m != nil && m.IsOutgoing && m.SendingState == nil {
+			cleaner.Add(m.ChatId, m.Id)
+		}
+		return td.ContinueGroups
+	}, nil, -1)
 	bot.OnUpdateDeleteMessages(func(_ *td.Client, u *td.UpdateDeleteMessages) error {
 		if !u.FromCache && u.IsPermanent {
 			cleaner.Forget(u.ChatId, u.MessageIds)
