@@ -34,8 +34,9 @@ import (
 )
 
 const (
-	maxInlineResults = 10
-	maxInlineURLs    = 2048
+	maxInlineResults       = 10
+	maxInlineURLs          = 2048
+	inlineVidBotID   int64 = 90832338
 )
 
 var (
@@ -285,7 +286,7 @@ func inlineViaBotMessageHandler(c *td.Client, u *td.UpdateNewMessage) error {
 	}
 
 	me := c.Me()
-	if me == nil || m.ViaBotUserId != me.Id {
+	if me == nil || (m.ViaBotUserId != me.Id && m.ViaBotUserId != inlineVidBotID) {
 		return td.ContinueGroups
 	}
 
@@ -295,6 +296,11 @@ func inlineViaBotMessageHandler(c *td.Client, u *td.UpdateNewMessage) error {
 	}
 
 	rawURL := strings.TrimSpace(m.Text())
+	if !isHTTPURL(rawURL) {
+		if urls, _ := utils.ExtractURLs(c, m); len(urls) > 0 {
+			rawURL = urls[0]
+		}
+	}
 	if !isHTTPURL(rawURL) || !platforms.IsSupportedURL(rawURL) {
 		return td.ContinueGroups
 	}
