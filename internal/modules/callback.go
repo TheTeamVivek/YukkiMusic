@@ -372,13 +372,27 @@ func handleSkipAction(c *td.Client, u *td.UpdateNewCallbackQuery, r *core.Room) 
 		t, path, err = downloadAutoplayTrack(context.Background(), r, autoplayCandidates, statusMsg)
 	} else {
 		t = r.NextTrack()
-		path, statusMsg, err = downloadQueuedTrack(r, t, func() *td.Message {
-			m := cbRespond(c, u, F(chatID, "stream_downloading_next"), nil)
-			if m == nil {
-				utils.Log.Errorf("Failed to send status message")
+		for t != nil {
+			var msg *td.Message
+			path, msg, err = downloadQueuedTrack(r, t, func() *td.Message {
+				if statusMsg != nil {
+					return statusMsg
+				}
+				m := cbRespond(c, u, F(chatID, "stream_downloading_next"), nil)
+				if m == nil {
+					utils.Log.Errorf("Failed to send status message")
+				}
+				return m
+			})
+			if msg != nil {
+				statusMsg = msg
 			}
-			return m
-		})
+			if err == nil || r.QueueLen() == 0 {
+				break
+			}
+			utils.Log.Warnf("[callback.go] Download failed for %s, switching to next: %v", t.URL, err)
+			t = r.NextTrack()
+		}
 	}
 	if err != nil {
 		utils.Log.Errorf("Download failed: %v", err)
@@ -404,11 +418,13 @@ func handleSkipAction(c *td.Client, u *td.UpdateNewCallbackQuery, r *core.Room) 
 	statusMsg = sendNowPlaying(c, statusMsg, chatID, r, t)
 	r.SetStatusMsg(statusMsg)
 
-	_, err = statusMsg.ReplyText(c, F(chatID, "cb_skip_edited", locales.Arg{
-		"user": mention(sender, u.SenderUserId),
-	}), &td.SendMessageOpts{ParseMode: "HTML"})
-
-	return err
+	if statusMsg != nil {
+		_, err = statusMsg.ReplyText(c, F(chatID, "cb_skip_edited", locales.Arg{
+			"user": mention(sender, u.SenderUserId),
+		}), &td.SendMessageOpts{ParseMode: "HTML"})
+		return err
+	}
+	return nil
 }
 
 func handleStopAction(c *td.Client, u *td.UpdateNewCallbackQuery, r *core.Room) error {

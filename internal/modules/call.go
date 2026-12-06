@@ -86,13 +86,27 @@ func streamEndHandler(
 		}
 		filePath = r.FilePath()
 	} else {
-		filePath, statusMsg, err = downloadQueuedTrack(r, t, func() *td.Message {
-			m, sendErr := c.SendMessage(cid, F(cid, "stream_downloading_next"), nil)
-			if sendErr != nil {
-				utils.Log.Errorf("[call.go] Failed to send msg: %v", sendErr)
+		for t != nil {
+			var msg *td.Message
+			filePath, msg, err = downloadQueuedTrack(r, t, func() *td.Message {
+				if statusMsg != nil {
+					return statusMsg
+				}
+				m, sendErr := c.SendMessage(cid, F(cid, "stream_downloading_next"), nil)
+				if sendErr != nil {
+					utils.Log.Errorf("[call.go] Failed to send msg: %v", sendErr)
+				}
+				return m
+			})
+			if msg != nil {
+				statusMsg = msg
 			}
-			return m
-		})
+			if err == nil || r.QueueLen() == 0 {
+				break
+			}
+			utils.Log.Warnf("[onStreamEndHandler] Download failed for %s, switching to next: %v", t.URL, err)
+			t = r.NextTrack()
+		}
 	}
 
 	if err != nil {

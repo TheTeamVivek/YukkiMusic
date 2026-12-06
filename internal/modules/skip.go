@@ -144,13 +144,27 @@ func handleSkip(c *td.Client, m *td.Message, cplay bool) error {
 		}
 		t, path, err = downloadAutoplayTrack(context.Background(), r, autoplayCandidates, statusMsg)
 	} else {
-		path, statusMsg, err = downloadQueuedTrack(r, t, func() *td.Message {
-			m, sendErr := core.Bot.SendMessage(chatID, F(chatID, "stream_downloading_next"), nil)
-			if sendErr != nil {
-				utils.Log.Errorf("[skip.go] err: %v", sendErr)
+		for t != nil {
+			var msg *td.Message
+			path, msg, err = downloadQueuedTrack(r, t, func() *td.Message {
+				if statusMsg != nil {
+					return statusMsg
+				}
+				m, sendErr := core.Bot.SendMessage(chatID, F(chatID, "stream_downloading_next"), nil)
+				if sendErr != nil {
+					utils.Log.Errorf("[skip.go] err: %v", sendErr)
+				}
+				return m
+			})
+			if msg != nil {
+				statusMsg = msg
 			}
-			return m
-		})
+			if err == nil || r.QueueLen() == 0 {
+				break
+			}
+			utils.Log.Warnf("[skip.go] Download failed for %s, switching to next: %v", t.URL, err)
+			t = r.NextTrack()
+		}
 	}
 	if err != nil {
 		txt := F(chatID, "stream_download_fail", locales.Arg{
