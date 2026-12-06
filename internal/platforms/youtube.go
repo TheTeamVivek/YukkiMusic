@@ -127,6 +127,35 @@ func withVideo(tracks []*state.Track, video bool) []*state.Track {
 	return out
 }
 
+// SearchYouTube resolves a YouTube query or URL into matching tracks.
+func SearchYouTube(query string) ([]*state.Track, error) {
+	ytRaw, ok := GetPlatform(PlatformYouTube)
+	if !ok {
+		return nil, errors.New("youtube platform not registered")
+	}
+	yt, ok := ytRaw.(*YouTubePlatform)
+	if !ok {
+		return nil, errors.New("invalid youtube platform")
+	}
+	if yt.CanGet(query) {
+		return yt.Get(query, false)
+	}
+	return yt.VideoSearch(query)
+}
+
+// ExtractYouTubeID extracts the YouTube video ID from a URL, or returns "".
+func ExtractYouTubeID(input string) string {
+	ytRaw, ok := GetPlatform(PlatformYouTube)
+	if !ok {
+		return ""
+	}
+	yt, ok := ytRaw.(*YouTubePlatform)
+	if !ok {
+		return ""
+	}
+	return yt.extractVideoID(input)
+}
+
 func (p *YouTubePlatform) VideoSearch(query string) ([]*state.Track, error) {
 	cleanQuery := strings.TrimSpace(query)
 	if cleanQuery == "" {

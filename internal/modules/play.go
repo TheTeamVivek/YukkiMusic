@@ -272,6 +272,14 @@ func (p *playReq) prepare() (err error) {
 	if query != "" {
 		text = F(p.chatID, "searching_query", locales.Arg{"query": utils.EscapeHTML(query)})
 	}
+	if p.status != nil {
+		if msg, eerr := utils.EOR(p.c, p.status, text, nil); msg != nil {
+			p.status = msg
+		} else {
+			err = eerr
+		}
+		return err
+	}
 	p.status, err = p.m.ReplyText(p.c, text, nil)
 	return err
 }

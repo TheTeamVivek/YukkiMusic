@@ -153,6 +153,10 @@ func Init(bot *td.Client, assistants *core.ClientManager) {
 	bot.OnUpdateNewCallbackQuery(WithBlacklistCallback(authDeleteHandler), callbackquery.Regex("^authdel:-?\\d+:-?\\d+$"))
 	bot.OnUpdateNewCallbackQuery(WithBlacklistCallback(dashboardCallback), callbackquery.Regex("^dashboard:[a-z]+$"))
 	bot.OnUpdateNewCallbackQuery(WithBlacklistCallback(emptyCBHandler), callbackquery.Regex("progress"))
+	bot.OnUpdateNewCallbackQuery(WithBlacklistCallback(inlinePlayCallbackHandler), callbackquery.Regex("^iplay:\\d+:(yt|u):[A-Za-z0-9_-]+$"))
+	bot.OnUpdateNewCallbackQuery(WithBlacklistCallback(inlineCloseCallbackHandler), callbackquery.Regex("^icls:\\d+$"))
+	bot.OnUpdateNewInlineQuery(inlineQueryHandler, nil)
+	bot.AddUpdateNewMessageHandlerGroup(inlineViaBotMessageHandler, nil, 1)
 
 	assistants.ForEach(func(a *core.Assistant) {
 		a.Ntg.OnStreamEnd(streamEndHandler)

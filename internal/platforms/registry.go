@@ -165,6 +165,20 @@ func Download(
 	return "", errors.New("no downloader for source: " + string(track.Source))
 }
 
+// IsSupportedURL reports whether any registered platform can handle rawURL.
+func IsSupportedURL(rawURL string) bool {
+	return findFor(rawURL) != nil
+}
+
+// ResolveURL resolves a supported platform URL (track or playlist) into tracks.
+func ResolveURL(rawURL string) ([]*state.Track, error) {
+	tracks, errs := fetchFromURLs([]string{rawURL}, false)
+	if len(tracks) > 0 {
+		return tracks, nil
+	}
+	return nil, combineErrs("no supported platform for given URL", errs)
+}
+
 func fetchFromURLs(urls []string, video bool) ([]*state.Track, []string) {
 	var tracks []*state.Track
 	var errs []string
