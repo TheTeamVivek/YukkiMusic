@@ -127,8 +127,8 @@ func withVideo(tracks []*state.Track, video bool) []*state.Track {
 	return out
 }
 
-// SearchYouTube resolves a YouTube query or URL into matching tracks.
-func SearchYouTube(query string) ([]*state.Track, error) {
+// SearchYouTube resolves a YouTube query or URL into up to limit matching tracks.
+func SearchYouTube(query string, limit int) ([]*state.Track, error) {
 	ytRaw, ok := GetPlatform(PlatformYouTube)
 	if !ok {
 		return nil, errors.New("youtube platform not registered")
@@ -140,7 +140,26 @@ func SearchYouTube(query string) ([]*state.Track, error) {
 	if yt.CanGet(query) {
 		return yt.Get(query, false)
 	}
-	return yt.VideoSearch(query)
+	if limit <= 0 {
+		return yt.VideoSearch(query)
+	}
+	cleanQuery := strings.TrimSpace(query)
+	if cleanQuery == "" {
+		return nil, errors.New("empty search query")
+	}
+	cacheKey := fmt.Sprintf("search:%d:%s", limit, strings.ToLower(cleanQuery))
+	if arr, ok := yt.cache.Get(cacheKey); ok && len(arr) > 0 {
+		return arr, nil
+	}
+	tracks, err := yt.performSearch(cleanQuery, limit)
+	if err != nil {
+		return nil, fmt.Errorf("ytsearch failed: %w", err)
+	}
+	if len(tracks) == 0 {
+		return nil, ErrNoTracks
+	}
+	yt.cache.Set(cacheKey, tracks)
+	return tracks, nil
 }
 
 // ExtractYouTubeID extracts the YouTube video ID from a URL, or returns "".

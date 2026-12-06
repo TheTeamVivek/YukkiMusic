@@ -115,7 +115,7 @@ func autoendHandler(c *td.Client, m *td.Message) error {
 // checkRoomAutoEnd stops active rooms that have had no other listeners in the
 // voice chat for autoEndDelay. Returns true if the room was stopped.
 func checkRoomAutoEnd(r *core.Room) bool {
-	if !autoEndSvc.Enabled() {
+	if !autoEndSvc.Enabled() || r.Paused() {
 		if !r.EmptySince().IsZero() {
 			r.SetEmptySince(time.Time{})
 		}

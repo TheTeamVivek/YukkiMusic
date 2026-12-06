@@ -21,8 +21,8 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
-	"sync"
 	"sync/atomic"
+	"time"
 
 	td "github.com/AshokShau/gotdbot"
 
@@ -34,33 +34,24 @@ import (
 )
 
 const (
-	maxInlineResults       = 10
-	maxInlineURLs          = 2048
+	maxInlineResults       = 30
+	inlineCacheTTL         = 30 * time.Minute
 	inlineVidBotID   int64 = 90832338
 )
 
 var (
-	inlineURLMu  sync.RWMutex
-	inlineURLs   = make(map[string]string)
+	inlineURLs   = utils.NewCache[string, string](inlineCacheTTL)
 	inlineURLSeq atomic.Uint64
 )
 
 func storeInlineURL(rawURL string) string {
 	token := strconv.FormatUint(inlineURLSeq.Add(1), 36)
-	inlineURLMu.Lock()
-	if len(inlineURLs) >= maxInlineURLs {
-		clear(inlineURLs)
-	}
-	inlineURLs[token] = rawURL
-	inlineURLMu.Unlock()
+	inlineURLs.Set(token, rawURL)
 	return token
 }
 
 func lookupInlineURL(token string) (string, bool) {
-	inlineURLMu.RLock()
-	u, ok := inlineURLs[token]
-	inlineURLMu.RUnlock()
-	return u, ok
+	return inlineURLs.Get(token)
 }
 
 func isHTTPURL(s string) bool {
@@ -77,7 +68,7 @@ func inlineQueryHandler(c *td.Client, u *td.UpdateNewInlineQuery) error {
 		return answerInlineURL(c, u, query)
 	}
 
-	tracks, err := platforms.SearchYouTube(query)
+	tracks, err := platforms.SearchYouTube(query, maxInlineResults)
 	if err != nil || len(tracks) == 0 {
 		return answerInlineNotFound(c, u, "No matching YouTube tracks found.")
 	}
@@ -111,7 +102,6 @@ func answerInlineURL(c *td.Client, u *td.UpdateNewInlineQuery, rawURL string) er
 			Id:              "playlist",
 			Title:           fmt.Sprintf("📜 Playlist (%d tracks)%s", len(tracks), firstTitle),
 			Description:     "Tap to send playlist URL",
-			Url:             rawURL,
 			ThumbnailUrl:    thumb,
 			ThumbnailWidth:  480,
 			ThumbnailHeight: 360,
@@ -133,19 +123,13 @@ func answerInlineURL(c *td.Client, u *td.UpdateNewInlineQuery, rawURL string) er
 }
 
 func answerInlineNotFound(c *td.Client, u *td.UpdateNewInlineQuery, desc string) error {
-	htmlText := fmt.Sprintf(
-		"<h3>❌ Nothing Found</h3>\n<aside>%s</aside>",
-		utils.EscapeHTML(desc),
-	)
 	results := []td.InputInlineQueryResult{
 		&td.InputInlineQueryResultArticle{
 			Id:          "notfound",
-			Title:       "❌ Nothing found",
+			Title:       desc,
 			Description: desc,
-			InputMessageContent: &td.InputMessageRichMessage{
-				Message: &td.InputRichMessage{
-					Source: &td.RichMessageSourceHtml{Text: htmlText},
-				},
+			InputMessageContent: &td.InputMessageText{
+				Text: &td.FormattedText{Text: desc},
 			},
 		},
 	}
@@ -176,16 +160,12 @@ func buildInlineTrackResults(tracks []*state.Track, limit int) []td.InputInlineQ
 			title = "Untitled Track"
 		}
 
-		desc := fmt.Sprintf("⏱️ %s • 🎵 %s", utils.FormatDuration(t.Duration), t.Source)
-		if t.Duration <= 0 {
-			desc = fmt.Sprintf("🔴 Live • 🎵 %s", t.Source)
-		}
+		desc := formatInlineDuration(t.Duration)
 
 		results = append(results, &td.InputInlineQueryResultArticle{
 			Id:              id,
 			Title:           title,
 			Description:     desc,
-			Url:             t.URL,
 			ThumbnailUrl:    utils.CleanURL(t.Artwork),
 			ThumbnailWidth:  480,
 			ThumbnailHeight: 360,
@@ -195,6 +175,20 @@ func buildInlineTrackResults(tracks []*state.Track, limit int) []td.InputInlineQ
 		})
 	}
 	return results
+}
+
+func formatInlineDuration(sec int) string {
+	if sec <= 0 {
+		return "Live"
+	}
+	unit := "Minutes"
+	switch {
+	case sec < 60:
+		unit = "Seconds"
+	case sec >= 3600:
+		unit = "Hours"
+	}
+	return utils.FormatTime(sec) + " " + unit
 }
 
 func answerInlineIntro(c *td.Client, u *td.UpdateNewInlineQuery) error {
