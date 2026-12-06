@@ -170,7 +170,7 @@ func addPlaylistHandler(c *td.Client, m *td.Message) error {
 		}
 		targetPL, err = database.GetOrCreateDefaultPlaylist(userID)
 		if err != nil {
-			_, rerr := m.ReplyText(c, F(chatID, "playlist_access_fail"), nil)
+			_, rerr := m.ReplyText(c, F(chatID, "playlist_fetch_fail"), nil)
 			return rerr
 		}
 	} else {
@@ -185,7 +185,7 @@ func addPlaylistHandler(c *td.Client, m *td.Message) error {
 		if targetPL == nil {
 			targetPL, err = database.GetOrCreateDefaultPlaylist(userID)
 			if err != nil {
-				_, rerr := m.ReplyText(c, F(chatID, "playlist_access_fail"), nil)
+				_, rerr := m.ReplyText(c, F(chatID, "playlist_fetch_fail"), nil)
 				return rerr
 			}
 		}
@@ -312,7 +312,7 @@ func playlistCallbackHandler(c *td.Client, u *td.UpdateNewCallbackQuery) error {
 		}
 		r, ok := core.Rooms.Get(roomID)
 		if !ok || !r.Active() || r.Track() == nil {
-			_ = u.Answer(c, F(chatID, "playlist_nothing_playing"), &td.CallbackAnswerOpts{ShowAlert: true})
+			_ = u.Answer(c, F(chatID, "room_not_active_cb"), &td.CallbackAnswerOpts{ShowAlert: true})
 			return nil
 		}
 		t := r.Track()
@@ -322,17 +322,17 @@ func playlistCallbackHandler(c *td.Client, u *td.UpdateNewCallbackQuery) error {
 		}
 		pl, err := database.GetOrCreateDefaultPlaylist(u.SenderUserId)
 		if err != nil {
-			_ = u.Answer(c, F(chatID, "playlist_access_fail"), &td.CallbackAnswerOpts{ShowAlert: true})
+			_ = u.Answer(c, F(chatID, "playlist_fetch_fail"), &td.CallbackAnswerOpts{ShowAlert: true})
 			return nil
 		}
 		added, err := database.AddTrackToPlaylist(pl.ID, u.SenderUserId, toPlaylistTrack(t))
 		switch {
 		case errors.Is(err, database.ErrPlaylistTrackLimit):
-			_ = u.Answer(c, F(chatID, "playlist_full_cb", locales.Arg{"name": pl.Name, "max": database.MaxTracksPerPlaylist}), &td.CallbackAnswerOpts{ShowAlert: true})
+			_ = u.Answer(c, F(chatID, "playlist_full", locales.Arg{"name": pl.Name, "max": database.MaxTracksPerPlaylist}), &td.CallbackAnswerOpts{ShowAlert: true})
 		case err != nil:
-			_ = u.Answer(c, F(chatID, "playlist_save_fail_cb"), &td.CallbackAnswerOpts{ShowAlert: true})
+			_ = u.Answer(c, F(chatID, "playlist_add_fail"), &td.CallbackAnswerOpts{ShowAlert: true})
 		case !added:
-			_ = u.Answer(c, F(chatID, "playlist_already_in_cb", locales.Arg{"name": pl.Name}), &td.CallbackAnswerOpts{ShowAlert: true})
+			_ = u.Answer(c, F(chatID, "playlist_already_in", locales.Arg{"name": pl.Name}), &td.CallbackAnswerOpts{ShowAlert: true})
 		default:
 			_ = u.Answer(c, F(chatID, "playlist_saved_cb", locales.Arg{"name": pl.Name}), &td.CallbackAnswerOpts{ShowAlert: true})
 		}
@@ -341,7 +341,7 @@ func playlistCallbackHandler(c *td.Client, u *td.UpdateNewCallbackQuery) error {
 	case "cls":
 		ownerID, _ := strconv.ParseInt(parts[2], 10, 64)
 		if ownerID != 0 && u.SenderUserId != ownerID {
-			_ = u.Answer(c, F(chatID, "playlist_cb_owner_only"), &td.CallbackAnswerOpts{ShowAlert: true})
+			_ = u.Answer(c, F(chatID, "playlist_owner_only"), &td.CallbackAnswerOpts{ShowAlert: true})
 			return nil
 		}
 		_ = u.Answer(c, "", nil)
@@ -353,7 +353,7 @@ func playlistCallbackHandler(c *td.Client, u *td.UpdateNewCallbackQuery) error {
 	case "list":
 		ownerID, _ := strconv.ParseInt(parts[2], 10, 64)
 		if ownerID != 0 && u.SenderUserId != ownerID {
-			_ = u.Answer(c, F(chatID, "playlist_cb_not_yours"), &td.CallbackAnswerOpts{ShowAlert: true})
+			_ = u.Answer(c, F(chatID, "playlist_owner_only"), &td.CallbackAnswerOpts{ShowAlert: true})
 			return nil
 		}
 		list, err := database.GetUserPlaylists(ownerID)
@@ -373,7 +373,7 @@ func playlistCallbackHandler(c *td.Client, u *td.UpdateNewCallbackQuery) error {
 		plID := parts[2]
 		ownerID, _ := strconv.ParseInt(parts[3], 10, 64)
 		if ownerID != 0 && u.SenderUserId != ownerID {
-			_ = u.Answer(c, F(chatID, "playlist_cb_manage_owner"), &td.CallbackAnswerOpts{ShowAlert: true})
+			_ = u.Answer(c, F(chatID, "playlist_owner_only"), &td.CallbackAnswerOpts{ShowAlert: true})
 			return nil
 		}
 		if action == "delall" {
@@ -411,7 +411,7 @@ func playlistCallbackHandler(c *td.Client, u *td.UpdateNewCallbackQuery) error {
 		token := parts[3]
 		ownerID, _ := strconv.ParseInt(parts[4], 10, 64)
 		if ownerID != 0 && u.SenderUserId != ownerID {
-			_ = u.Answer(c, F(chatID, "playlist_rm_owner_only"), &td.CallbackAnswerOpts{ShowAlert: true})
+			_ = u.Answer(c, F(chatID, "playlist_owner_only"), &td.CallbackAnswerOpts{ShowAlert: true})
 			return nil
 		}
 		pl, err := database.GetPlaylist(plID)
@@ -457,25 +457,22 @@ func renderPlaylistList(chatID, userID int64, list []*database.Playlist) (string
 		}
 	}
 
-	var b strings.Builder
-	b.WriteString(F(chatID, "playlist_list_header") + "\n")
-	b.WriteString("<table bordered striped compact>\n")
-	b.WriteString(F(chatID, "playlist_list_table_hdr") + "\n")
+	var tableRows strings.Builder
 	var rows [][]td.InlineKeyboardButton
 	for _, pl := range list {
-		fmt.Fprintf(&b, "<tr><td><b>%s</b></td><td><code>%d/%d</code></td><td><code>%s</code></td></tr>\n",
+		fmt.Fprintf(&tableRows, "<tr><td><b>%s</b></td><td><code>%d/%d</code></td><td><code>%s</code></td></tr>\n",
 			html.EscapeString(pl.Name), len(pl.Tracks), database.MaxTracksPerPlaylist, pl.ID)
 		rows = append(rows, []td.InlineKeyboardButton{
 			cbBtn(fmt.Sprintf("🎧 %s (%d)", utils.ShortTitle(pl.Name, 20), len(pl.Tracks)), fmt.Sprintf("pl:view:%s:%d", pl.ID, userID)),
 		})
 	}
-	b.WriteString("</table>\n")
-	b.WriteString(F(chatID, "playlist_list_footer", locales.Arg{
+	text := F(chatID, "playlist_list", locales.Arg{
+		"rows":  tableRows.String(),
 		"count": len(list),
 		"max":   database.MaxPlaylistsPerUser,
-	}))
+	})
 	rows = append(rows, []td.InlineKeyboardButton{core.DataBtnT(chatID, "CLOSE_BTN", fmt.Sprintf("pl:cls:%d", userID))})
-	return b.String(), &td.ReplyMarkupInlineKeyboard{Rows: rows}
+	return text, &td.ReplyMarkupInlineKeyboard{Rows: rows}
 }
 
 func renderPlaylistView(chatID, userID int64, pl *database.Playlist) (string, *td.ReplyMarkupInlineKeyboard) {
