@@ -441,16 +441,27 @@ func handleStopAction(c *td.Client, u *td.UpdateNewCallbackQuery, r *core.Room) 
 	return nil
 }
 
+func isRichMessage(msg *td.Message) bool {
+	if msg == nil {
+		return false
+	}
+	_, ok := msg.Content.(*td.MessageRichMessage)
+	return ok
+}
+
 func editCallbackMessage(c *td.Client, u *td.UpdateNewCallbackQuery, text string) {
 	msg, err := u.GetMessage(c)
 	if err != nil || msg == nil {
 		return
 	}
-	if isPhotoMessage(msg) {
+	switch {
+	case isRichMessage(msg):
+		_, err = msg.EditRichMessageHTML(c, text, nil)
+	case isPhotoMessage(msg):
 		_, err = msg.EditCaption(c, text, &td.EditMessageCaptionOpts{
 			ParseMode: "HTML",
 		})
-	} else {
+	default:
 		_, err = msg.EditText(c, text, &td.EditMessageTextOpts{
 			ParseMode:             "HTML",
 			DisableWebPagePreview: true,
@@ -556,10 +567,15 @@ func updatePlaybackMessageFor(c *td.Client, msg *td.Message, userID int64, r *co
 	sender, _ := c.GetUser(userID)
 	mention := mention(sender, userID)
 
+	suffix := ""
+	if isRichMessage(msg) {
+		suffix = "_rich"
+	}
+
 	var msgText string
 	switch state {
 	case "paused":
-		msgText = F(chatID, "cb_pause_message", locales.Arg{
+		msgText = F(chatID, "cb_pause_message"+suffix, locales.Arg{
 			"url":      track.URL,
 			"title":    safeTitle,
 			"position": utils.FormatDuration(r.Position()),
@@ -567,20 +583,20 @@ func updatePlaybackMessageFor(c *td.Client, msg *td.Message, userID int64, r *co
 			"user":     mention,
 		})
 	case "playing":
-		msgText = F(chatID, "cb_resume_message", locales.Arg{
+		msgText = F(chatID, "cb_resume_message"+suffix, locales.Arg{
 			"url":      track.URL,
 			"title":    safeTitle,
 			"duration": utils.FormatDuration(track.Duration),
 			"user":     mention,
 		})
 	case "muted":
-		msgText = F(chatID, "cb_mute_message", locales.Arg{
+		msgText = F(chatID, "cb_mute_message"+suffix, locales.Arg{
 			"url":   track.URL,
 			"title": safeTitle,
 			"user":  mention,
 		})
 	case "unmuted":
-		msgText = F(chatID, "cb_unmute_message", locales.Arg{
+		msgText = F(chatID, "cb_unmute_message"+suffix, locales.Arg{
 			"url":   track.URL,
 			"title": safeTitle,
 			"user":  mention,
@@ -591,6 +607,10 @@ func updatePlaybackMessageFor(c *td.Client, msg *td.Message, userID int64, r *co
 
 	var err error
 	switch {
+	case isRichMessage(msg):
+		_, err = msg.EditRichMessageHTML(c, msgText, &td.EditRichTextOpts{
+			ReplyMarkup: markup,
+		})
 	case isPhotoMessage(msg):
 		_, err = msg.EditCaption(c, msgText, &td.EditMessageCaptionOpts{
 			ParseMode:   "HTML",

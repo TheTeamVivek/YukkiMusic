@@ -231,7 +231,11 @@ func activeRoomFor(c *td.Client, m *td.Message, cplay bool) (*core.Room, error) 
 
 // nowPlayingText builds the "now playing" status text for a track.
 func nowPlayingText(chatID int64, t *state.Track) string {
-	return F(chatID, "stream_now_playing", locales.Arg{
+	key := "stream_now_playing"
+	if noThumb, _ := database.ThumbnailsDisabled(chatID); noThumb || t.Artwork == "" {
+		key = "stream_now_playing_rich"
+	}
+	return F(chatID, key, locales.Arg{
 		"url":      t.URL,
 		"title":    utils.EscapeHTML(utils.ShortTitle(t.Title, 25)),
 		"duration": utils.FormatDuration(t.Duration),
@@ -264,12 +268,6 @@ func showTrackMessage(
 	queued bool,
 ) *td.Message {
 	markup := core.GetPlayMarkup(chatID, r.ChatID, r.Snapshot(), queued)
-
-	opts := &td.SendMessageOpts{
-		ParseMode:             "HTML",
-		ReplyMarkup:           markup,
-		DisableWebPagePreview: true,
-	}
 
 	if noThumb, _ := database.ThumbnailsDisabled(chatID); !queued && t.Artwork != "" && !noThumb {
 		content := &td.InputMessagePhoto{
@@ -304,28 +302,19 @@ func showTrackMessage(
 				ReplyMarkup: markup,
 			},
 		)
-		if err != nil {
-			utils.Log.Errorf("SendPhoto (track message) failed: %v", err)
-			m, _ := c.SendMessage(chatID, msgText, opts)
-			return m
+		if err == nil {
+			return photo
 		}
-		return photo
+		utils.Log.Errorf("SendPhoto (track message) failed: %v", err)
+		return editOrSendRichHTML(c, chatID, nil, F(chatID, "stream_now_playing_rich", locales.Arg{
+			"url":      t.URL,
+			"title":    utils.EscapeHTML(utils.ShortTitle(t.Title, 25)),
+			"duration": utils.FormatDuration(t.Duration),
+			"by":       t.Requester,
+		}), markup)
 	}
 
-	if queued {
-		return editOrSendRichHTML(c, chatID, statusMsg, msgText, markup)
-	}
-
-	if statusMsg != nil {
-		m, _ := utils.EOR(c, statusMsg, msgText, &td.EditMessageTextOpts{
-			ParseMode:             "HTML",
-			ReplyMarkup:           markup,
-			DisableWebPagePreview: true,
-		})
-		return m
-	}
-	m, _ := c.SendMessage(chatID, msgText, opts)
-	return m
+	return editOrSendRichHTML(c, chatID, statusMsg, msgText, markup)
 }
 
 func editOrSendRichHTML(

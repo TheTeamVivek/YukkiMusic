@@ -144,6 +144,14 @@ cb_pause_message: |
   <b>▫ المدة :</b> {position} / {duration}
   <b>▫ أوقف بواسطة:</b> {user}
 
+cb_pause_message_rich: |
+  <h3>{emoji:⏸️} تم إيقاف المقطع مؤقتاً</h3>
+  <aside><b>{emoji:🎧} <a href="{url}">{title}</a></b></aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:⏱️} المدة</b></td><td><code>{position} / {duration}</code></td></tr>
+  <tr><td><b>{emoji:👤} أوقف بواسطة</b></td><td>{user}</td></tr>
+  </table>
+
 # Resume callback
 cb_already_playing: "ℹ️ المقطع قيد التشغيل بالفعل."
 cb_resume_failed: "❌ فشل استئناف التشغيل."
@@ -155,6 +163,14 @@ cb_resume_message: |
   <b>▫ العنوان :</b> <a href="{url}">{title}</a>
   <b>▫ المدة:</b> {duration}
   <b>▫ استؤنف بواسطة:</b> {user}
+
+cb_resume_message_rich: |
+  <h3>{emoji:▶️} جاري التشغيل الآن</h3>
+  <aside><b>{emoji:🎧} <a href="{url}">{title}</a></b></aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:⏱️} المدة</b></td><td><code>{duration}</code></td></tr>
+  <tr><td><b>{emoji:👤} استؤنف بواسطة</b></td><td>{user}</td></tr>
+  </table>
 
 # Replay status (loop replay)
 cb_replaying: "{emoji:🔁} <b>جاري إعادة تشغيل المقطع الحالي...</b>"
@@ -180,12 +196,26 @@ cb_mute_message: |
   <b>▫ المقطع:</b> <a href="{url}">{title}</a>
   <b>▫ كُتم بواسطة:</b> {user}
 
+cb_mute_message_rich: |
+  <h3>{emoji:🔇} تم كتم التشغيل</h3>
+  <aside><b>{emoji:🎧} <a href="{url}">{title}</a></b></aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:👤} كُتم بواسطة</b></td><td>{user}</td></tr>
+  </table>
+
 cb_unmute_success: "🔊 تم إلغاء الكتم."
 cb_unmute_message: |
   <b>{emoji:🔊} تم إلغاء كتم التشغيل</b>
 
   <b>▫ المقطع:</b> <a href="{url}">{title}</a>
   <b>▫ إلغاء الكتم بواسطة:</b> {user}
+
+cb_unmute_message_rich: |
+  <h3>{emoji:🔊} تم إلغاء كتم التشغيل</h3>
+  <aside><b>{emoji:🎧} <a href="{url}">{title}</a></b></aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:👤} إلغاء الكتم بواسطة</b></td><td>{user}</td></tr>
+  </table>
 
 cb_already_muted: "🔇 المسار مكتوم بالفعل."
 cb_already_unmuted: "🔊 المسار غير مكتوم."
@@ -774,6 +804,14 @@ stream_now_playing: |
   <b>▫ المقطع:</b> <a href="{url}">{title}</a>
   <b>▫ المدة:</b> {duration}
   <b>▫ طلب بواسطة:</b> {by}
+
+stream_now_playing_rich: |
+  <h3>{emoji:🎵} جاري التشغيل الآن</h3>
+  <aside><b>{emoji:🎧} <a href="{url}">{title}</a></b></aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:⏱️} المدة</b></td><td><code>{duration}</code></td></tr>
+  <tr><td><b>{emoji:👤} طلب بواسطة</b></td><td>{by}</td></tr>
+  </table>
 
 # 👑 Sudo / Owner Join Messages
 
