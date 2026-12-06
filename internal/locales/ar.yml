@@ -157,20 +157,6 @@ cb_already_playing: "ℹ️ المقطع قيد التشغيل بالفعل."
 cb_resume_failed: "❌ فشل استئناف التشغيل."
 cb_pause_failed: "❌ فشل إيقاف التشغيل مؤقتاً."
 cb_resume_success: "▶️ تم الاستئناف عند {position}."
-cb_resume_message: |
-  <b>{emoji:🎵} جاري التشغيل الآن:</b>
-
-  <b>▫ العنوان :</b> <a href="{url}">{title}</a>
-  <b>▫ المدة:</b> {duration}
-  <b>▫ استؤنف بواسطة:</b> {user}
-
-cb_resume_message_rich: |
-  <h3>{emoji:▶️} جاري التشغيل الآن</h3>
-  <aside><b>{emoji:🎧} <a href="{url}">{title}</a></b></aside>
-  <table bordered striped compact>
-  <tr><td><b>{emoji:⏱️} المدة</b></td><td><code>{duration}</code></td></tr>
-  <tr><td><b>{emoji:👤} استؤنف بواسطة</b></td><td>{user}</td></tr>
-  </table>
 
 # Replay status (loop replay)
 cb_replaying: "{emoji:🔁} <b>جاري إعادة تشغيل المقطع الحالي...</b>"
@@ -204,18 +190,6 @@ cb_mute_message_rich: |
   </table>
 
 cb_unmute_success: "🔊 تم إلغاء الكتم."
-cb_unmute_message: |
-  <b>{emoji:🔊} تم إلغاء كتم التشغيل</b>
-
-  <b>▫ المقطع:</b> <a href="{url}">{title}</a>
-  <b>▫ إلغاء الكتم بواسطة:</b> {user}
-
-cb_unmute_message_rich: |
-  <h3>{emoji:🔊} تم إلغاء كتم التشغيل</h3>
-  <aside><b>{emoji:🎧} <a href="{url}">{title}</a></b></aside>
-  <table bordered striped compact>
-  <tr><td><b>{emoji:👤} إلغاء الكتم بواسطة</b></td><td>{user}</td></tr>
-  </table>
 
 cb_already_muted: "🔇 المسار مكتوم بالفعل."
 cb_already_unmuted: "🔊 المسار غير مكتوم."

@@ -18,11 +18,11 @@
 package database
 
 // ThumbnailsDisabled returns whether thumbnails are disabled for the chat.
-// Returns false by default (thumbnails enabled).
+// Returns true by default (thumbnails disabled).
 func ThumbnailsDisabled(chatID int64) (bool, error) {
 	settings, err := getChatSettings(chatID)
 	if err != nil {
-		return false, err
+		return true, err
 	}
 	return settings.ThumbnailsDisabled, nil
 }

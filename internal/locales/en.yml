@@ -162,20 +162,6 @@ cb_already_playing: "ℹ️ Track is already playing."
 cb_resume_failed: "❌ Failed to resume playback."
 cb_pause_failed: "❌ Failed to pause playback."
 cb_resume_success: "▶️ Resumed at {position}."
-cb_resume_message: |
-  <b>{emoji:🎵} Now Playing:</b>
-
-  <b>▫ Track:</b> <a href="{url}">{title}</a>
-  <b>▫ Duration:</b> {duration}
-  <b>▫ Resumed by:</b> {user}
-
-cb_resume_message_rich: |
-  <h3>{emoji:▶️} Now Playing</h3>
-  <aside><b>{emoji:🎧} <a href="{url}">{title}</a></b></aside>
-  <table bordered striped compact>
-  <tr><td><b>{emoji:⏱️} Duration</b></td><td><code>{duration}</code></td></tr>
-  <tr><td><b>{emoji:👤} Resumed by</b></td><td>{user}</td></tr>
-  </table>
 
 # Replay status (loop replay)
 cb_replaying: "{emoji:🔁} <b>Replaying current track...</b>"
@@ -209,18 +195,6 @@ cb_mute_message_rich: |
   </table>
 
 cb_unmute_success: "🔊 Unmuted."
-cb_unmute_message: |
-  <b>{emoji:🔊} Playback Unmuted</b>
-
-  <b>▫ Track:</b> <a href="{url}">{title}</a>
-  <b>▫ Unmuted by:</b> {user}
-
-cb_unmute_message_rich: |
-  <h3>{emoji:🔊} Playback Unmuted</h3>
-  <aside><b>{emoji:🎧} <a href="{url}">{title}</a></b></aside>
-  <table bordered striped compact>
-  <tr><td><b>{emoji:👤} Unmuted by</b></td><td>{user}</td></tr>
-  </table>
 
 cb_already_muted: "🔇 Track is already muted."
 cb_already_unmuted: "🔊 Track is not muted."

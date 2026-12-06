@@ -174,20 +174,6 @@ cb_already_playing: "ℹ️ संगीत पूर्व से ही चल
 cb_resume_failed: "❌ संगीत पुनः आरम्भ करने में विफल।"
 cb_pause_failed: "❌ संगीत विराम देने में विफल।"
 cb_resume_success: "▶️ {position} पर पुनः आरम्भ।"
-cb_resume_message: |
-  <b>{emoji:🎵} अब चल रहा है:</b>
-
-  <b>▫ संगीत:</b> <a href="{url}">{title}</a>
-  <b>▫ अवधि:</b> {duration}
-  <b>▫ पुनः आरम्भकर्ता:</b> {user}
-
-cb_resume_message_rich: |
-  <h3>{emoji:▶️} अब चल रहा है</h3>
-  <aside><b>{emoji:🎧} <a href="{url}">{title}</a></b></aside>
-  <table bordered striped compact>
-  <tr><td><b>{emoji:⏱️} अवधि</b></td><td><code>{duration}</code></td></tr>
-  <tr><td><b>{emoji:👤} पुनः आरम्भकर्ता</b></td><td>{user}</td></tr>
-  </table>
 
 # Replay status (loop replay)
 cb_replaying: "{emoji:🔁} <b>वर्तमान संगीत पुनः चलाया जा रहा है...</b>"
@@ -222,18 +208,6 @@ cb_mute_message_rich: |
   </table>
 
 cb_unmute_success: "🔊 सशब्द किया गया।"
-cb_unmute_message: |
-  <b>{emoji:🔊} संगीत सशब्द</b>
-
-  <b>▫ संगीत:</b> <a href="{url}">{title}</a>
-  <b>▫ सशब्दकर्ता:</b> {user}
-
-cb_unmute_message_rich: |
-  <h3>{emoji:🔊} संगीत सशब्द</h3>
-  <aside><b>{emoji:🎧} <a href="{url}">{title}</a></b></aside>
-  <table bordered striped compact>
-  <tr><td><b>{emoji:👤} सशब्दकर्ता</b></td><td>{user}</td></tr>
-  </table>
 
 cb_already_muted: "🔇 संगीत पूर्व से ही निःशब्द है।"
 

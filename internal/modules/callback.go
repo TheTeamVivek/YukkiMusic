@@ -564,9 +564,6 @@ func updatePlaybackMessageFor(c *td.Client, msg *td.Message, userID int64, r *co
 
 	chatID := msg.ChatID()
 	safeTitle := utils.EscapeHTML(utils.ShortTitle(track.Title, 25))
-	sender, _ := c.GetUser(userID)
-	mention := mention(sender, userID)
-
 	suffix := ""
 	if isRichMessage(msg) {
 		suffix = "_rich"
@@ -575,31 +572,27 @@ func updatePlaybackMessageFor(c *td.Client, msg *td.Message, userID int64, r *co
 	var msgText string
 	switch state {
 	case "paused":
+		sender, _ := c.GetUser(userID)
 		msgText = F(chatID, "cb_pause_message"+suffix, locales.Arg{
 			"url":      track.URL,
 			"title":    safeTitle,
 			"position": utils.FormatDuration(r.Position()),
 			"duration": utils.FormatDuration(track.Duration),
-			"user":     mention,
-		})
-	case "playing":
-		msgText = F(chatID, "cb_resume_message"+suffix, locales.Arg{
-			"url":      track.URL,
-			"title":    safeTitle,
-			"duration": utils.FormatDuration(track.Duration),
-			"user":     mention,
+			"user":     mention(sender, userID),
 		})
 	case "muted":
+		sender, _ := c.GetUser(userID)
 		msgText = F(chatID, "cb_mute_message"+suffix, locales.Arg{
 			"url":   track.URL,
 			"title": safeTitle,
-			"user":  mention,
+			"user":  mention(sender, userID),
 		})
-	case "unmuted":
-		msgText = F(chatID, "cb_unmute_message"+suffix, locales.Arg{
-			"url":   track.URL,
-			"title": safeTitle,
-			"user":  mention,
+	case "playing", "unmuted":
+		msgText = F(chatID, "stream_now_playing"+suffix, locales.Arg{
+			"url":      track.URL,
+			"title":    safeTitle,
+			"duration": utils.FormatDuration(track.Duration),
+			"by":       track.Requester,
 		})
 	}
 

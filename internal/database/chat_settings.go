@@ -42,6 +42,7 @@ func defaultChatSettings(chatID int64) *ChatSettings {
 	return &ChatSettings{
 		ChatID:                chatID,
 		AuthUsers:             []int64{},
+		ThumbnailsDisabled:    true,
 		CleanModeDurationMins: 15,
 	}
 }

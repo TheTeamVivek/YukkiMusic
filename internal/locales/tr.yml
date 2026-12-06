@@ -158,20 +158,6 @@ cb_already_playing: "ℹ️ Parça zaten çalıyor."
 cb_resume_failed: "❌ Oynatma devam ettirilemedi."
 cb_pause_failed: "❌ Oynatma duraklatılamadı."
 cb_resume_success: "▶️ {position} konumunda devam ediliyor."
-cb_resume_message: |
-  <b>{emoji:🎵} Şimdi Çalıyor:</b>
-
-  <b>▫ Parça:</b> <a href="{url}">{title}</a>
-  <b>▫ Süre:</b> {duration}
-  <b>▫ Devam Ettiren:</b> {user}
-
-cb_resume_message_rich: |
-  <h3>{emoji:▶️} Şimdi Çalıyor</h3>
-  <aside><b>{emoji:🎧} <a href="{url}">{title}</a></b></aside>
-  <table bordered striped compact>
-  <tr><td><b>{emoji:⏱️} Süre</b></td><td><code>{duration}</code></td></tr>
-  <tr><td><b>{emoji:👤} Devam Ettiren</b></td><td>{user}</td></tr>
-  </table>
 
 # Replay status (loop replay)
 cb_replaying: "{emoji:🔁} <b>Mevcut parça yeniden oynatılıyor...</b>"
@@ -205,18 +191,6 @@ cb_mute_message_rich: |
   </table>
 
 cb_unmute_success: "🔊 Ses açıldı."
-cb_unmute_message: |
-  <b>{emoji:🔊} Oynatmanın Sesi Açıldı</b>
-
-  <b>▫ Parça:</b> <a href="{url}">{title}</a>
-  <b>▫ Sesi Açan:</b> {user}
-
-cb_unmute_message_rich: |
-  <h3>{emoji:🔊} Oynatmanın Sesi Açıldı</h3>
-  <aside><b>{emoji:🎧} <a href="{url}">{title}</a></b></aside>
-  <table bordered striped compact>
-  <tr><td><b>{emoji:👤} Sesi Açan</b></td><td>{user}</td></tr>
-  </table>
 
 cb_already_muted: "🔇 Parça zaten sessize alınmış."
 cb_already_unmuted: "🔊 Parçanın sesi açık."

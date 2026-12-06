@@ -34,8 +34,8 @@ func init() {
 <b>/nothumb [enable|disable]</b> — Change setting
 
 <b>⚙️ Behavior:</b>
-• <b>Disabled (default):</b> Shows track artwork/thumbnail
-• <b>Enabled:</b> Hides artwork, text-only messages
+• <b>Enabled (default):</b> Hides artwork, rich text-only messages
+• <b>Disabled:</b> Shows track artwork/thumbnail
 
 <b>💡 Examples:</b>
 <code>/nothumb enable</code> — Disable thumbnails
