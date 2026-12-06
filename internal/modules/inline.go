@@ -88,31 +88,10 @@ func answerInlineURL(c *td.Client, u *td.UpdateNewInlineQuery, rawURL string) er
 		return answerInlineNotFound(c, u, "Nothing found for this URL.")
 	}
 
-	results := make([]td.InputInlineQueryResult, 0, maxInlineResults)
-	if len(tracks) > 1 {
-		var thumb string
-		if tracks[0] != nil {
-			thumb = utils.CleanURL(tracks[0].Artwork)
-		}
-		firstTitle := ""
-		if tracks[0] != nil && tracks[0].Title != "" {
-			firstTitle = " — " + tracks[0].Title
-		}
-		results = append(results, &td.InputInlineQueryResultArticle{
-			Id:              "playlist",
-			Title:           fmt.Sprintf("📜 Playlist (%d tracks)%s", len(tracks), firstTitle),
-			Description:     "Tap to send playlist URL",
-			ThumbnailUrl:    thumb,
-			ThumbnailWidth:  480,
-			ThumbnailHeight: 360,
-			InputMessageContent: &td.InputMessageText{
-				Text: &td.FormattedText{Text: rawURL},
-			},
-		})
+	results := buildInlineTrackResults(tracks, maxInlineResults)
+	if len(results) == 0 {
+		return answerInlineNotFound(c, u, "Nothing found for this URL.")
 	}
-
-	remaining := maxInlineResults - len(results)
-	results = append(results, buildInlineTrackResults(tracks, remaining)...)
 
 	if err := u.Answer(c, results, &td.AnswerInlineQueryOpts{
 		CacheTime: 60,
@@ -150,9 +129,9 @@ func buildInlineTrackResults(tracks []*state.Track, limit int) []td.InputInlineQ
 			continue
 		}
 
-		id := t.ID
-		if id == "" {
-			id = strconv.Itoa(i)
+		id := strconv.Itoa(i)
+		if t.ID != "" {
+			id = fmt.Sprintf("%d:%s", i, t.ID)
 		}
 
 		title := t.Title
