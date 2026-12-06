@@ -364,12 +364,14 @@ logger_bot_started: |
 logger_playback_template: |
   <h3>{header}</h3>
   <aside>
-  <b>{emoji:🎧} <a href="{track_url}">{track}</a></b>
+  <b>{emoji:🎧} <a href="{track_url}">{track}</a></b><br>
+  <i>{source} · {duration} · {media_type}</i>
   </aside>
   <table bordered striped compact>
-  <tr><td><b>{emoji:🔗} Kaynak</b></td><td><code>{source}</code> · <code>{duration}</code> · <i>{media_type}</i></td></tr>
-  <tr><td><b>{emoji:📌} Grup</b></td><td>{group} · <code>{group_id}</code></td></tr>
-  <tr><td><b>{emoji:👤} İsteyen</b></td><td>{requested_by} · <code>{requested_by_id}</code></td></tr>
+  <tr><td><b>{emoji:📌} Grup</b></td><td>{group}</td></tr>
+  <tr><td><b>{emoji:🆔} Grup Kimliği</b></td><td><code>{group_id}</code></td></tr>
+  <tr><td><b>{emoji:👤} İsteyen</b></td><td>{requested_by}</td></tr>
+  <tr><td><b>{emoji:🪪} Kullanıcı Kimliği</b></td><td><code>{requested_by_id}</code></td></tr>
   </table>
   <footer>{time}</footer>
 
