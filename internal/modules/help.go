@@ -115,7 +115,7 @@ func helpCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery) error {
 		return nil
 	}
 	switch suffix {
-	case "admin", "sudo", "owner", "public", "main":
+	case "admin", "public", "autoplay", "playlist", "owner", "sudo", "main":
 		return editHelpMessage(c, cb, suffix)
 	default:
 		cb.Answer(c, "", nil)

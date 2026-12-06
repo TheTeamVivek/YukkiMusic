@@ -25,6 +25,8 @@ HELP_PUBLIC_BTN: "{emoji:🌍} Genel"
 HELP_OWNER_BTN: "{emoji:👑} Sahip"
 
 HELP_SUDOERS_BTN: "{emoji:⚡} Sudo Kullanıcılar"
+HELP_AUTOPLAY_BTN: "{emoji:6208240742352031210|🔁} Otomatik Oynatma"
+HELP_PLAYLIST_BTN: "{emoji:🎵} Çalma Listeleri"
 
 BACK_BTN: "{emoji:⬅️} Geri"
 
@@ -808,6 +810,28 @@ voicechat_ended: "<b>{emoji:⚠️} Görüntülü sohbet sona erdi</b>\n\n<i>{em
 voicechat_started: "<b>{emoji:♻️} Sesli sohbet başladı!</b>\n\n<i>Müzik çalmak için /play [şarkı adı] kullan.</i>"
 
 # Commands help
+help_autoplay: |
+  <h3>{emoji:🔁} Otomatik Oynatma</h3>
+  <p><i>Sıra bittiğinde önerilen parçaları otomatik olarak çalmaya devam edin.</i></p>
+  <table bordered striped compact>
+  <tr><th>Komut</th><th>Açıklama</th></tr>
+  <tr><td><code>/autoplay</code></td><td>Geçerli oturum için önerileri açıp kapatmak üzere kontrol panelini açar.</td></tr>
+  </table>
+  <footer>Ayrıntılı kullanım için /help autoplay kullanın.</footer>
+
+help_playlist: |
+  <h3>{emoji:🎵} Çalma Listesi Komutları</h3>
+  <p><i>En fazla 5 kişisel çalma listesi oluşturun ve yönetin (her biri 35 parça).</i></p>
+  <table bordered striped compact>
+  <tr><th>Komut</th><th>Açıklama</th></tr>
+  <tr><td><code>/playlist</code></td><td>Çalma listelerini listele veya belirli bir listeyi görüntüle.</td></tr>
+  <tr><td><code>/createplaylist</code></td><td>Yeni bir çalma listesi oluştur.</td></tr>
+  <tr><td><code>/addplaylist</code></td><td>Şarkı/URL ekle veya çalan parçayı kaydet.</td></tr>
+  <tr><td><code>/delplaylist</code></td><td>Parça çıkar veya çalma listesini etkileşimli olarak sil.</td></tr>
+  <tr><td><code>/play pl_...</code></td><td>Kayıtlı listeyi oynat (ör. <code>/play pl_favorites</code> veya ID; <code>/vplay</code>, <code>/fplay</code>, <code>/cplay</code> destekler).</td></tr>
+  </table>
+  <footer>Herhangi bir komut hakkında bilgi için /help &lt;command&gt; kullan.</footer>
+
 help_owner: |
   <h3>{emoji:👑} Sahip Komutları</h3>
   <p><i>Yalnızca sahibe ayrılmış, bot geneli yönetim komutları.</i></p>
@@ -929,3 +953,48 @@ help_public: |
   <footer>Herhangi bir komut hakkında bilgi için /help &lt;command&gt; kullan.</footer>
 cleanmode_title: "{emoji:🧹} Temiz Mod"
 cleanmode_desc: "Etkinleştirildiğinde, bot hizmet mesajları ve komut mesajları kısa bir gecikmeden sonra otomatik olarak silinir."
+
+# Playlist module
+playlist_not_found: "<h3>❌ Çalma Listesi Bulunamadı</h3>\n<aside>Liste adını veya kimliğini <code>/playlist</code> ile kontrol edin.</aside>"
+playlist_fetch_fail: "❌ Çalma listeleri alınamadı."
+playlist_create_usage: "<b>Kullanım:</b> <code>/createplaylist &lt;ad&gt;</code>"
+playlist_limit_reached: "⚠️ En fazla <b>{max}</b> çalma listesi oluşturabilirsiniz."
+playlist_already_exists: "⚠️ Bu adda bir çalma listesi zaten var."
+playlist_create_fail: "❌ Çalma listesi oluşturulamadı."
+playlist_created: "<h3>🎵 Çalma Listesi Oluşturuldu</h3>\n<aside><b>{name}</b><br>Kimlik: <code>{id}</code></aside>\n<footer>Parça eklemek için <code>/addplaylist {name} &lt;şarkı&gt;</code> kullanın.</footer>"
+playlist_add_usage: "<b>Kullanım:</b> <code>/addplaylist [liste] &lt;şarkı veya url&gt;</code>\n<i>Veya sesli sohbette şarkı çalarken <code>/addplaylist</code> yazın.</i>"
+playlist_access_fail: "❌ Çalma listenize erişilemedi."
+playlist_no_tracks_found: "❌ Bu arama veya bağlantı için oynatılabilir parça bulunamadı."
+playlist_full: "⚠️ <b>{name}</b> çalma listesi dolu (en fazla {max} parça)."
+playlist_unsupported_source: "⚠️ Telegram medyası ve doğrudan yayın bağlantıları çalma listelerine kaydedilemez."
+playlist_already_in: "ℹ️ <b>{name}</b> çalma listesinde zaten var."
+playlist_add_fail: "❌ Parça(lar) çalma listesine eklenemedi."
+playlist_limit_note: "\n<i>({max} parça sınırında durduruldu.)</i>"
+playlist_tracks_added: "<b>{count} parça</b> eklendi"
+playlist_saved: "<h3>✅ Çalma Listesine Kaydedildi</h3>\n<aside>{item}<br>Liste: <b>{name}</b> (<code>{id}</code>){note}</aside>"
+playlist_nothing_playing: "⚠️ Şu anda çalan bir parça yok."
+playlist_full_cb: "⚠️ \"{name}\" çalma listesi dolu (en fazla {max} parça)."
+playlist_save_fail_cb: "❌ Parça çalma listesine kaydedilemedi."
+playlist_already_in_cb: "ℹ️ \"{name}\" çalma listesinde zaten var."
+playlist_saved_cb: "✅ \"{name}\" çalma listesine kaydedildi!"
+playlist_cb_owner_only: "⚠️ Bu butonu yalnızca çalma listesi sahibi kullanabilir."
+playlist_cb_not_yours: "⚠️ Bunlar sizin çalma listeleriniz değil."
+playlist_cb_manage_owner: "⚠️ Bu çalma listesini yalnızca sahibi yönetebilir."
+playlist_deleted_cb: "🗑️ Çalma listesi silindi."
+playlist_delete_fail_cb: "❌ Çalma listesi silinemedi."
+playlist_not_found_cb: "❌ Çalma listesi bulunamadı."
+playlist_rm_owner_only: "⚠️ Parçaları yalnızca sahibi kaldırabilir."
+playlist_track_not_found_cb: "ℹ️ Parça zaten kaldırılmış."
+playlist_track_remove_fail_cb: "❌ Parça kaldırılamadı."
+playlist_track_removed_cb: "🗑️ Parça kaldırıldı."
+playlist_list_header: "<h3>🎵 Çalma Listeleriniz</h3>"
+playlist_list_empty: "<h3>🎵 Çalma Listeleriniz</h3>\n<aside>Henüz hiç çalma listesi oluşturmadınız.</aside>\n<footer><code>/createplaylist &lt;ad&gt;</code> veya <code>/addplaylist &lt;şarkı&gt;</code> kullanın.</footer>"
+playlist_list_table_hdr: "<tr><th>Ad</th><th>Parçalar</th><th>Kimlik</th></tr>"
+playlist_list_footer: "<footer>{count} / {max} çalma listesi kullanılıyor</footer>"
+playlist_view_tracks_hdr: "<summary><b>📜 Parçalar</b></summary>"
+playlist_view_empty: "<footer>Boş liste. <code>/addplaylist {name} &lt;şarkı&gt;</code> kullanın</footer>"
+playlist_view_footer: "<footer>Oynatmak için <code>/play {id}</code> veya <code>/play pl_{slug}</code> kullanın (<code>/vplay</code>, <code>/fplay</code>, <code>/cplay</code> destekler)</footer>"
+playlist_btn_delete_all: "🗑️ Tüm Listeyi Sil"
+playlist_btn_confirm_delete: "✅ Silmeyi Onayla"
+playlist_btn_cancel: "⬅️ İptal"
+playlist_delete_confirm: "<h3>⚠️ Çalma Listesi Silinsin mi?</h3>\n<aside><b>{name}</b> (<code>{id}</code>) listesini <b>{count}</b> parçasıyla silmek istediğinize emin misiniz?</aside>"

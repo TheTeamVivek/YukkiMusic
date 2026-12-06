@@ -286,7 +286,18 @@ func (p *playReq) prepare() (err error) {
 
 // fetch looks the tracks up and makes sure the assistant can join the call.
 func (p *playReq) fetch() (err error) {
-	p.tracks, err = platforms.GetTracks(p.c, p.m, p.Video)
+	if query := extractPlayQuery(p.m.Text()); strings.HasPrefix(strings.ToLower(query), "pl_") {
+		pl, perr := database.GetPlaylist(query)
+		if perr != nil && len(query) > 3 {
+			pl, perr = database.GetPlaylistByNameOrID(p.m.SenderID(), query[3:])
+		}
+		if perr != nil || pl == nil || len(pl.Tracks) == 0 {
+			return p.errf("no_song_found")
+		}
+		p.tracks = pl.ToStateTracks("", p.Video)
+	} else {
+		p.tracks, err = platforms.GetTracks(p.c, p.m, p.Video)
+	}
 	switch {
 	case errors.Is(err, platforms.ErrNoTracks):
 		return p.errf("no_song_found")

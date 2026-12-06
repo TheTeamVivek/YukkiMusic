@@ -27,6 +27,7 @@ import (
 	td "github.com/AshokShau/gotdbot"
 
 	"yukkimusic/config"
+	"yukkimusic/internal/core"
 	state "yukkimusic/internal/core/models"
 	"yukkimusic/internal/database"
 	"yukkimusic/internal/platforms"
@@ -295,12 +296,7 @@ func inlineViaBotMessageHandler(c *td.Client, u *td.UpdateNewMessage) error {
 	markup := &td.ReplyMarkupInlineKeyboard{
 		Rows: [][]td.InlineKeyboardButton{
 			{
-				{
-					Text: F(m.ChatId, "CLOSE_BTN"),
-					Type: &td.InlineKeyboardButtonTypeCallback{
-						Data: []byte(fmt.Sprintf("icls:%d", senderID)),
-					},
-				},
+				core.DataBtnT(m.ChatId, "CLOSE_BTN", fmt.Sprintf("icls:%d", senderID)),
 				{
 					Text: "▶️ Play",
 					Type: &td.InlineKeyboardButtonTypeCallback{

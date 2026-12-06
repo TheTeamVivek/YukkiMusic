@@ -25,6 +25,8 @@ HELP_ADMINS_BTN: "{emoji:🛠} Admins"
 HELP_PUBLIC_BTN: "{emoji:🌍} Public"
 HELP_OWNER_BTN: "{emoji:👑} Owner"
 HELP_SUDOERS_BTN: "{emoji:⚡} Sudoers"
+HELP_AUTOPLAY_BTN: "{emoji:6208240742352031210|🔁} Autoplay"
+HELP_PLAYLIST_BTN: "{emoji:🎵} Playlists"
 
 BACK_BTN: "{emoji:⬅️} Back"
 
@@ -820,6 +822,28 @@ voicechat_ended: "<b>{emoji:⚠️} Video chat ended</b>\n\n<i>{emoji:⏰} Durat
 voicechat_started: "<b>{emoji:♻️} Voice chat started!</b>\n\n<i>Use /play [song name] to play music.</i>"
 
 # Commands help
+help_autoplay: |
+  <h3>{emoji:🔁} Autoplay</h3>
+  <p><i>Automatically keep streaming recommended tracks when the queue finishes.</i></p>
+  <table bordered striped compact>
+  <tr><th>Command</th><th>Description</th></tr>
+  <tr><td><code>/autoplay</code></td><td>Open the autoplay panel to enable/disable recommendations for the current session.</td></tr>
+  </table>
+  <footer>Use /help autoplay for full usage details.</footer>
+
+help_playlist: |
+  <h3>{emoji:🎵} Playlist Commands</h3>
+  <p><i>Create and manage up to 5 personal playlists (35 tracks each).</i></p>
+  <table bordered striped compact>
+  <tr><th>Command</th><th>Description</th></tr>
+  <tr><td><code>/playlist</code></td><td>List your playlists or view a specific playlist.</td></tr>
+  <tr><td><code>/createplaylist</code></td><td>Create a new named playlist.</td></tr>
+  <tr><td><code>/addplaylist</code></td><td>Add a song/URL or save the currently playing VC track.</td></tr>
+  <tr><td><code>/delplaylist</code></td><td>Remove tracks or delete a playlist interactively.</td></tr>
+  <tr><td><code>/play pl_...</code></td><td>Play a saved playlist (e.g. <code>/play pl_favorites</code> or ID; supports <code>/vplay</code>, <code>/fplay</code>, <code>/cplay</code>).</td></tr>
+  </table>
+  <footer>Use /help &lt;command&gt; for details on any command.</footer>
+
 help_owner: |
   <h3>{emoji:👑} Owner Commands</h3>
   <p><i>Restricted, bot-wide administration reserved for the owner.</i></p>
@@ -942,3 +966,48 @@ help_public: |
 
 cleanmode_title: "{emoji:🧹} Clean Mode"
 cleanmode_desc: "When enabled, bot service messages and command messages are auto-deleted after a short delay."
+
+# Playlist module
+playlist_not_found: "<h3>❌ Playlist Not Found</h3>\n<aside>Check the playlist name or ID with <code>/playlist</code>.</aside>"
+playlist_fetch_fail: "❌ Failed to fetch playlists."
+playlist_create_usage: "<b>Usage:</b> <code>/createplaylist &lt;name&gt;</code>"
+playlist_limit_reached: "⚠️ You can create at most <b>{max}</b> playlists."
+playlist_already_exists: "⚠️ A playlist with that name already exists."
+playlist_create_fail: "❌ Failed to create playlist."
+playlist_created: "<h3>🎵 Playlist Created</h3>\n<aside><b>{name}</b><br>ID: <code>{id}</code></aside>\n<footer>Use <code>/addplaylist {name} &lt;song&gt;</code> to add tracks.</footer>"
+playlist_add_usage: "<b>Usage:</b> <code>/addplaylist [playlist] &lt;song or url&gt;</code>\n<i>Or run <code>/addplaylist</code> while a song is playing in VC.</i>"
+playlist_access_fail: "❌ Failed to access your playlist."
+playlist_no_tracks_found: "❌ No playable tracks found for that query or URL."
+playlist_full: "⚠️ Playlist <b>{name}</b> is full (max {max} tracks)."
+playlist_unsupported_source: "⚠️ Telegram media and direct stream URLs cannot be saved to playlists."
+playlist_already_in: "ℹ️ Already in playlist <b>{name}</b>."
+playlist_add_fail: "❌ Could not add track(s) to playlist."
+playlist_limit_note: "\n<i>(Stopped at {max}-track playlist limit.)</i>"
+playlist_tracks_added: "<b>{count} tracks</b> added"
+playlist_saved: "<h3>✅ Saved to Playlist</h3>\n<aside>{item}<br>Playlist: <b>{name}</b> (<code>{id}</code>){note}</aside>"
+playlist_nothing_playing: "⚠️ Nothing is playing right now."
+playlist_full_cb: "⚠️ Playlist \"{name}\" is full (max {max} tracks)."
+playlist_save_fail_cb: "❌ Failed to save track to playlist."
+playlist_already_in_cb: "ℹ️ Already in playlist \"{name}\"."
+playlist_saved_cb: "✅ Saved to playlist \"{name}\"!"
+playlist_cb_owner_only: "⚠️ Only the playlist owner can use this button."
+playlist_cb_not_yours: "⚠️ These aren't your playlists."
+playlist_cb_manage_owner: "⚠️ Only the owner can manage this playlist."
+playlist_deleted_cb: "🗑️ Playlist deleted."
+playlist_delete_fail_cb: "❌ Failed to delete playlist."
+playlist_not_found_cb: "❌ Playlist not found."
+playlist_rm_owner_only: "⚠️ Only the owner can remove tracks."
+playlist_track_not_found_cb: "ℹ️ Track already removed."
+playlist_track_remove_fail_cb: "❌ Failed to remove track."
+playlist_track_removed_cb: "🗑️ Track removed."
+playlist_list_header: "<h3>🎵 Your Playlists</h3>"
+playlist_list_empty: "<h3>🎵 Your Playlists</h3>\n<aside>You haven't created any playlists yet.</aside>\n<footer>Use <code>/createplaylist &lt;name&gt;</code> or <code>/addplaylist &lt;song&gt;</code>.</footer>"
+playlist_list_table_hdr: "<tr><th>Name</th><th>Tracks</th><th>ID</th></tr>"
+playlist_list_footer: "<footer>{count} / {max} playlists used</footer>"
+playlist_view_tracks_hdr: "<summary><b>📜 Tracks</b></summary>"
+playlist_view_empty: "<footer>Empty playlist. Use <code>/addplaylist {name} &lt;song&gt;</code></footer>"
+playlist_view_footer: "<footer>Use <code>/play {id}</code> or <code>/play pl_{slug}</code> (supports <code>/vplay</code>, <code>/fplay</code>, <code>/cplay</code>)</footer>"
+playlist_btn_delete_all: "🗑️ Delete Whole Playlist"
+playlist_btn_confirm_delete: "✅ Confirm Delete"
+playlist_btn_cancel: "⬅️ Cancel"
+playlist_delete_confirm: "<h3>⚠️ Delete Playlist?</h3>\n<aside>Are you sure you want to delete <b>{name}</b> (<code>{id}</code>) with <b>{count}</b> tracks?</aside>"

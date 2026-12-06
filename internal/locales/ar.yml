@@ -24,6 +24,8 @@ HELP_ADMINS_BTN: "{emoji:🛠} المشرفون"
 HELP_PUBLIC_BTN: "{emoji:🌍} عام"
 HELP_OWNER_BTN: "{emoji:👑} المالك"
 HELP_SUDOERS_BTN: "{emoji:⚡} المساعدون"
+HELP_AUTOPLAY_BTN: "{emoji:6208240742352031210|🔁} التشغيل التلقائي"
+HELP_PLAYLIST_BTN: "{emoji:🎵} قوائم التشغيل"
 
 BACK_BTN: "{emoji:⬅️} عودة"
 
@@ -807,6 +809,28 @@ voicechat_ended: "<b>{emoji:⚠️} انتهت مكالمة الفيديو</b>\n
 voicechat_started: "<b>{emoji:♻️} بدأت المحادثة الصوتية!</b>\n\n<i>استخدم /play [اسم الأغنية] لتشغيل الموسيقى.</i>"
 
 # Commands help
+help_autoplay: |
+  <h3>{emoji:🔁} التشغيل التلقائي</h3>
+  <p><i>استمر في تشغيل المقاطع المقترحة تلقائياً عند انتهاء قائمة الانتظار.</i></p>
+  <table bordered striped compact>
+  <tr><th>الأمر</th><th>الوصف</th></tr>
+  <tr><td><code>/autoplay</code></td><td>افتح لوحة التشغيل التلقائي لتفعيل أو تعطيل الاقتراحات للجلسة الحالية.</td></tr>
+  </table>
+  <footer>استخدم /help autoplay للحصول على التفاصيل الكاملة.</footer>
+
+help_playlist: |
+  <h3>{emoji:🎵} أوامر قوائم التشغيل</h3>
+  <p><i>أنشئ وأدر حتى 5 قوائم تشغيل شخصية (35 مقطعاً لكل قائمة).</i></p>
+  <table bordered striped compact>
+  <tr><th>الأمر</th><th>الوصف</th></tr>
+  <tr><td><code>/playlist</code></td><td>اعرض قوائم التشغيل الخاصة بك أو تفاصيل قائمة محددة.</td></tr>
+  <tr><td><code>/createplaylist</code></td><td>أنشئ قائمة تشغيل جديدة باسم محدد.</td></tr>
+  <tr><td><code>/addplaylist</code></td><td>أضف أغنية/رابطاً أو احفظ المقطع الحالي.</td></tr>
+  <tr><td><code>/delplaylist</code></td><td>أزل مقاطع أو احذف قائمة تشغيل بشكل تفاعلي.</td></tr>
+  <tr><td><code>/play pl_...</code></td><td>شغّل قائمة محفوظة (مثل <code>/play pl_favorites</code> أو المعرّف؛ يدعم <code>/vplay</code> و<code>/fplay</code> و<code>/cplay</code>).</td></tr>
+  </table>
+  <footer>استخدم /help &lt;command&gt; للحصول على تفاصيل حول أي أمر.</footer>
+
 help_owner: |
   <h3>{emoji:👑} أوامر المالك</h3>
   <p><i>إدارة عامة للبوت مخصصة للمالك فقط.</i></p>
@@ -928,3 +952,48 @@ help_public: |
   <footer>استخدم /help &lt;command&gt; للحصول على تفاصيل حول أي أمر.</footer>
 cleanmode_title: "{emoji:🧹} وضع التنظيف"
 cleanmode_desc: "عند التفعيل، يتم حذف رسائل الخدمة وأوامر البوت تلقائياً بعد تأخير قصير."
+
+# Playlist module
+playlist_not_found: "<h3>❌ لم يتم العثور على قائمة التشغيل</h3>\n<aside>تحقق من اسم القائمة أو المعرّف عبر <code>/playlist</code>.</aside>"
+playlist_fetch_fail: "❌ فشل جلب قوائم التشغيل."
+playlist_create_usage: "<b>الاستخدام:</b> <code>/createplaylist &lt;الاسم&gt;</code>"
+playlist_limit_reached: "⚠️ يمكنك إنشاء <b>{max}</b> قوائم تشغيل كحد أقصى."
+playlist_already_exists: "⚠️ توجد قائمة تشغيل بهذا الاسم بالفعل."
+playlist_create_fail: "❌ فشل إنشاء قائمة التشغيل."
+playlist_created: "<h3>🎵 تم إنشاء قائمة التشغيل</h3>\n<aside><b>{name}</b><br>المعرّف: <code>{id}</code></aside>\n<footer>استخدم <code>/addplaylist {name} &lt;أغنية&gt;</code> لإضافة مقاطع.</footer>"
+playlist_add_usage: "<b>الاستخدام:</b> <code>/addplaylist [القائمة] &lt;أغنية أو رابط&gt;</code>\n<i>أو استخدم <code>/addplaylist</code> أثناء تشغيل مقطع في المحادثة الصوتية.</i>"
+playlist_access_fail: "❌ تعذر الوصول إلى قائمة التشغيل."
+playlist_no_tracks_found: "❌ لم يتم العثور على مقاطع قابلة للتشغيل لهذا البحث أو الرابط."
+playlist_full: "⚠️ قائمة التشغيل <b>{name}</b> ممتلئة (الحد الأقصى {max} مقاطع)."
+playlist_unsupported_source: "⚠️ لا يمكن حفظ وسائط تيليجرام أو روابط البث المباشر في قوائم التشغيل."
+playlist_already_in: "ℹ️ موجود بالفعل في قائمة التشغيل <b>{name}</b>."
+playlist_add_fail: "❌ تعذر إضافة المقاطع إلى قائمة التشغيل."
+playlist_limit_note: "\n<i>(توقفت الإضافة عند حد {max} مقطعاً.)</i>"
+playlist_tracks_added: "تمت إضافة <b>{count} مقاطع</b>"
+playlist_saved: "<h3>✅ تم الحفظ في قائمة التشغيل</h3>\n<aside>{item}<br>القائمة: <b>{name}</b> (<code>{id}</code>){note}</aside>"
+playlist_nothing_playing: "⚠️ لا يوجد مقطع قيد التشغيل حالياً."
+playlist_full_cb: "⚠️ قائمة التشغيل \"{name}\" ممتلئة (الحد الأقصى {max} مقاطع)."
+playlist_save_fail_cb: "❌ فشل حفظ المقطع في قائمة التشغيل."
+playlist_already_in_cb: "ℹ️ موجود بالفعل في قائمة التشغيل \"{name}\"."
+playlist_saved_cb: "✅ تم الحفظ في قائمة التشغيل \"{name}\"!"
+playlist_cb_owner_only: "⚠️ مالك قائمة التشغيل فقط يمكنه استخدام هذا الزر."
+playlist_cb_not_yours: "⚠️ هذه ليست قوائم التشغيل الخاصة بك."
+playlist_cb_manage_owner: "⚠️ المالك فقط يمكنه إدارة قائمة التشغيل هذه."
+playlist_deleted_cb: "🗑️ تم حذف قائمة التشغيل."
+playlist_delete_fail_cb: "❌ فشل حذف قائمة التشغيل."
+playlist_not_found_cb: "❌ لم يتم العثور على قائمة التشغيل."
+playlist_rm_owner_only: "⚠️ المالك فقط يمكنه إزالة المقاطع."
+playlist_track_not_found_cb: "ℹ️ تمت إزالة المقطع بالفعل."
+playlist_track_remove_fail_cb: "❌ فشل إزالة المقطع."
+playlist_track_removed_cb: "🗑️ تمت إزالة المقطع."
+playlist_list_header: "<h3>🎵 قوائم التشغيل الخاصة بك</h3>"
+playlist_list_empty: "<h3>🎵 قوائم التشغيل الخاصة بك</h3>\n<aside>لم تقم بإنشاء أي قوائم تشغيل بعد.</aside>\n<footer>استخدم <code>/createplaylist &lt;الاسم&gt;</code> أو <code>/addplaylist &lt;أغنية&gt;</code>.</footer>"
+playlist_list_table_hdr: "<tr><th>الاسم</th><th>المقاطع</th><th>المعرّف</th></tr>"
+playlist_list_footer: "<footer>{count} / {max} قوائم تشغيل مستخدمة</footer>"
+playlist_view_tracks_hdr: "<summary><b>📜 المقاطع</b></summary>"
+playlist_view_empty: "<footer>قائمة فارغة. استخدم <code>/addplaylist {name} &lt;أغنية&gt;</code></footer>"
+playlist_view_footer: "<footer>استخدم <code>/play {id}</code> أو <code>/play pl_{slug}</code> (يدعم <code>/vplay</code> و<code>/fplay</code> و<code>/cplay</code>)</footer>"
+playlist_btn_delete_all: "🗑️ حذف القائمة بالكامل"
+playlist_btn_confirm_delete: "✅ تأكيد الحذف"
+playlist_btn_cancel: "⬅️ إلغاء"
+playlist_delete_confirm: "<h3>⚠️ حذف قائمة التشغيل؟</h3>\n<aside>هل أنت متأكد من حذف <b>{name}</b> (<code>{id}</code>) التي تحتوي على <b>{count}</b> مقاطع؟</aside>"

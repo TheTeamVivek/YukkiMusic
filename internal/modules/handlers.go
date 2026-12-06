@@ -115,6 +115,10 @@ func Init(bot *td.Client, assistants *core.ClientManager) {
 	bot.OnCommand("privacy", WithBlacklistMessage(privacyHandler))
 	bot.OnCommand("cmddelete", WithBlacklistMessage(cmdDeleteHandler)).AddAliases("commanddelete")
 	bot.OnCommand("creload", WithBlacklistMessage(creloadHandler))
+	bot.OnCommand("playlist", WithBlacklistMessage(playlistHandler)).AddAliases("myplaylists", "playlists")
+	bot.OnCommand("createplaylist", WithBlacklistMessage(createPlaylistHandler)).AddAliases("newplaylist")
+	bot.OnCommand("addplaylist", WithBlacklistMessage(addPlaylistHandler))
+	bot.OnCommand("delplaylist", WithBlacklistMessage(delPlaylistHandler)).AddAliases("deleteplaylist")
 	bot.OnUpdateNewCallbackQuery(WithBlacklistCallback(broadcastCancelCB), callbackquery.Regex("^bcast_cancel$"))
 	bot.OnUpdateNewCallbackQuery(WithBlacklistCallback(langCallbackHandler), callbackquery.Regex("^lang:(select|[a-z]{2})$"))
 	bot.OnUpdateNewCallbackQuery(WithBlacklistCallback(restartConfirmHandler), callbackquery.Regex("^restart:(bot|replay)$"))
@@ -155,6 +159,7 @@ func Init(bot *td.Client, assistants *core.ClientManager) {
 	bot.OnUpdateNewCallbackQuery(WithBlacklistCallback(emptyCBHandler), callbackquery.Regex("progress"))
 	bot.OnUpdateNewCallbackQuery(WithBlacklistCallback(inlinePlayCallbackHandler), callbackquery.Regex("^iplay:\\d+:(yt|u):[A-Za-z0-9_-]+$"))
 	bot.OnUpdateNewCallbackQuery(WithBlacklistCallback(inlineCloseCallbackHandler), callbackquery.Regex("^icls:\\d+$"))
+	bot.OnUpdateNewCallbackQuery(WithBlacklistCallback(playlistCallbackHandler), callbackquery.Regex("^pl:(cls|list|view|delconfirm|delall|rm|addcur):"))
 	bot.OnUpdateNewInlineQuery(inlineQueryHandler, nil)
 	bot.AddUpdateNewMessageHandlerGroup(inlineViaBotMessageHandler, nil, 1)
 

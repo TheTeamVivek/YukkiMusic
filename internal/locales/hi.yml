@@ -24,6 +24,8 @@ HELP_ADMINS_BTN: "{emoji:🛠} प्रशासक"
 HELP_PUBLIC_BTN: "{emoji:🌍} सार्वजनिक"
 HELP_OWNER_BTN: "{emoji:👑} स्वामी"
 HELP_SUDOERS_BTN: "{emoji:⚡} विशेषाधिकारी"
+HELP_AUTOPLAY_BTN: "{emoji:6208240742352031210|🔁} ऑटोप्ले"
+HELP_PLAYLIST_BTN: "{emoji:🎵} प्लेलिस्ट"
 
 BACK_BTN: "{emoji:⬅️} वापस"
 
@@ -858,6 +860,28 @@ voicechat_ended: "<b>{emoji:⚠️} दृश्य-ध्वनि वार्
 voicechat_started: "<b>{emoji:♻️} ध्वनि वार्तालाप प्रारंभ!</b>\n\n<i>संगीत चलाने के लिए /play [गीत का नाम] का उपयोग करें।</i>"
 
 # Commands help
+help_autoplay: |
+  <h3>{emoji:🔁} ऑटोप्ले</h3>
+  <p><i>प्रतीक्षा सूची समाप्त होने पर अनुशंसित गीत स्वतः चलाते रहें।</i></p>
+  <table bordered striped compact>
+  <tr><th>आदेश</th><th>विवरण</th></tr>
+  <tr><td><code>/autoplay</code></td><td>वर्तमान सत्र के लिए ऑटोप्ले सक्षम/अक्षम करने हेतु नियंत्रण पैनल खोलें।</td></tr>
+  </table>
+  <footer>पूर्ण विवरण के लिए /help autoplay का उपयोग करें।</footer>
+
+help_playlist: |
+  <h3>{emoji:🎵} प्लेलिस्ट आदेश</h3>
+  <p><i>अधिकतम 5 व्यक्तिगत प्लेलिस्ट बनाएँ (प्रत्येक में 35 गीत)।</i></p>
+  <table bordered striped compact>
+  <tr><th>आदेश</th><th>विवरण</th></tr>
+  <tr><td><code>/playlist</code></td><td>अपनी प्लेलिस्ट सूची या किसी प्लेलिस्ट के गीत देखें।</td></tr>
+  <tr><td><code>/createplaylist</code></td><td>नयी नामित प्लेलिस्ट बनाएँ।</td></tr>
+  <tr><td><code>/addplaylist</code></td><td>गीत/लिंक जोड़ें या वर्तमान में चल रहा गीत सहेजें।</td></tr>
+  <tr><td><code>/delplaylist</code></td><td>प्लेलिस्ट से गीत हटाएँ या प्लेलिस्ट मिटाएँ।</td></tr>
+  <tr><td><code>/play pl_...</code></td><td>सहेजी गई प्लेलिस्ट चलाएँ (उदा. <code>/play pl_favorites</code> या ID; <code>/vplay</code>, <code>/fplay</code>, <code>/cplay</code> भी समर्थित)।</td></tr>
+  </table>
+  <footer>किसी भी आदेश की जानकारी के लिए /help &lt;command&gt; का उपयोग करें।</footer>
+
 help_owner: |
   <h3>{emoji:👑} स्वामी आदेश</h3>
   <p><i>केवल स्वामी के लिए आरक्षित, पूरे बॉट के प्रबन्धन के आदेश।</i></p>
@@ -980,3 +1004,48 @@ help_public: |
 cleanmode_title: "{emoji:🧹} स्वच्छता विधा"
 
 cleanmode_desc: "सक्षम होने पर, बोट के सेवा संदेश और आदेश संदेश अल्प समय पश्चात स्वतः हटा दिए जाते हैं।"
+
+# Playlist module
+playlist_not_found: "<h3>❌ प्लेलिस्ट नहीं मिली</h3>\n<aside><code>/playlist</code> से प्लेलिस्ट का नाम या आईडी जाँचें।</aside>"
+playlist_fetch_fail: "❌ प्लेलिस्ट प्राप्त करने में विफल।"
+playlist_create_usage: "<b>प्रयोग:</b> <code>/createplaylist &lt;नाम&gt;</code>"
+playlist_limit_reached: "⚠️ आप अधिकतम <b>{max}</b> प्लेलिस्ट बना सकते हैं।"
+playlist_already_exists: "⚠️ इस नाम की प्लेलिस्ट पहले से मौजूद है।"
+playlist_create_fail: "❌ प्लेलिस्ट बनाने में विफल।"
+playlist_created: "<h3>🎵 प्लेलिस्ट बनाई गई</h3>\n<aside><b>{name}</b><br>आईडी: <code>{id}</code></aside>\n<footer>गीत जोड़ने के लिए <code>/addplaylist {name} &lt;गीत&gt;</code> का उपयोग करें।</footer>"
+playlist_add_usage: "<b>प्रयोग:</b> <code>/addplaylist [प्लेलिस्ट] &lt;गीत या लिंक&gt;</code>\n<i>या VC में गीत चलते समय <code>/addplaylist</code> चलाएँ।</i>"
+playlist_access_fail: "❌ आपकी प्लेलिस्ट खोलने में विफल।"
+playlist_no_tracks_found: "❌ इस खोज या लिंक के लिए कोई गीत नहीं मिला।"
+playlist_full: "⚠️ प्लेलिस्ट <b>{name}</b> भरी हुई है (अधिकतम {max} गीत)।"
+playlist_unsupported_source: "⚠️ टेलीग्राम मीडिया और डायरेक्ट स्ट्रीम लिंक प्लेलिस्ट में सहेजे नहीं जा सकते।"
+playlist_already_in: "ℹ️ यह पहले से प्लेलिस्ट <b>{name}</b> में है।"
+playlist_add_fail: "❌ प्लेलिस्ट में गीत जोड़ने में विफल।"
+playlist_limit_note: "\n<i>({max} गीत की सीमा पर रुक गया।)</i>"
+playlist_tracks_added: "<b>{count} गीत</b> जोड़े गए"
+playlist_saved: "<h3>✅ प्लेलिस्ट में सहेजा गया</h3>\n<aside>{item}<br>प्लेलिस्ट: <b>{name}</b> (<code>{id}</code>){note}</aside>"
+playlist_nothing_playing: "⚠️ अभी कोई गीत नहीं चल रहा है।"
+playlist_full_cb: "⚠️ प्लेलिस्ट \"{name}\" भरी हुई है (अधिकतम {max} गीत)।"
+playlist_save_fail_cb: "❌ प्लेलिस्ट में गीत सहेजने में विफल।"
+playlist_already_in_cb: "ℹ️ यह पहले से प्लेलिस्ट \"{name}\" में है।"
+playlist_saved_cb: "✅ प्लेलिस्ट \"{name}\" में सहेजा गया!"
+playlist_cb_owner_only: "⚠️ केवल प्लेलिस्ट के स्वामी ही इस बटन का उपयोग कर सकते हैं।"
+playlist_cb_not_yours: "⚠️ ये आपकी प्लेलिस्ट नहीं हैं।"
+playlist_cb_manage_owner: "⚠️ केवल स्वामी ही इस प्लेलिस्ट को प्रबन्धित कर सकता है।"
+playlist_deleted_cb: "🗑️ प्लेलिस्ट हटाई गई।"
+playlist_delete_fail_cb: "❌ प्लेलिस्ट हटाने में विफल।"
+playlist_not_found_cb: "❌ प्लेलिस्ट नहीं मिली।"
+playlist_rm_owner_only: "⚠️ केवल स्वामी ही गीत हटा सकते हैं।"
+playlist_track_not_found_cb: "ℹ️ गीत पहले ही हटाया जा चुका है।"
+playlist_track_remove_fail_cb: "❌ गीत हटाने में विफल।"
+playlist_track_removed_cb: "🗑️ गीत हटाया गया।"
+playlist_list_header: "<h3>🎵 आपकी प्लेलिस्ट</h3>"
+playlist_list_empty: "<h3>🎵 आपकी प्लेलिस्ट</h3>\n<aside>आपने अभी तक कोई प्लेलिस्ट नहीं बनाई है।</aside>\n<footer><code>/createplaylist &lt;नाम&gt;</code> या <code>/addplaylist &lt;गीत&gt;</code> का उपयोग करें।</footer>"
+playlist_list_table_hdr: "<tr><th>नाम</th><th>गीत</th><th>आईडी</th></tr>"
+playlist_list_footer: "<footer>{count} / {max} प्लेलिस्ट उपयोग में</footer>"
+playlist_view_tracks_hdr: "<summary><b>📜 गीत</b></summary>"
+playlist_view_empty: "<footer>प्लेलिस्ट खाली है। <code>/addplaylist {name} &lt;गीत&gt;</code> का उपयोग करें</footer>"
+playlist_view_footer: "<footer>चलाने के लिए <code>/play {id}</code> या <code>/play pl_{slug}</code> का उपयोग करें (<code>/vplay</code>, <code>/fplay</code>, <code>/cplay</code> समर्थित)</footer>"
+playlist_btn_delete_all: "🗑️ पूरी प्लेलिस्ट हटाएँ"
+playlist_btn_confirm_delete: "✅ हटाने की पुष्टि करें"
+playlist_btn_cancel: "⬅️ रद्द करें"
+playlist_delete_confirm: "<h3>⚠️ प्लेलिस्ट हटाएँ?</h3>\n<aside>क्या आप वाकई <b>{name}</b> (<code>{id}</code>) को इसके <b>{count}</b> गीतों सहित हटाना चाहते हैं?</aside>"

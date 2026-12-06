@@ -207,6 +207,7 @@ func GetPlayMarkup(chatID, roomChatID int64, snap RoomState, queued bool) td.Rep
 	rows = append(rows, []td.InlineKeyboardButton{
 		dataBtn(toggle, toggleCB),
 		dataBtn("⟳", prefix+"replay"),
+		dataBtn("+", fmt.Sprintf("pl:addcur:%d", roomChatID)),
 		dataBtn("‣‣I", prefix+"skip"),
 		dataBtn("▢", prefix+"stop"),
 	})
@@ -242,6 +243,10 @@ func GetHelpKeyboard(chatID int64) td.ReplyMarkup {
 		row(
 			DataBtnT(chatID, "HELP_ADMINS_BTN", "help:admin"),
 			DataBtnT(chatID, "HELP_PUBLIC_BTN", "help:public"),
+		),
+		row(
+			DataBtnT(chatID, "HELP_AUTOPLAY_BTN", "help:autoplay"),
+			DataBtnT(chatID, "HELP_PLAYLIST_BTN", "help:playlist"),
 		),
 		row(
 			DataBtnT(chatID, "HELP_OWNER_BTN", "help:owner"),

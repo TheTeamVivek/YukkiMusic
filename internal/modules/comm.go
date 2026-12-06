@@ -45,6 +45,10 @@ var AllCommands = BotCommands{
 		cmd("help", "📖 Show the help menu"),
 		cmd("language", "🌐 Change the bot language"),
 		cmd("ping", "🏓 Check if the bot is alive"),
+		cmd("playlist", "🎵 View your saved playlists"),
+		cmd("createplaylist", "➕ Create a new playlist"),
+		cmd("addplaylist", "💾 Add a song to your playlist"),
+		cmd("delplaylist", "🗑️ Manage or delete playlists"),
 	},
 
 	PrivateSudoCommands: []td.BotCommand{
@@ -73,6 +77,7 @@ var AllCommands = BotCommands{
 		cmd("position", "⏱️ Show the current position of the song"),
 		cmd("reload", "🔄 Reload the admin cache"),
 		cmd("authlist", "👥 List authorized users"),
+		cmd("playlist", "🎵 View your saved playlists"),
 	},
 
 	GroupAdminCommands: []td.BotCommand{
