@@ -160,7 +160,7 @@ YukkiMusic/
 
 <div align="center">
 
-**Made with ❤️ by [Vivek Kumar](https://github.com/Vivekkumar-in)**
+**Made with ❤️ by [TheTeamVivek](https://github.com/TheTeamVivek)**
 
 <i>Licensed under the GNU General Public License v3.0</i>
 
