@@ -204,9 +204,9 @@ func GetPlayMarkup(chatID, roomChatID int64, snap RoomState, queued bool) td.Rep
 		toggle, toggleCB = "▷", prefix+"resume"
 	}
 
-	rows = append(rows, []td.InlineKeyboardButton{
+	/*rows = append(rows, []td.InlineKeyboardButton{
 		DataBtnT(chatID, "SAVE_PLAYLIST_BTN", fmt.Sprintf("pl:addcur:%d", roomChatID)),
-	})
+	})*/
 
 	rows = append(rows, []td.InlineKeyboardButton{
 		dataBtn(toggle, toggleCB),
