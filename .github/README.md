@@ -117,6 +117,7 @@ All settings are managed via environment variables in your `.env` file.
 | `/mute` / `/unmute` | Toggle audio | | `/clear` | Clear the queue |
 | `/skip` | Next in queue | | `/seek` / `/seekback` | Seek forward / back |
 | `/stop` / `/end` | Stop & leave VC | | `/loop` · `/speed` | Loop count · tempo |
+| `/playlist` | View & manage playlists | | `/play favorites` | Play saved Favorites (`pl_<id>`) |
 
 ### 🛡️ Admin & Owner
 
@@ -126,7 +127,7 @@ All settings are managed via environment variables in your `.env` file.
 | `/addauth` / `/delauth` | Manage auth users | | `/adminmode` | Who can use admin cmds |
 | `/stats` | Bot statistics | | `/cleanmode` | Auto-clean settings |
 | `/broadcast` | Message all active chats | | `/maintenance` | Global maintenance toggle |
-| `/reload` | Reload admin cache & VC | | `/lang` | Change chat language |
+| `/reload` | Reload admin cache & VC | | `/lang [code]` | Change chat language |
 
 ---
 

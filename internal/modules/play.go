@@ -284,18 +284,37 @@ func (p *playReq) prepare() (err error) {
 	return err
 }
 
+func isFavoritesAlias(q string) bool {
+	s := strings.ToLower(strings.TrimSpace(q))
+	s = strings.TrimPrefix(s, "pl_")
+	s = strings.TrimPrefix(s, "my_")
+	switch s {
+	case "fav", "favorite", "favorites", "favourite", "favourites":
+		return true
+	}
+	return false
+}
+
 // fetch looks the tracks up and makes sure the assistant can join the call.
 func (p *playReq) fetch() (err error) {
-	if query := extractPlayQuery(p.m.Text()); strings.HasPrefix(strings.ToLower(query), "pl_") {
+	query := extractPlayQuery(p.m.Text())
+	switch {
+	case isFavoritesAlias(query):
+		pl, perr := database.GetPlaylistByNameOrID(p.m.SenderID(), database.DefaultPlaylistName)
+		if perr != nil || pl == nil || len(pl.Tracks) == 0 {
+			return p.errf("playlist_not_found")
+		}
+		p.tracks = pl.ToStateTracks("", p.Video)
+	case strings.HasPrefix(strings.ToLower(query), "pl_"):
 		pl, perr := database.GetPlaylist(query)
 		if perr != nil && len(query) > 3 {
 			pl, perr = database.GetPlaylistByNameOrID(p.m.SenderID(), query[3:])
 		}
 		if perr != nil || pl == nil || len(pl.Tracks) == 0 {
-			return p.errf("no_song_found")
+			return p.errf("playlist_not_found")
 		}
 		p.tracks = pl.ToStateTracks("", p.Video)
-	} else {
+	default:
 		p.tracks, err = platforms.GetTracks(p.c, p.m, p.Video)
 	}
 	switch {

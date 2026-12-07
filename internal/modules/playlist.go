@@ -26,6 +26,7 @@ import (
 
 	td "github.com/AshokShau/gotdbot"
 
+	"yukkimusic/config"
 	"yukkimusic/internal/core"
 	state "yukkimusic/internal/core/models"
 	"yukkimusic/internal/database"
@@ -35,22 +36,22 @@ import (
 )
 
 func init() {
-	helpTexts["/playlist"] = `<i>View your saved playlists and play or manage their tracks.</i>
+	helpTexts["/playlist"] = fmt.Sprintf(`<i>View your saved playlists and play or manage their tracks.</i>
 
 <u>Usage:</u>
 <b>/playlist</b> — List your playlists
 <b>/playlist [name|id]</b> — View a specific playlist
 
 <u>Limits:</u>
-• Up to <b>5 playlists</b> per user
-• Up to <b>35 tracks</b> per playlist`
+• Up to <b>%d playlists</b> per user
+• Up to <b>%d tracks</b> per playlist`, config.MaxPlaylistsPerUser, config.MaxTracksPerPlaylist)
 
 	helpTexts["/myplaylists"] = helpTexts["/playlist"]
 
-	helpTexts["/createplaylist"] = `<i>Create a new personal playlist.</i>
+	helpTexts["/createplaylist"] = fmt.Sprintf(`<i>Create a new personal playlist.</i>
 
 <u>Usage:</u>
-<b>/createplaylist [name]</b> — Create a named playlist (max 5)`
+<b>/createplaylist [name]</b> — Create a named playlist (max %d)`, config.MaxPlaylistsPerUser)
 
 	helpTexts["/addplaylist"] = `<i>Add a song or playlist URL to one of your playlists.</i>
 
@@ -127,7 +128,7 @@ func createPlaylistHandler(c *td.Client, m *td.Message) error {
 	pl, err := database.CreatePlaylist(userID, name)
 	switch {
 	case errors.Is(err, database.ErrPlaylistLimit):
-		_, rerr := m.ReplyRichMessageHTML(c, F(chatID, "playlist_limit_reached", locales.Arg{"max": database.MaxPlaylistsPerUser}), nil)
+		_, rerr := m.ReplyRichMessageHTML(c, F(chatID, "playlist_limit_reached", locales.Arg{"max": config.MaxPlaylistsPerUser}), nil)
 		return rerr
 	case errors.Is(err, database.ErrPlaylistExists):
 		_, rerr := m.ReplyRichMessageHTML(c, F(chatID, "playlist_already_exists"), nil)
@@ -237,7 +238,7 @@ func addPlaylistHandler(c *td.Client, m *td.Message) error {
 		case hitLimit:
 			_, rerr := m.ReplyRichMessageHTML(c, F(chatID, "playlist_full", locales.Arg{
 				"name": html.EscapeString(targetPL.Name),
-				"max":  database.MaxTracksPerPlaylist,
+				"max":  config.MaxTracksPerPlaylist,
 			}), nil)
 			return rerr
 		case skippedSrc > 0 && skippedDup == 0:
@@ -256,7 +257,7 @@ func addPlaylistHandler(c *td.Client, m *td.Message) error {
 
 	note := ""
 	if hitLimit {
-		note = F(chatID, "playlist_limit_note", locales.Arg{"max": database.MaxTracksPerPlaylist})
+		note = F(chatID, "playlist_limit_note", locales.Arg{"max": config.MaxTracksPerPlaylist})
 	}
 	item := F(chatID, "playlist_tracks_added", locales.Arg{"count": added})
 	if added == 1 {
@@ -328,7 +329,7 @@ func playlistCallbackHandler(c *td.Client, u *td.UpdateNewCallbackQuery) error {
 		added, err := database.AddTrackToPlaylist(pl.ID, u.SenderUserId, toPlaylistTrack(t))
 		switch {
 		case errors.Is(err, database.ErrPlaylistTrackLimit):
-			_ = u.Answer(c, F(chatID, "playlist_full", locales.Arg{"name": pl.Name, "max": database.MaxTracksPerPlaylist}), &td.CallbackAnswerOpts{ShowAlert: true})
+			_ = u.Answer(c, F(chatID, "playlist_full", locales.Arg{"name": pl.Name, "max": config.MaxTracksPerPlaylist}), &td.CallbackAnswerOpts{ShowAlert: true})
 		case err != nil:
 			_ = u.Answer(c, F(chatID, "playlist_add_fail"), &td.CallbackAnswerOpts{ShowAlert: true})
 		case !added:
@@ -461,7 +462,7 @@ func renderPlaylistList(chatID, userID int64, list []*database.Playlist) (string
 	var rows [][]td.InlineKeyboardButton
 	for _, pl := range list {
 		fmt.Fprintf(&tableRows, "<tr><td><b>%s</b></td><td><code>%d/%d</code></td><td><code>%s</code></td></tr>\n",
-			html.EscapeString(pl.Name), len(pl.Tracks), database.MaxTracksPerPlaylist, pl.ID)
+			html.EscapeString(pl.Name), len(pl.Tracks), config.MaxTracksPerPlaylist, pl.ID)
 		rows = append(rows, []td.InlineKeyboardButton{
 			cbBtn(fmt.Sprintf("🎧 %s (%d)", utils.ShortTitle(pl.Name, 20), len(pl.Tracks)), fmt.Sprintf("pl:view:%s:%d", pl.ID, userID)),
 		})
@@ -469,7 +470,7 @@ func renderPlaylistList(chatID, userID int64, list []*database.Playlist) (string
 	text := F(chatID, "playlist_list", locales.Arg{
 		"rows":  tableRows.String(),
 		"count": len(list),
-		"max":   database.MaxPlaylistsPerUser,
+		"max":   config.MaxPlaylistsPerUser,
 	})
 	rows = append(rows, []td.InlineKeyboardButton{core.DataBtnT(chatID, "CLOSE_BTN", fmt.Sprintf("pl:cls:%d", userID))})
 	return text, &td.ReplyMarkupInlineKeyboard{Rows: rows}
@@ -478,7 +479,7 @@ func renderPlaylistList(chatID, userID int64, list []*database.Playlist) (string
 func renderPlaylistView(chatID, userID int64, pl *database.Playlist) (string, *td.ReplyMarkupInlineKeyboard) {
 	var b strings.Builder
 	fmt.Fprintf(&b, "<h3>🎵 %s</h3>\n", html.EscapeString(pl.Name))
-	fmt.Fprintf(&b, "<aside>ID: <code>%s</code> · <b>%d / %d</b></aside>\n", pl.ID, len(pl.Tracks), database.MaxTracksPerPlaylist)
+	fmt.Fprintf(&b, "<aside>ID: <code>%s</code> · <b>%d / %d</b></aside>\n", pl.ID, len(pl.Tracks), config.MaxTracksPerPlaylist)
 
 	isOwner := pl.UserID == userID
 	if len(pl.Tracks) > 0 {

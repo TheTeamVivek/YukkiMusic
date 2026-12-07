@@ -94,6 +94,16 @@
             "description": "The maximum number of authorized users per chat.",
             "value": "25",
             "required": false
+        },
+        "MAX_PLAYLISTS_LIMIT": {
+            "description": "The maximum number of personal playlists allowed per user.",
+            "value": "5",
+            "required": false
+        },
+        "MAX_PLAYLIST_TRACKS": {
+            "description": "The maximum number of tracks allowed per personal playlist.",
+            "value": "35",
+            "required": false
         }
     },
     "formation": {

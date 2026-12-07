@@ -27,14 +27,11 @@ import (
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
 
+	"yukkimusic/config"
 	state "yukkimusic/internal/core/models"
 )
 
-const (
-	MaxPlaylistsPerUser  = 5
-	MaxTracksPerPlaylist = 35
-	DefaultPlaylistName  = "Favorites"
-)
+const DefaultPlaylistName = "Favorites"
 
 var (
 	ErrPlaylistLimit      = errors.New("playlist limit reached")
@@ -138,7 +135,7 @@ func CreatePlaylist(userID int64, name string) (*Playlist, error) {
 	if err != nil {
 		return nil, err
 	}
-	if len(existing) >= MaxPlaylistsPerUser {
+	if len(existing) >= config.MaxPlaylistsPerUser {
 		return nil, ErrPlaylistLimit
 	}
 	for _, p := range existing {
@@ -291,7 +288,7 @@ func AddTrackToPlaylist(id string, userID int64, track PlaylistTrack) (bool, err
 			return false, nil
 		}
 	}
-	if len(pl.Tracks) >= MaxTracksPerPlaylist {
+	if len(pl.Tracks) >= config.MaxTracksPerPlaylist {
 		return false, ErrPlaylistTrackLimit
 	}
 

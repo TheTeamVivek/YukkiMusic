@@ -51,7 +51,9 @@ var (
 	CookiesLink    = getEnv("COOKIES_LINK", "")
 	SetCmds        = getEnvBool("SET_CMDS", false)
 	HasPremium     = false
-	MaxAuthUsers   = getEnvInt("MAX_AUTH_USERS", 25)
+	MaxAuthUsers         = getEnvInt("MAX_AUTH_USERS", 25)
+	MaxPlaylistsPerUser  = getEnvInt("MAX_PLAYLISTS_LIMIT", 5)
+	MaxTracksPerPlaylist = getEnvInt("MAX_PLAYLIST_TRACKS", 35)
 
 	StartImages = getEnvStrings("START_IMAGES", []string{"https://files.catbox.moe/qri2mb.jpg"})
 
