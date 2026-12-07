@@ -686,11 +686,9 @@ sudo_not_exists: "{emoji:⚠️} {user} kullanıcısı (<code>{id}</code>) bir s
 sudo_remove_fail: "{emoji:❌} Sudo kaldırılamadı: <i>{error}</i>"
 sudo_remove_success: "{emoji:🗑️} {user} (ID: <code>{id}</code>) sudo listesinden çıkarıldı."
 
-sudo_list_fetching: "{emoji:⏳} Sudo listesi getiriliyor..."
 sudo_list_fetch_fail: "{emoji:❌} Sudo kullanıcıları alınamadı: <code>{error}</code>"
-sudo_list_header: "{emoji:👑} <b>Mevcut Sudo Kullanıcıları:</b>"
-sudo_list_owner: "{index}. {user} — <b>Sahip</b>"
-sudo_list_entry: "{index}. {user}"
+sudo_list_owner_hdr: "{emoji:👑} Sahip"
+sudo_list_header: "{emoji:⚡} Sudo Kullanıcıları"
 sudo_list_no_extra: "{emoji:⚠️} Ek sudo kullanıcısı bulunamadı."
 
 seek_no_active: "{emoji:⚠️} <b>Şu anda çalan bir parça yok.</b>"

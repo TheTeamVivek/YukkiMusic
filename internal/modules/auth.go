@@ -230,6 +230,17 @@ func authListHandler(c *td.Client, m *td.Message) error {
 	return err
 }
 
+func formatRichUserCell(c *td.Client, chatID, userID int64) string {
+	name := F(chatID, "authlist_unknown_user")
+	if user, err := c.GetUser(userID); err == nil && user != nil {
+		name = mention(user, userID)
+		if user.Usernames != nil && len(user.Usernames.ActiveUsernames) > 0 {
+			name += " (@" + user.Usernames.ActiveUsernames[0] + ")"
+		}
+	}
+	return name
+}
+
 // authRich builds the rich "authorized users" card. Each row carries a danger
 // button that revokes that user's authorization and refreshes the card.
 func authRich(c *td.Client, chatID int64, users []int64) *td.InputRichMessage {
@@ -257,18 +268,11 @@ func authRich(c *td.Client, chatID int64, users []int64) *td.InputRichMessage {
 	)
 
 	for _, userID := range users {
-		name := F(chatID, "authlist_unknown_user")
-		if user, err := c.GetUser(userID); err == nil && user != nil {
-			name = mention(user, userID)
-			if user.Usernames != nil && len(user.Usernames.ActiveUsernames) > 0 {
-				name += " (@" + user.Usernames.ActiveUsernames[0] + ")"
-			}
-		}
 		fmt.Fprintf(
 			&b,
 			"<tr><td>%s</td><td><code>%d</code></td>"+
 				"<td><tg-button type=\"callback_data\" style=\"danger\" data=\"authdel:%d:%d\">\u2a2f</tg-button></td></tr>\n",
-			name,
+			formatRichUserCell(c, chatID, userID),
 			userID,
 			chatID,
 			userID,

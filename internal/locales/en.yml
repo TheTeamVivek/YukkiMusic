@@ -698,11 +698,9 @@ sudo_not_exists: "{emoji:⚠️} User {user} (<code>{id}</code>) is not a sudoer
 sudo_remove_fail: "{emoji:❌} Failed to remove sudo: <i>{error}</i>"
 sudo_remove_success: "{emoji:🗑️} Removed {user} (ID: <code>{id}</code>) from sudoers."
 
-sudo_list_fetching: "{emoji:⏳} Fetching sudoers list..."
 sudo_list_fetch_fail: "{emoji:❌} Failed to get sudoers: <code>{error}</code>"
-sudo_list_header: "{emoji:👑} <b>Current Sudoers:</b>"
-sudo_list_owner: "{index}. {user} — <b>Owner</b>"
-sudo_list_entry: "{index}. {user}"
+sudo_list_owner_hdr: "{emoji:👑} Owner"
+sudo_list_header: "{emoji:⚡} Sudo Users"
 sudo_list_no_extra: "{emoji:⚠️} No additional sudoers found."
 
 seek_no_active: "{emoji:⚠️} <b>No track is currently playing.</b>"

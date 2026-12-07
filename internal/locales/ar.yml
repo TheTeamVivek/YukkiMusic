@@ -685,11 +685,9 @@ sudo_not_exists: "{emoji:⚠️} المستخدم {user} (<code>{id}</code>) ل�
 sudo_remove_fail: "{emoji:❌} فشل إزالة المساعد: <i>{error}</i>"
 sudo_remove_success: "{emoji:🗑️} تمت إزالة {user} (المعرف: <code>{id}</code>) من المساعدين."
 
-sudo_list_fetching: "{emoji:⏳} جاري جلب قائمة المساعدين..."
 sudo_list_fetch_fail: "{emoji:❌} فشل جلب المساعدين: <code>{error}</code>"
-sudo_list_header: "{emoji:👑} <b>المساعدون الحاليون:</b>"
-sudo_list_owner: "{index}. {user} — <b>المالك</b>"
-sudo_list_entry: "{index}. {user}"
+sudo_list_owner_hdr: "{emoji:👑} المالك"
+sudo_list_header: "{emoji:⚡} المستخدمون المساعدون"
 sudo_list_no_extra: "{emoji:⚠️} لم يتم العثور على مساعدين إضافيين."
 
 seek_no_active: "{emoji:⚠️} <b>لا يوجد مقطع قيد التشغيل حالياً.</b>"

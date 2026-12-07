@@ -733,11 +733,9 @@ sudo_not_exists: "{emoji:⚠️} उपयोगकर्ता {user} (<code>{i
 sudo_remove_fail: "{emoji:❌} विशेषाधिकारी को हटाने में विफल: <i>{error}</i>"
 sudo_remove_success: "{emoji:🗑️} {user} (परिचय पत्र: <code>{id}</code>) को विशेषाधिकारियों से हटाया गया।"
 
-sudo_list_fetching: "{emoji:⏳} विशेषाधिकारियों की सूची प्राप्त की जा रही है..."
 sudo_list_fetch_fail: "{emoji:❌} विशेषाधिकारियों को प्राप्त करने में विफल: <code>{error}</code>"
-sudo_list_header: "{emoji:👑} <b>वर्तमान विशेषाधिकारी:</b>"
-sudo_list_owner: "{index}. {user} — <b>स्वामी</b>"
-sudo_list_entry: "{index}. {user}"
+sudo_list_owner_hdr: "{emoji:👑} स्वामी"
+sudo_list_header: "{emoji:⚡} विशेषाधिकारी उपयोगकर्ता"
 sudo_list_no_extra: "{emoji:⚠️} कोई अतिरिक्त विशेषाधिकारी नहीं मिला।"
 
 seek_no_active: "{emoji:⚠️} <b>वर्तमान में कोई संगीत नहीं चल रहा है।</b>"

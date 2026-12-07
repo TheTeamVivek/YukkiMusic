@@ -21,7 +21,6 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
-	"time"
 
 	td "github.com/AshokShau/gotdbot"
 
@@ -233,86 +232,97 @@ func handleDelSudo(c *td.Client, m *td.Message) error {
 func handleGetSudoers(c *td.Client, m *td.Message) error {
 	chatID := m.ChatID()
 
-	floodKey := fmt.Sprintf("sudoers:%d%d", chatID, m.SenderID())
-	if remaining := utils.GetFlood(floodKey); remaining > 0 {
-		_, err := m.ReplyText(c, F(chatID, "flood_seconds", locales.Arg{
-			"duration": int(remaining.Seconds()),
-		}), nil)
-		return err
-	}
-	utils.SetFlood(floodKey, 30*time.Second)
-
-	// "⏳ Fetching sudoers list..."
-	statusMsg, _ := m.ReplyText(c, F(chatID, "sudo_list_fetching"), nil)
-
 	list, err := database.Sudoers()
 	if err != nil {
-		_, _ = utils.EOR(c, statusMsg, F(chatID, "sudo_list_fetch_fail", locales.Arg{
+		_, rerr := m.ReplyText(c, F(chatID, "sudo_list_fetch_fail", locales.Arg{
 			"error": err.Error(),
-		}), &td.EditMessageTextOpts{ParseMode: td.ParseModeHTML})
+		}), nil)
+		return rerr
+	}
+
+	_, err = m.ReplyRichMessage(c, sudoRich(c, chatID, list), nil)
+	return err
+}
+
+func sudoRich(c *td.Client, chatID int64, sudoers []int64) *td.InputRichMessage {
+	var b strings.Builder
+
+	ownerID := config.OwnerID
+	fmt.Fprintf(&b, "<h3>%s</h3>\n", F(chatID, "sudo_list_owner_hdr"))
+	fmt.Fprintf(&b, "<aside>%s · <code>%d</code></aside>\n", formatRichUserCell(c, chatID, ownerID), ownerID)
+	b.WriteString("<hr/>\n")
+	fmt.Fprintf(&b, "<h4>%s</h4>\n", F(chatID, "sudo_list_header"))
+
+	extra := make([]int64, 0, len(sudoers))
+	for _, id := range sudoers {
+		if id != ownerID {
+			extra = append(extra, id)
+		}
+	}
+
+	if len(extra) == 0 {
+		fmt.Fprintf(&b, "<aside>%s</aside>\n", F(chatID, "sudo_list_no_extra"))
+	} else {
+		b.WriteString("<table bordered striped compact>\n")
+		fmt.Fprintf(
+			&b,
+			"<tr><th>%s</th><th>%s</th><th>\U0001F5D1\uFE0F</th></tr>\n",
+			F(chatID, "authlist_col_user"),
+			F(chatID, "authlist_col_id"),
+		)
+		for _, id := range extra {
+			fmt.Fprintf(
+				&b,
+				"<tr><td>%s</td><td><code>%d</code></td>"+
+					"<td><tg-button type=\"callback_data\" style=\"danger\" data=\"sudodel:%d\">\u2a2f</tg-button></td></tr>\n",
+				formatRichUserCell(c, chatID, id),
+				id,
+				id,
+			)
+		}
+		b.WriteString("</table>\n")
+		fmt.Fprintf(&b, "<footer>%s</footer>\n", F(chatID, "authlist_hint"))
+	}
+
+	return &td.InputRichMessage{
+		Source: &td.RichMessageSourceHtml{Text: b.String()},
+	}
+}
+
+func sudoDeleteHandler(c *td.Client, u *td.UpdateNewCallbackQuery) error {
+	chatID := u.ChatId
+
+	if u.SenderUserId != config.OwnerID {
+		_ = u.Answer(c, F(chatID, "only_owner_cb"), &td.CallbackAnswerOpts{ShowAlert: true})
 		return nil
 	}
 
-	var sb strings.Builder
-
-	// Header
-	sb.WriteString(F(chatID, "sudo_list_header"))
-	sb.WriteString("\n\n")
-
-	// First, show owner
-	ownerID := config.OwnerID
-	ownerIDStr := strconv.FormatInt(ownerID, 10)
-
-	ownerStr := "<code>" + ownerIDStr + "</code>"
-	if user, err := c.GetUser(ownerID); err == nil {
-		if user.Usernames != nil && len(user.Usernames.ActiveUsernames) > 0 {
-			ownerStr = "@" + user.Usernames.ActiveUsernames[0] + " (ID: <code>" + ownerIDStr + "</code>)"
-		} else {
-			ownerStr = mention(user, ownerID) + " (ID: <code>" + ownerIDStr + "</code>)"
-		}
+	parts := strings.Split(u.DataString(), ":")
+	if len(parts) != 2 || parts[0] != "sudodel" {
+		return nil
+	}
+	targetID, err := strconv.ParseInt(parts[1], 10, 64)
+	if err != nil {
+		return nil
+	}
+	if targetID == config.OwnerID {
+		_ = u.Answer(c, F(chatID, "sudo_owner_remove_block"), &td.CallbackAnswerOpts{ShowAlert: true})
+		return nil
 	}
 
-	sb.WriteString(F(chatID, "sudo_list_owner", locales.Arg{
-		"index": 1,
-		"user":  ownerStr,
-	}))
-	sb.WriteString("\n")
-
-	// Then list other sudoers
-	idx := 2
-	for _, id := range list {
-		if id == ownerID {
-			continue // skip owner since already listed
-		}
-
-		idStr := strconv.FormatInt(id, 10)
-		userStr := "<code>" + idStr + "</code>" // fallback
-
-		if user, err := c.GetUser(id); err == nil {
-			if user.Usernames != nil && len(user.Usernames.ActiveUsernames) > 0 {
-				userStr = "@" + user.Usernames.ActiveUsernames[0] + " (ID: <code>" + idStr + "</code>)"
-			} else {
-				userStr = mention(user, id) + " (ID: <code>" + idStr + "</code>)"
-			}
-		}
-
-		sb.WriteString(F(chatID, "sudo_list_entry", locales.Arg{
-			"index": idx,
-			"user":  userStr,
-		}))
-		sb.WriteString("\n")
-		idx++
-		time.Sleep(1 * time.Second)
+	if err := database.RemoveSudo(targetID); err != nil {
+		_ = u.Answer(c, F(chatID, "sudo_remove_fail", locales.Arg{"error": err.Error()}), &td.CallbackAnswerOpts{ShowAlert: true})
+		return nil
 	}
 
-	if idx == 2 {
-		// no extra sudoers beyond owner
-		sb.WriteString(F(chatID, "sudo_list_no_extra"))
-		sb.WriteString("\n")
-	}
+	_ = u.Answer(c, F(chatID, "authlist_delete_success"), &td.CallbackAnswerOpts{ShowAlert: true})
 
-	_, _ = utils.EOR(c, statusMsg, sb.String(), &td.EditMessageTextOpts{
-		ParseMode: td.ParseModeHTML,
-	})
+	list, err := database.Sudoers()
+	if err != nil {
+		return nil
+	}
+	if msg, gerr := u.GetMessage(c); gerr == nil && msg != nil {
+		_, _ = msg.EditRichMessage(c, sudoRich(c, chatID, list), nil)
+	}
 	return nil
 }
