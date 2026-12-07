@@ -28,6 +28,8 @@ HELP_AUTOPLAY_BTN: "{emoji:6208240742352031210|🔁} التشغيل التلقا
 HELP_PLAYLIST_BTN: "{emoji:🎵} قوائم التشغيل"
 
 BACK_BTN: "{emoji:⬅️} عودة"
+SAVE_PLAYLIST_BTN: "{emoji:🎵} حفظ في المفضلة"
+INLINE_PLAY_BTN: "{emoji:▶️} تشغيل"
 
 # basically this string used in /command [bool]
 
@@ -146,7 +148,7 @@ cb_pause_message: |
 
 cb_pause_message_rich: |
   <h3>{emoji:⏸️} تم إيقاف المقطع مؤقتاً</h3>
-  <aside><b>{emoji:🎧} <a href="{url}">{title}</a></b></aside>
+  <aside><b><a href="{url}">{title}</a></b></aside>
   <table bordered striped compact>
   <tr><td><b>{emoji:⏱️} المدة</b></td><td><code>{position} / {duration}</code></td></tr>
   <tr><td><b>{emoji:👤} أوقف بواسطة</b></td><td>{user}</td></tr>
@@ -184,7 +186,7 @@ cb_mute_message: |
 
 cb_mute_message_rich: |
   <h3>{emoji:🔇} تم كتم التشغيل</h3>
-  <aside><b>{emoji:🎧} <a href="{url}">{title}</a></b></aside>
+  <aside><b><a href="{url}">{title}</a></b></aside>
   <table bordered striped compact>
   <tr><td><b>{emoji:👤} كُتم بواسطة</b></td><td>{user}</td></tr>
   </table>
@@ -375,7 +377,7 @@ logger_playback_template: |
   <table bordered striped compact>
   <tr><td><b>{emoji:📌} المجموعة</b></td><td>{group}</td></tr>
   <tr><td><b>{emoji:🆔} معرف المجموعة</b></td><td><code>{group_id}</code></td></tr>
-  <tr><td><b>{emoji:👤} طلب بواسطة</b></td><td>{requested_by}</td></tr>
+  <tr><td><b>{emoji:🎧} بواسطة</b></td><td>{requested_by}</td></tr>
   <tr><td><b>{emoji:🪪} معرف المستخدم</b></td><td><code>{requested_by_id}</code></td></tr>
   </table>
   <footer>{time}</footer>
@@ -479,11 +481,11 @@ play_download_failed: "{emoji:❌} فشل التنزيل. حاول مرة أخر
 play_added_to_queue_single: |
   <h3>{emoji:📥} تمت الإضافة لقائمة الانتظار · #{index}</h3>
   <aside>
-  <b>{emoji:🎧} <a href="{url}">{title}</a></b>
+  <b><a href="{url}">{title}</a></b>
   </aside>
   <table bordered striped compact>
   <tr><td><b>{emoji:⏱️} المدة</b></td><td><code>{duration}</code></td></tr>
-  <tr><td><b>{emoji:👤} طلب بواسطة</b></td><td>{by}</td></tr>
+  <tr><td><b>{emoji:🎧} بواسطة</b></td><td>{by}</td></tr>
   </table>
   <footer>استخدم /queue لعرض القائمة الكاملة.</footer>
 
@@ -504,7 +506,7 @@ play_added_multiple: |
   <table bordered striped compact>
   <tr><td><b>{emoji:➕} المضافة</b></td><td><code>{count}</code></td></tr>
   <tr><td><b>{emoji:📜} حجم القائمة</b></td><td><code>{queue_size}</code></td></tr>
-  <tr><td><b>{emoji:👤} طلب بواسطة</b></td><td>{user}</td></tr>
+  <tr><td><b>{emoji:🎧} بواسطة</b></td><td>{user}</td></tr>
   </table>
   <footer><i>استخدم /queue لعرض القائمة الكاملة.</i></footer>
 play_queue_limit_hint: "{emoji:⚠️} <i>وصلت قائمة الانتظار للحد الأقصى — تم تخطي بعض المقاطع.</i>"
@@ -536,7 +538,7 @@ position_now: |
   {emoji:⏱️} <b>الموضع:</b> <code>{position} / {duration}</code><br>
   {emoji:⏳} <b>المتبقي:</b> <code>{remaining}</code><br>
   {emoji:⚡} <b>السرعة:</b> <code>{speed}x</code><br>
-  {emoji:👤} <b>طلب بواسطة:</b> {requester}
+  {emoji:👤} <b>بواسطة:</b> {requester}
   </blockquote>
 
 queue_limit_reached: "{emoji:⚠️} وصلت قائمة الانتظار للحد الأقصى ({limit} مقاطع كحد أقصى). استخدم /clear لتفريغ القائمة."
@@ -557,7 +559,7 @@ remove_usage: "{emoji:⚠️} <b>استخدام غير صالح.</b>\nالاست
 remove_invalid_index: "{emoji:⚠️} <b>مركز غير صالح.</b> يجب أن يكون <b>رقماً</b>."
 remove_index_too_small: "{emoji:⚠️} <b>يجب أن يكون المركز أكبر من 0.</b>"
 remove_index_too_big: "{emoji:⚠️} مركز غير صالح. قائمة الانتظار تحتوي على <b>{total}</b> مقاطع فقط."
-remove_success: "{emoji:✅} تمت إزالة المقطع من المركز <b>{index}</b> في قائمة الانتظار.\n{emoji:👤} بواسطة: {user}"
+remove_success: "{emoji:✅} تمت إزالة المقطع من المركز <b>{index}</b> في قائمة الانتظار.\n{emoji:🎧} بواسطة: {user}"
 queue_delete_success: "🗑️ تمت الإزالة من قائمة الانتظار."
 
 # 🔁 Replay
@@ -775,14 +777,14 @@ stream_now_playing: |
 
   <b>▫ المقطع:</b> <a href="{url}">{title}</a>
   <b>▫ المدة:</b> {duration}
-  <b>▫ طلب بواسطة:</b> {by}
+  <b>▫ بواسطة:</b> {by}
 
 stream_now_playing_rich: |
   <h3>{emoji:🎵} جاري التشغيل الآن</h3>
-  <aside><b>{emoji:🎧} <a href="{url}">{title}</a></b></aside>
+  <aside><b><a href="{url}">{title}</a></b></aside>
   <table bordered striped compact>
   <tr><td><b>{emoji:⏱️} المدة</b></td><td><code>{duration}</code></td></tr>
-  <tr><td><b>{emoji:👤} طلب بواسطة</b></td><td>{by}</td></tr>
+  <tr><td><b>{emoji:🎧} بواسطة</b></td><td>{by}</td></tr>
   </table>
 
 # 👑 Sudo / Owner Join Messages
@@ -964,6 +966,10 @@ cleanmode_title: "{emoji:🧹} وضع التنظيف"
 cleanmode_desc: "عند التفعيل، يتم حذف رسائل الخدمة وأوامر البوت تلقائياً بعد تأخير قصير."
 
 # Playlist module
+inline_ready_to_play: "<h3>{emoji:🎵} جاهز للتشغيل</h3>\n<aside>اضغط على <b>تشغيل</b> أدناه لبث هذا المقطع في المحادثة الصوتية.</aside>"
+inline_play_owner_only: "⚠️ المستخدم الذي شارك هذا المقطع فقط يمكنه الضغط على تشغيل."
+inline_starting_playback: "▶️ جاري بدء التشغيل..."
+inline_close_denied: "⚠️ المرسل أو مشرف الدردشة فقط يمكنه إغلاق هذا."
 playlist_not_found: "<h3>❌ لم يتم العثور على قائمة التشغيل</h3>\n<aside>تحقق من اسم القائمة أو المعرّف عبر <code>/playlist</code>.</aside>"
 playlist_fetch_fail: "❌ فشل جلب قوائم التشغيل."
 playlist_create_usage: "<b>الاستخدام:</b> <code>/createplaylist &lt;الاسم&gt;</code>"

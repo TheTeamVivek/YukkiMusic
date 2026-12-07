@@ -29,6 +29,8 @@ HELP_AUTOPLAY_BTN: "{emoji:6208240742352031210|🔁} Autoplay"
 HELP_PLAYLIST_BTN: "{emoji:🎵} Playlists"
 
 BACK_BTN: "{emoji:⬅️} Back"
+SAVE_PLAYLIST_BTN: "{emoji:🎵} Save to Favorites"
+INLINE_PLAY_BTN: "{emoji:▶️} Play"
 
 # basically this string used in /command [bool]
 
@@ -151,7 +153,7 @@ cb_pause_message: |
 
 cb_pause_message_rich: |
   <h3>{emoji:⏸️} Track Paused</h3>
-  <aside><b>{emoji:🎧} <a href="{url}">{title}</a></b></aside>
+  <aside><b><a href="{url}">{title}</a></b></aside>
   <table bordered striped compact>
   <tr><td><b>{emoji:⏱️} Position</b></td><td><code>{position} / {duration}</code></td></tr>
   <tr><td><b>{emoji:👤} Paused by</b></td><td>{user}</td></tr>
@@ -189,7 +191,7 @@ cb_mute_message: |
 
 cb_mute_message_rich: |
   <h3>{emoji:🔇} Playback Muted</h3>
-  <aside><b>{emoji:🎧} <a href="{url}">{title}</a></b></aside>
+  <aside><b><a href="{url}">{title}</a></b></aside>
   <table bordered striped compact>
   <tr><td><b>{emoji:👤} Muted by</b></td><td>{user}</td></tr>
   </table>
@@ -381,7 +383,7 @@ logger_playback_template: |
   <table bordered striped compact>
   <tr><td><b>{emoji:📌} Group</b></td><td>{group}</td></tr>
   <tr><td><b>{emoji:🆔} Group ID</b></td><td><code>{group_id}</code></td></tr>
-  <tr><td><b>{emoji:👤} Requested by</b></td><td>{requested_by}</td></tr>
+  <tr><td><b>{emoji:🎧} Played by</b></td><td>{requested_by}</td></tr>
   <tr><td><b>{emoji:🪪} User ID</b></td><td><code>{requested_by_id}</code></td></tr>
   </table>
   <footer>{time}</footer>
@@ -491,11 +493,11 @@ play_download_failed: "{emoji:❌} Download failed. Please try again."
 play_added_to_queue_single: |
   <h3>{emoji:📥} Added to Queue · #{index}</h3>
   <aside>
-  <b>{emoji:🎧} <a href="{url}">{title}</a></b>
+  <b><a href="{url}">{title}</a></b>
   </aside>
   <table bordered striped compact>
   <tr><td><b>{emoji:⏱️} Duration</b></td><td><code>{duration}</code></td></tr>
-  <tr><td><b>{emoji:👤} Requested by</b></td><td>{by}</td></tr>
+  <tr><td><b>{emoji:🎧} Played by</b></td><td>{by}</td></tr>
   </table>
   <footer>Use /queue to view full list.</footer>
 
@@ -517,7 +519,7 @@ play_added_multiple: |
   <table bordered striped compact>
   <tr><td><b>{emoji:➕} Added</b></td><td><code>{count}</code></td></tr>
   <tr><td><b>{emoji:📜} Queue Size</b></td><td><code>{queue_size}</code></td></tr>
-  <tr><td><b>{emoji:👤} Requested by</b></td><td>{user}</td></tr>
+  <tr><td><b>{emoji:🎧} Played by</b></td><td>{user}</td></tr>
   </table>
   <footer><i>Use /queue to view full list.</i></footer>
 play_queue_limit_hint: "{emoji:⚠️} <i>Queue limit reached — some tracks were skipped.</i>"
@@ -550,7 +552,7 @@ position_now: |
   {emoji:⏱️} <b>Position:</b> <code>{position} / {duration}</code><br>
   {emoji:⏳} <b>Remaining:</b> <code>{remaining}</code><br>
   {emoji:⚡} <b>Speed:</b> <code>{speed}x</code><br>
-  {emoji:👤} <b>Requested by:</b> {requester}
+  {emoji:👤} <b>Played by:</b> {requester}
   </blockquote>
 
 queue_limit_reached: "{emoji:⚠️} Queue limit reached ({limit} tracks max). Use /clear to clear queue."
@@ -788,14 +790,14 @@ stream_now_playing: |
 
   <b>▫ Track:</b> <a href="{url}">{title}</a>
   <b>▫ Duration:</b> {duration}
-  <b>▫ Requested by:</b> {by}
+  <b>▫ Played by:</b> {by}
 
 stream_now_playing_rich: |
   <h3>{emoji:🎵} Now Playing</h3>
-  <aside><b>{emoji:🎧} <a href="{url}">{title}</a></b></aside>
+  <aside><b><a href="{url}">{title}</a></b></aside>
   <table bordered striped compact>
   <tr><td><b>{emoji:⏱️} Duration</b></td><td><code>{duration}</code></td></tr>
-  <tr><td><b>{emoji:👤} Requested by</b></td><td>{by}</td></tr>
+  <tr><td><b>{emoji:🎧} Played by</b></td><td>{by}</td></tr>
   </table>
 
 # 👑 Sudo / Owner Join Messages
@@ -978,6 +980,10 @@ cleanmode_title: "{emoji:🧹} Clean Mode"
 cleanmode_desc: "When enabled, bot service messages and command messages are auto-deleted after a short delay."
 
 # Playlist module
+inline_ready_to_play: "<h3>{emoji:🎵} Ready to Play</h3>\n<aside>Tap <b>Play</b> below to stream this track in the voice chat.</aside>"
+inline_play_owner_only: "⚠️ Only the user who shared this track can tap Play."
+inline_starting_playback: "▶️ Starting playback..."
+inline_close_denied: "⚠️ Only the sender or a chat admin can close this."
 playlist_not_found: "<h3>❌ Playlist Not Found</h3>\n<aside>Check the playlist name or ID with <code>/playlist</code>.</aside>"
 playlist_fetch_fail: "❌ Failed to fetch playlists."
 playlist_create_usage: "<b>Usage:</b> <code>/createplaylist &lt;name&gt;</code>"

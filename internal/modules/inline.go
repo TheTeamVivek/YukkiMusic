@@ -297,19 +297,14 @@ func inlineViaBotMessageHandler(c *td.Client, u *td.UpdateNewMessage) error {
 		Rows: [][]td.InlineKeyboardButton{
 			{
 				core.DataBtnT(m.ChatId, "CLOSE_BTN", fmt.Sprintf("icls:%d", senderID)),
-				{
-					Text: "▶️ Play",
-					Type: &td.InlineKeyboardButtonTypeCallback{
-						Data: []byte(fmt.Sprintf("iplay:%d:%s", senderID, target)),
-					},
-				},
+				core.DataBtnT(m.ChatId, "INLINE_PLAY_BTN", fmt.Sprintf("iplay:%d:%s", senderID, target)),
 			},
 		},
 	}
 
 	if _, err := m.ReplyRichMessageHTML(
 		c,
-		"<h3>🎵 Ready to Play</h3>\n<aside>Tap <b>Play</b> below to stream this track in the voice chat.</aside>",
+		F(m.ChatId, "inline_ready_to_play"),
 		&td.SendRichTextOpts{
 			SendMessageOpts: td.SendMessageOpts{ReplyMarkup: markup},
 		},
@@ -331,7 +326,7 @@ func inlinePlayCallbackHandler(c *td.Client, u *td.UpdateNewCallbackQuery) error
 	}
 
 	if u.SenderUserId != ownerID {
-		_ = u.Answer(c, "⚠️ Only the user who shared this track can tap Play.", &td.CallbackAnswerOpts{ShowAlert: true})
+		_ = u.Answer(c, F(u.ChatId, "inline_play_owner_only"), &td.CallbackAnswerOpts{ShowAlert: true})
 		return nil
 	}
 
@@ -349,7 +344,7 @@ func inlinePlayCallbackHandler(c *td.Client, u *td.UpdateNewCallbackQuery) error
 		return nil
 	}
 
-	_ = u.Answer(c, "▶️ Starting playback...", nil)
+	_ = u.Answer(c, F(u.ChatId, "inline_starting_playback"), nil)
 
 	chatID := u.ChatId
 	statusMsg, _ := u.GetMessage(c)
@@ -396,7 +391,7 @@ func inlineCloseCallbackHandler(c *td.Client, u *td.UpdateNewCallbackQuery) erro
 
 	if u.SenderUserId != ownerID {
 		if isAdmin, _ := utils.IsChatAdmin(c, u.ChatId, u.SenderUserId); !isAdmin {
-			_ = u.Answer(c, "⚠️ Only the sender or a chat admin can close this.", &td.CallbackAnswerOpts{ShowAlert: true})
+			_ = u.Answer(c, F(u.ChatId, "inline_close_denied"), &td.CallbackAnswerOpts{ShowAlert: true})
 			return nil
 		}
 	}

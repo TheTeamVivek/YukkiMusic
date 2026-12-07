@@ -34,12 +34,45 @@ func langHandler(c *td.Client, m *td.Message) error {
 		return nil
 	}
 	if m.IsPrivate() {
-		return showLangMenu(c, m)
+		return handleLangCmd(c, m)
 	}
 	if !isSuperGroup(c, m) || !filterAuthUsers(c, m) {
 		return nil
 	}
-	return showLangMenu(c, m)
+	return handleLangCmd(c, m)
+}
+
+func handleLangCmd(c *td.Client, m *td.Message) error {
+	arg := strings.TrimSpace(m.Args())
+	if arg == "" {
+		return showLangMenu(c, m)
+	}
+
+	target := ""
+	for _, l := range locales.GetAvailableLanguages() {
+		if strings.EqualFold(l, arg) {
+			target = l
+			break
+		}
+	}
+	if target == "" {
+		return showLangMenu(c, m)
+	}
+
+	chatID := m.ChatID()
+	if cur, _ := database.Language(chatID); target == cur {
+		_, err := m.ReplyText(c, F(chatID, "lang_same"), nil)
+		return err
+	}
+	if err := database.SetLanguage(chatID, target); err != nil {
+		utils.Log.Errorf("SetChatLanguage error: %v", err)
+		_, rerr := m.ReplyText(c, F(chatID, "lang_fail"), nil)
+		return rerr
+	}
+
+	langName := locales.Get(target, "name", nil)
+	_, err := m.ReplyText(c, F(chatID, "lang_success", locales.Arg{"lang_name": langName}), nil)
+	return err
 }
 
 func showLangMenu(c *td.Client, m *td.Message) error {

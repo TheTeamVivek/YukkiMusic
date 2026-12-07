@@ -194,7 +194,7 @@ func GetPlayMarkup(chatID, roomChatID int64, snap RoomState, queued bool) td.Rep
 	bar := utils.GetProgressBar(snap.Position, duration)
 	progress := utils.FormatTime(snap.Position) + " " + bar + " " + utils.FormatTime(duration)
 
-	rows := make([][]td.InlineKeyboardButton, 0, 3)
+	rows := make([][]td.InlineKeyboardButton, 0, 4)
 	rows = append(rows, []td.InlineKeyboardButton{
 		dataBtn(progress, "progress"),
 	})
@@ -205,9 +205,12 @@ func GetPlayMarkup(chatID, roomChatID int64, snap RoomState, queued bool) td.Rep
 	}
 
 	rows = append(rows, []td.InlineKeyboardButton{
+		DataBtnT(chatID, "SAVE_PLAYLIST_BTN", fmt.Sprintf("pl:addcur:%d", roomChatID)),
+	})
+
+	rows = append(rows, []td.InlineKeyboardButton{
 		dataBtn(toggle, toggleCB),
 		dataBtn("⟳", prefix+"replay"),
-		dataBtn("+", fmt.Sprintf("pl:addcur:%d", roomChatID)),
 		dataBtn("‣‣I", prefix+"skip"),
 		dataBtn("▢", prefix+"stop"),
 	})

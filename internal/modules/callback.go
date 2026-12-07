@@ -567,6 +567,7 @@ func updatePlaybackMessageFor(c *td.Client, msg *td.Message, userID int64, r *co
 	suffix := ""
 	if isRichMessage(msg) {
 		suffix = "_rich"
+		safeTitle = utils.EscapeHTML(track.Title)
 	}
 
 	var msgText string

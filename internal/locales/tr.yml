@@ -29,6 +29,8 @@ HELP_AUTOPLAY_BTN: "{emoji:6208240742352031210|🔁} Otomatik Oynatma"
 HELP_PLAYLIST_BTN: "{emoji:🎵} Çalma Listeleri"
 
 BACK_BTN: "{emoji:⬅️} Geri"
+SAVE_PLAYLIST_BTN: "{emoji:🎵} Favorilere Kaydet"
+INLINE_PLAY_BTN: "{emoji:▶️} Oynat"
 
 # basically this string used in /command [bool]
 
@@ -147,7 +149,7 @@ cb_pause_message: |
 
 cb_pause_message_rich: |
   <h3>{emoji:⏸️} Parça Duraklatıldı</h3>
-  <aside><b>{emoji:🎧} <a href="{url}">{title}</a></b></aside>
+  <aside><b><a href="{url}">{title}</a></b></aside>
   <table bordered striped compact>
   <tr><td><b>{emoji:⏱️} Konum</b></td><td><code>{position} / {duration}</code></td></tr>
   <tr><td><b>{emoji:👤} Duraklatan</b></td><td>{user}</td></tr>
@@ -185,7 +187,7 @@ cb_mute_message: |
 
 cb_mute_message_rich: |
   <h3>{emoji:🔇} Oynatma Sessize Alındı</h3>
-  <aside><b>{emoji:🎧} <a href="{url}">{title}</a></b></aside>
+  <aside><b><a href="{url}">{title}</a></b></aside>
   <table bordered striped compact>
   <tr><td><b>{emoji:👤} Sessize Alan</b></td><td>{user}</td></tr>
   </table>
@@ -376,7 +378,7 @@ logger_playback_template: |
   <table bordered striped compact>
   <tr><td><b>{emoji:📌} Grup</b></td><td>{group}</td></tr>
   <tr><td><b>{emoji:🆔} Grup Kimliği</b></td><td><code>{group_id}</code></td></tr>
-  <tr><td><b>{emoji:👤} İsteyen</b></td><td>{requested_by}</td></tr>
+  <tr><td><b>{emoji:🎧} Oynatan</b></td><td>{requested_by}</td></tr>
   <tr><td><b>{emoji:🪪} Kullanıcı Kimliği</b></td><td><code>{requested_by_id}</code></td></tr>
   </table>
   <footer>{time}</footer>
@@ -480,11 +482,11 @@ play_download_failed: "{emoji:❌} İndirme başarısız. Lütfen tekrar deneyin
 play_added_to_queue_single: |
   <h3>{emoji:📥} Sıraya Eklendi · #{index}</h3>
   <aside>
-  <b>{emoji:🎧} <a href="{url}">{title}</a></b>
+  <b><a href="{url}">{title}</a></b>
   </aside>
   <table bordered striped compact>
   <tr><td><b>{emoji:⏱️} Süre</b></td><td><code>{duration}</code></td></tr>
-  <tr><td><b>{emoji:👤} İsteyen</b></td><td>{by}</td></tr>
+  <tr><td><b>{emoji:🎧} Oynatan</b></td><td>{by}</td></tr>
   </table>
   <footer>Listenin tamamını görmek için /queue kullan.</footer>
 
@@ -505,7 +507,7 @@ play_added_multiple: |
   <table bordered striped compact>
   <tr><td><b>{emoji:➕} Eklenen</b></td><td><code>{count}</code></td></tr>
   <tr><td><b>{emoji:📜} Sıra Boyutu</b></td><td><code>{queue_size}</code></td></tr>
-  <tr><td><b>{emoji:👤} İsteyen</b></td><td>{user}</td></tr>
+  <tr><td><b>{emoji:🎧} Oynatan</b></td><td>{user}</td></tr>
   </table>
   <footer><i>Listenin tamamını görmek için /queue kullan.</i></footer>
 play_queue_limit_hint: "{emoji:⚠️} <i>Sıra sınırına ulaşıldı — bazı parçalar atlandı.</i>"
@@ -537,7 +539,7 @@ position_now: |
   {emoji:⏱️} <b>Konum:</b> <code>{position} / {duration}</code><br>
   {emoji:⏳} <b>Kalan:</b> <code>{remaining}</code><br>
   {emoji:⚡} <b>Hız:</b> <code>{speed}x</code><br>
-  {emoji:👤} <b>İsteyen:</b> {requester}
+  {emoji:👤} <b>Oynatan:</b> {requester}
   </blockquote>
 
 queue_limit_reached: "{emoji:⚠️} Sıra sınırına ulaşıldı (maksimum {limit} parça). Sırayı temizlemek için /clear kullan."
@@ -776,14 +778,14 @@ stream_now_playing: |
 
   <b>▫ Parça:</b> <a href="{url}">{title}</a>
   <b>▫ Süre:</b> {duration}
-  <b>▫ İsteyen:</b> {by}
+  <b>▫ Oynatan:</b> {by}
 
 stream_now_playing_rich: |
   <h3>{emoji:🎵} Şimdi Çalıyor</h3>
-  <aside><b>{emoji:🎧} <a href="{url}">{title}</a></b></aside>
+  <aside><b><a href="{url}">{title}</a></b></aside>
   <table bordered striped compact>
   <tr><td><b>{emoji:⏱️} Süre</b></td><td><code>{duration}</code></td></tr>
-  <tr><td><b>{emoji:👤} İsteyen</b></td><td>{by}</td></tr>
+  <tr><td><b>{emoji:🎧} Oynatan</b></td><td>{by}</td></tr>
   </table>
 
 # 👑 Sudo / Owner Join Messages
@@ -965,6 +967,10 @@ cleanmode_title: "{emoji:🧹} Temiz Mod"
 cleanmode_desc: "Etkinleştirildiğinde, bot hizmet mesajları ve komut mesajları kısa bir gecikmeden sonra otomatik olarak silinir."
 
 # Playlist module
+inline_ready_to_play: "<h3>{emoji:🎵} Oynatmaya Hazır</h3>\n<aside>Bu parçayı sesli sohbette çalmak için aşağıdan <b>Oynat</b>'a dokunun.</aside>"
+inline_play_owner_only: "⚠️ Yalnızca bu parçayı paylaşan kullanıcı Oynat'a dokunabilir."
+inline_starting_playback: "▶️ Oynatma başlatılıyor..."
+inline_close_denied: "⚠️ Yalnızca gönderen veya sohbet yöneticisi bunu kapatabilir."
 playlist_not_found: "<h3>❌ Çalma Listesi Bulunamadı</h3>\n<aside>Liste adını veya kimliğini <code>/playlist</code> ile kontrol edin.</aside>"
 playlist_fetch_fail: "❌ Çalma listeleri alınamadı."
 playlist_create_usage: "<b>Kullanım:</b> <code>/createplaylist &lt;ad&gt;</code>"

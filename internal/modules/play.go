@@ -601,7 +601,7 @@ func buildSingleQueueReply(
 	track *state.Track,
 	mention string,
 ) string {
-	title := utils.EscapeHTML(utils.ShortTitle(track.Title, 25))
+	title := utils.EscapeHTML(track.Title)
 
 	return F(chatID, "play_added_to_queue_single", locales.Arg{
 		"index":    r.QueueLen(),

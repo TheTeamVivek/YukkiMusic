@@ -28,6 +28,8 @@ HELP_AUTOPLAY_BTN: "{emoji:6208240742352031210|🔁} ऑटोप्ले"
 HELP_PLAYLIST_BTN: "{emoji:🎵} प्लेलिस्ट"
 
 BACK_BTN: "{emoji:⬅️} वापस"
+SAVE_PLAYLIST_BTN: "{emoji:🎵} पसंदीदा में सहेजें"
+INLINE_PLAY_BTN: "{emoji:▶️} चलाएँ"
 
 # basically this string used in /command [bool]
 
@@ -163,7 +165,7 @@ cb_pause_message: |
 
 cb_pause_message_rich: |
   <h3>{emoji:⏸️} संगीत विराम</h3>
-  <aside><b>{emoji:🎧} <a href="{url}">{title}</a></b></aside>
+  <aside><b><a href="{url}">{title}</a></b></aside>
   <table bordered striped compact>
   <tr><td><b>{emoji:⏱️} स्थिति</b></td><td><code>{position} / {duration}</code></td></tr>
   <tr><td><b>{emoji:👤} विरामकर्ता</b></td><td>{user}</td></tr>
@@ -202,7 +204,7 @@ cb_mute_message: |
 
 cb_mute_message_rich: |
   <h3>{emoji:🔇} संगीत निःशब्द</h3>
-  <aside><b>{emoji:🎧} <a href="{url}">{title}</a></b></aside>
+  <aside><b><a href="{url}">{title}</a></b></aside>
   <table bordered striped compact>
   <tr><td><b>{emoji:👤} निःशब्दकर्ता</b></td><td>{user}</td></tr>
   </table>
@@ -404,7 +406,7 @@ logger_playback_template: |
   <table bordered striped compact>
   <tr><td><b>{emoji:📌} समूह</b></td><td>{group}</td></tr>
   <tr><td><b>{emoji:🆔} समूह आईडी</b></td><td><code>{group_id}</code></td></tr>
-  <tr><td><b>{emoji:👤} अनुरुद्धकर्ता</b></td><td>{requested_by}</td></tr>
+  <tr><td><b>{emoji:🎧} चलाने वाला</b></td><td>{requested_by}</td></tr>
   <tr><td><b>{emoji:🪪} उपयोगकर्ता आईडी</b></td><td><code>{requested_by_id}</code></td></tr>
   </table>
   <footer>{time}</footer>
@@ -514,11 +516,11 @@ play_download_failed: "{emoji:❌} डाउनलोड विफल। कृ�
 play_added_to_queue_single: |
   <h3>{emoji:📥} प्रतीक्षा सूची में जोड़ा गया · #{index}</h3>
   <aside>
-  <b>{emoji:🎧} <a href="{url}">{title}</a></b>
+  <b><a href="{url}">{title}</a></b>
   </aside>
   <table bordered striped compact>
   <tr><td><b>{emoji:⏱️} अवधि</b></td><td><code>{duration}</code></td></tr>
-  <tr><td><b>{emoji:👤} अनुरुद्धकर्ता</b></td><td>{by}</td></tr>
+  <tr><td><b>{emoji:🎧} चलाने वाला</b></td><td>{by}</td></tr>
   </table>
   <footer>पूर्ण सूची देखने के लिए /queue का प्रयोग करें।</footer>
 
@@ -540,7 +542,7 @@ play_added_multiple: |
   <table bordered striped compact>
   <tr><td><b>{emoji:➕} जोड़े गए</b></td><td><code>{count}</code></td></tr>
   <tr><td><b>{emoji:📜} कुल प्रतीक्षा सूची</b></td><td><code>{queue_size}</code></td></tr>
-  <tr><td><b>{emoji:👤} अनुरुद्धकर्ता</b></td><td>{user}</td></tr>
+  <tr><td><b>{emoji:🎧} चलाने वाला</b></td><td>{user}</td></tr>
   </table>
   <footer><i>पूर्ण सूची देखने के लिए /queue का प्रयोग करें।</i></footer>
 play_queue_limit_hint: "{emoji:⚠️} <i>प्रतीक्षा सूची की सीमा पूर्ण — कुछ संगीत छोड़ दिए गए।</i>"
@@ -826,14 +828,14 @@ stream_now_playing: |
 
   <b>▫ संगीत:</b> <a href="{url}">{title}</a>
   <b>▫ अवधि:</b> {duration}
-  <b>▫ अनुरुद्धकर्ता:</b> {by}
+  <b>▫ चलाने वाला:</b> {by}
 
 stream_now_playing_rich: |
   <h3>{emoji:🎵} अब चल रहा है</h3>
-  <aside><b>{emoji:🎧} <a href="{url}">{title}</a></b></aside>
+  <aside><b><a href="{url}">{title}</a></b></aside>
   <table bordered striped compact>
   <tr><td><b>{emoji:⏱️} अवधि</b></td><td><code>{duration}</code></td></tr>
-  <tr><td><b>{emoji:👤} अनुरुद्धकर्ता</b></td><td>{by}</td></tr>
+  <tr><td><b>{emoji:🎧} चलाने वाला</b></td><td>{by}</td></tr>
   </table>
 
 # 👑 Sudo / Owner Join Messages
@@ -1016,6 +1018,10 @@ cleanmode_title: "{emoji:🧹} स्वच्छता विधा"
 cleanmode_desc: "सक्षम होने पर, बोट के सेवा संदेश और आदेश संदेश अल्प समय पश्चात स्वतः हटा दिए जाते हैं।"
 
 # Playlist module
+inline_ready_to_play: "<h3>{emoji:🎵} चलाने के लिए तैयार</h3>\n<aside>वॉइस चैट में यह गीत चलाने के लिए नीचे <b>चलाएँ</b> दबाएँ।</aside>"
+inline_play_owner_only: "⚠️ केवल वही उपयोगकर्ता जिसने यह गीत साझा किया है, चलाएँ दबा सकता है।"
+inline_starting_playback: "▶️ प्लेबैक शुरू हो रहा है..."
+inline_close_denied: "⚠️ केवल भेजने वाला या चैट एडमिन इसे बंद कर सकता है।"
 playlist_not_found: "<h3>❌ प्लेलिस्ट नहीं मिली</h3>\n<aside><code>/playlist</code> से प्लेलिस्ट का नाम या आईडी जाँचें।</aside>"
 playlist_fetch_fail: "❌ प्लेलिस्ट प्राप्त करने में विफल।"
 playlist_create_usage: "<b>प्रयोग:</b> <code>/createplaylist &lt;नाम&gt;</code>"

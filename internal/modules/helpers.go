@@ -232,12 +232,14 @@ func activeRoomFor(c *td.Client, m *td.Message, cplay bool) (*core.Room, error) 
 // nowPlayingText builds the "now playing" status text for a track.
 func nowPlayingText(chatID int64, t *state.Track) string {
 	key := "stream_now_playing"
+	title := utils.EscapeHTML(utils.ShortTitle(t.Title, 25))
 	if noThumb, _ := database.ThumbnailsDisabled(chatID); noThumb || t.Artwork == "" {
 		key = "stream_now_playing_rich"
+		title = utils.EscapeHTML(t.Title)
 	}
 	return F(chatID, key, locales.Arg{
 		"url":      t.URL,
-		"title":    utils.EscapeHTML(utils.ShortTitle(t.Title, 25)),
+		"title":    title,
 		"duration": utils.FormatDuration(t.Duration),
 		"by":       t.Requester,
 	})
@@ -308,7 +310,7 @@ func showTrackMessage(
 		utils.Log.Errorf("SendPhoto (track message) failed: %v", err)
 		return editOrSendRichHTML(c, chatID, nil, F(chatID, "stream_now_playing_rich", locales.Arg{
 			"url":      t.URL,
-			"title":    utils.EscapeHTML(utils.ShortTitle(t.Title, 25)),
+			"title":    utils.EscapeHTML(t.Title),
 			"duration": utils.FormatDuration(t.Duration),
 			"by":       t.Requester,
 		}), markup)
