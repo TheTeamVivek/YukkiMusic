@@ -543,6 +543,11 @@ func (r *Room) StatusMsg() *td.Message {
 
 func (r *Room) SetStatusMsg(m *td.Message) {
 	r.mu.Lock()
-	defer r.mu.Unlock()
+	old := r.statusMsg
 	r.statusMsg = m
+	r.mu.Unlock()
+
+	if old != nil && m != nil && old.Id != m.Id && Bot != nil {
+		_ = old.Delete(Bot, &td.DeleteMessagesOpts{Revoke: true})
+	}
 }
