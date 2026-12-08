@@ -96,7 +96,7 @@ func filterAuthUsers(c *td.Client, m *td.Message) bool {
 	if isAdminOrAuth(c, m.ChatID(), m.SenderID()) {
 		return true
 	}
-	if _, err := m.ReplyRichMessageHTML(c, F(m.ChatID(), adminDeniedKey(m.ChatID())), nil); err != nil {
+	if _, err := m.ReplyText(c, F(m.ChatID(), adminDeniedKey(m.ChatID())), nil); err != nil {
 		utils.Log.Error(err.Error())
 	}
 	return false

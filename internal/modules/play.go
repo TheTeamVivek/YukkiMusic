@@ -201,9 +201,6 @@ func handlePlay(c *td.Client, m *td.Message, o playOpts) error {
 	if !isSuperGroup(c, m) {
 		return nil
 	}
-	if o.Force && !filterAuthUsers(c, m) {
-		return nil
-	}
 
 	p := &playReq{playOpts: o, c: c, m: m, chatID: m.ChatID()}
 	for _, step := range []func() error{p.allow, p.prepare, p.fetch, p.admit, p.start} {
@@ -257,6 +254,13 @@ func canPlayInChat(c *td.Client, chatID, userID int64) bool {
 func (p *playReq) allow() error {
 	if !canPlayInChat(p.c, p.chatID, p.m.SenderID()) {
 		return p.errf("playmode_restricted")
+	}
+	if p.Force {
+		if targetChat, err := resolveTargetChat(p.chatID, p.CPlay); err == nil {
+			if r, ok := core.Rooms.Get(targetChat); ok && r.Active() && !isAdminOrAuth(p.c, p.chatID, p.m.SenderID()) {
+				return p.errf(adminDeniedKey(p.chatID))
+			}
+		}
 	}
 	return nil
 }
