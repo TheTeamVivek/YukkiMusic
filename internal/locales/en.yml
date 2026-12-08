@@ -497,7 +497,7 @@ play_added_to_queue_single: |
   <tr><td><b>{emoji:⏱️} Duration</b></td><td><code>{duration}</code></td></tr>
   <tr><td><b>{emoji:🎧} Played by</b></td><td>{by}</td></tr>
   </table>
-  <footer>Use /queue to view full list.</footer>
+  <footer>Use <code>/queue</code> to view full list.</footer>
 
 play_multiple_tracks_too_long_header: "<b>{emoji:⚠️} {count} tracks were skipped (max duration {limit_mins} mins):</b>"
 play_multiple_tracks_too_long_item: "— <i>{title}</i>"
@@ -519,7 +519,7 @@ play_added_multiple: |
   <tr><td><b>{emoji:📜} Queue Size</b></td><td><code>{queue_size}</code></td></tr>
   <tr><td><b>{emoji:🎧} Played by</b></td><td>{user}</td></tr>
   </table>
-  <footer><i>Use /queue to view full list.</i></footer>
+  <footer><i>Use <code>/queue</code> to view full list.</i></footer>
 play_queue_limit_hint: "{emoji:⚠️} <i>Queue limit reached — some tracks were skipped.</i>"
 
 playmode_title: "{emoji:🎵} Play Mode"
@@ -841,7 +841,7 @@ help_autoplay: |
   <tr><th>Command</th><th>Description</th></tr>
   <tr><td><code>/autoplay</code></td><td>Open the autoplay panel to enable/disable recommendations for the current session.</td></tr>
   </table>
-  <footer>Use /help autoplay for full usage details.</footer>
+  <footer>Use <code>/help autoplay</code> for full usage details.</footer>
 
 help_playlist: |
   <h3>{emoji:🎵} Playlist Commands</h3>
@@ -854,7 +854,7 @@ help_playlist: |
   <tr><td><code>/delplaylist</code></td><td>Remove tracks or delete a playlist interactively.</td></tr>
   <tr><td><code>/play pl_...</code></td><td>Play a saved playlist (e.g. <code>/play pl_favorites</code> or ID; supports <code>/vplay</code>, <code>/fplay</code>, <code>/cplay</code>).</td></tr>
   </table>
-  <footer>Use /help &lt;command&gt; for details on any command.</footer>
+  <footer>Use <code>/help &lt;command&gt;</code> for details on any command.</footer>
 
 help_owner: |
   <h3>{emoji:👑} Owner Commands</h3>
@@ -873,7 +873,7 @@ help_owner: |
   <tr><td><code>/restart</code></td><td>Restart the bot process.</td></tr>
   <tr><td><code>/sh</code></td><td>Run a shell command on the server.</td></tr>
   </table>
-  <footer>Use /help &lt;command&gt; for details on any command.</footer>
+  <footer>Use <code>/help &lt;command&gt;</code> for details on any command.</footer>
 
 help_sudo: |
   <h3>{emoji:⚡} Sudoer Commands</h3>
@@ -889,7 +889,7 @@ help_sudo: |
   <tr><td><code>/automute</code></td><td>Automatically stop playback if assistant stays muted for 5 minutes.</td></tr>
   <tr><td><code>/logger</code></td><td>Log bot activity to the logger channel.</td></tr>
   </table>
-  <footer>Use /help &lt;command&gt; for details on any command.</footer>
+  <footer>Use <code>/help &lt;command&gt;</code> for details on any command.</footer>
 
 help_admin: |
   <h3>{emoji:🛠} Admin Commands</h3>
@@ -955,7 +955,7 @@ help_admin: |
   <tr><td><code>/reload</code></td><td>Refresh the admin cache and voice-chat state.</td></tr>
   </table>
   </details>
-  <footer>Channel variants (e.g. /cpause, /cskip) act on the linked channel's voice chat.</footer>
+  <footer>Channel variants (e.g. <code>/cpause</code>, <code>/cskip</code>) act on the linked channel's voice chat.</footer>
 
 help_public: |
   <h3>{emoji:🌍} Public Commands</h3>
@@ -974,7 +974,7 @@ help_public: |
   <tr><td><code>/help</code></td><td>Open this help menu.</td></tr>
   <tr><td><code>/start</code></td><td>Start the bot in a private chat.</td></tr>
   </table>
-  <footer>Use /help &lt;command&gt; for details on any command.</footer>
+  <footer>Use <code>/help &lt;command&gt;</code> for details on any command.</footer>
 
 cleanmode_title: "{emoji:🧹} Clean Mode"
 cleanmode_desc: "When enabled, bot service messages and command messages are auto-deleted after a short delay."

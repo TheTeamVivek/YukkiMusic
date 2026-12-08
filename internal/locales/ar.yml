@@ -485,7 +485,7 @@ play_added_to_queue_single: |
   <tr><td><b>{emoji:⏱️} المدة</b></td><td><code>{duration}</code></td></tr>
   <tr><td><b>{emoji:🎧} بواسطة</b></td><td>{by}</td></tr>
   </table>
-  <footer>استخدم /queue لعرض القائمة الكاملة.</footer>
+  <footer>استخدم <code>/queue</code> لعرض القائمة الكاملة.</footer>
 
 play_multiple_tracks_too_long_header: "<b>{emoji:⚠️} تم تخطي {count} مقاطع (المدة القصوى {limit_mins} دقيقة):</b>"
 play_multiple_tracks_too_long_item: "— <i>{title}</i>"
@@ -506,7 +506,7 @@ play_added_multiple: |
   <tr><td><b>{emoji:📜} حجم القائمة</b></td><td><code>{queue_size}</code></td></tr>
   <tr><td><b>{emoji:🎧} بواسطة</b></td><td>{user}</td></tr>
   </table>
-  <footer><i>استخدم /queue لعرض القائمة الكاملة.</i></footer>
+  <footer><i>استخدم <code>/queue</code> لعرض القائمة الكاملة.</i></footer>
 play_queue_limit_hint: "{emoji:⚠️} <i>وصلت قائمة الانتظار للحد الأقصى — تم تخطي بعض المقاطع.</i>"
 
 playmode_title: "{emoji:🎵} وضع التشغيل"
@@ -828,7 +828,7 @@ help_autoplay: |
   <tr><th>الأمر</th><th>الوصف</th></tr>
   <tr><td><code>/autoplay</code></td><td>افتح لوحة التشغيل التلقائي لتفعيل أو تعطيل الاقتراحات للجلسة الحالية.</td></tr>
   </table>
-  <footer>استخدم /help autoplay للحصول على التفاصيل الكاملة.</footer>
+  <footer>استخدم <code>/help autoplay</code> للحصول على التفاصيل الكاملة.</footer>
 
 help_playlist: |
   <h3>{emoji:🎵} أوامر قوائم التشغيل</h3>
@@ -841,7 +841,7 @@ help_playlist: |
   <tr><td><code>/delplaylist</code></td><td>أزل مقاطع أو احذف قائمة تشغيل بشكل تفاعلي.</td></tr>
   <tr><td><code>/play pl_...</code></td><td>شغّل قائمة محفوظة (مثل <code>/play pl_favorites</code> أو المعرّف؛ يدعم <code>/vplay</code> و<code>/fplay</code> و<code>/cplay</code>).</td></tr>
   </table>
-  <footer>استخدم /help &lt;command&gt; للحصول على تفاصيل حول أي أمر.</footer>
+  <footer>استخدم <code>/help &lt;command&gt;</code> للحصول على تفاصيل حول أي أمر.</footer>
 
 help_owner: |
   <h3>{emoji:👑} أوامر المالك</h3>
@@ -860,7 +860,7 @@ help_owner: |
   <tr><td><code>/restart</code></td><td>أعد تشغيل البوت.</td></tr>
   <tr><td><code>/sh</code></td><td>نفّذ أمر قشرة (Shell) على الخادم.</td></tr>
   </table>
-  <footer>استخدم /help &lt;command&gt; للحصول على تفاصيل حول أي أمر.</footer>
+  <footer>استخدم <code>/help &lt;command&gt;</code> للحصول على تفاصيل حول أي أمر.</footer>
 
 help_sudo: |
   <h3>{emoji:⚡} أوامر المساعدين</h3>
@@ -876,7 +876,7 @@ help_sudo: |
   <tr><td><code>/automute</code></td><td>أوقف التشغيل تلقائياً إذا بقي المساعد مكتوماً لمدة 5 دقائق.</td></tr>
   <tr><td><code>/logger</code></td><td>سجّل نشاط البوت في قناة السجل.</td></tr>
   </table>
-  <footer>استخدم /help &lt;command&gt; للحصول على تفاصيل حول أي أمر.</footer>
+  <footer>استخدم <code>/help &lt;command&gt;</code> للحصول على تفاصيل حول أي أمر.</footer>
 
 help_admin: |
   <h3>{emoji:🛠} أوامر المشرفين</h3>
@@ -942,7 +942,7 @@ help_admin: |
   <tr><td><code>/reload</code></td><td>حدّث ذاكرة المشرفين وحالة المحادثة الصوتية.</td></tr>
   </table>
   </details>
-  <footer>صيغ القناة (مثل /cpause و/cskip) تعمل على المحادثة الصوتية للقناة المرتبطة.</footer>
+  <footer>صيغ القناة (مثل <code>/cpause</code> و<code>/cskip</code>) تعمل على المحادثة الصوتية للقناة المرتبطة.</footer>
 
 help_public: |
   <h3>{emoji:🌍} الأوامر العامة</h3>
@@ -961,7 +961,7 @@ help_public: |
   <tr><td><code>/help</code></td><td>افتح قائمة المساعدة هذه.</td></tr>
   <tr><td><code>/start</code></td><td>ابدأ البوت في محادثة خاصة.</td></tr>
   </table>
-  <footer>استخدم /help &lt;command&gt; للحصول على تفاصيل حول أي أمر.</footer>
+  <footer>استخدم <code>/help &lt;command&gt;</code> للحصول على تفاصيل حول أي أمر.</footer>
 cleanmode_title: "{emoji:🧹} وضع التنظيف"
 cleanmode_desc: "عند التفعيل، يتم حذف رسائل الخدمة وأوامر البوت تلقائياً بعد تأخير قصير."
 

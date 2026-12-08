@@ -486,7 +486,7 @@ play_added_to_queue_single: |
   <tr><td><b>{emoji:⏱️} Süre</b></td><td><code>{duration}</code></td></tr>
   <tr><td><b>{emoji:🎧} Oynatan</b></td><td>{by}</td></tr>
   </table>
-  <footer>Listenin tamamını görmek için /queue kullan.</footer>
+  <footer>Listenin tamamını görmek için <code>/queue</code> kullan.</footer>
 
 play_multiple_tracks_too_long_header: "<b>{emoji:⚠️} {count} parça atlandı (maksimum süre {limit_mins} dk):</b>"
 play_multiple_tracks_too_long_item: "— <i>{title}</i>"
@@ -507,7 +507,7 @@ play_added_multiple: |
   <tr><td><b>{emoji:📜} Sıra Boyutu</b></td><td><code>{queue_size}</code></td></tr>
   <tr><td><b>{emoji:🎧} Oynatan</b></td><td>{user}</td></tr>
   </table>
-  <footer><i>Listenin tamamını görmek için /queue kullan.</i></footer>
+  <footer><i>Listenin tamamını görmek için <code>/queue</code> kullan.</i></footer>
 play_queue_limit_hint: "{emoji:⚠️} <i>Sıra sınırına ulaşıldı — bazı parçalar atlandı.</i>"
 
 playmode_title: "{emoji:🎵} Oynatma Modu"
@@ -829,7 +829,7 @@ help_autoplay: |
   <tr><th>Komut</th><th>Açıklama</th></tr>
   <tr><td><code>/autoplay</code></td><td>Geçerli oturum için önerileri açıp kapatmak üzere kontrol panelini açar.</td></tr>
   </table>
-  <footer>Ayrıntılı kullanım için /help autoplay kullanın.</footer>
+  <footer>Ayrıntılı kullanım için <code>/help autoplay</code> kullanın.</footer>
 
 help_playlist: |
   <h3>{emoji:🎵} Çalma Listesi Komutları</h3>
@@ -842,7 +842,7 @@ help_playlist: |
   <tr><td><code>/delplaylist</code></td><td>Parça çıkar veya çalma listesini etkileşimli olarak sil.</td></tr>
   <tr><td><code>/play pl_...</code></td><td>Kayıtlı listeyi oynat (ör. <code>/play pl_favorites</code> veya ID; <code>/vplay</code>, <code>/fplay</code>, <code>/cplay</code> destekler).</td></tr>
   </table>
-  <footer>Herhangi bir komut hakkında bilgi için /help &lt;command&gt; kullan.</footer>
+  <footer>Herhangi bir komut hakkında bilgi için <code>/help &lt;command&gt;</code> kullan.</footer>
 
 help_owner: |
   <h3>{emoji:👑} Sahip Komutları</h3>
@@ -861,7 +861,7 @@ help_owner: |
   <tr><td><code>/restart</code></td><td>Bot sürecini yeniden başlat.</td></tr>
   <tr><td><code>/sh</code></td><td>Sunucuda bir kabuk komutu çalıştır.</td></tr>
   </table>
-  <footer>Herhangi bir komut hakkında bilgi için /help &lt;command&gt; kullan.</footer>
+  <footer>Herhangi bir komut hakkında bilgi için <code>/help &lt;command&gt;</code> kullan.</footer>
 
 help_sudo: |
   <h3>{emoji:⚡} Sudo Komutları</h3>
@@ -877,7 +877,7 @@ help_sudo: |
   <tr><td><code>/automute</code></td><td>Asistan 5 dakika susturulursa oynatmayı otomatik durdur.</td></tr>
   <tr><td><code>/logger</code></td><td>Bot etkinliğini günlük kanalına kaydet.</td></tr>
   </table>
-  <footer>Herhangi bir komut hakkında bilgi için /help &lt;command&gt; kullan.</footer>
+  <footer>Herhangi bir komut hakkında bilgi için <code>/help &lt;command&gt;</code> kullan.</footer>
 
 help_admin: |
   <h3>{emoji:🛠} Yönetici Komutları</h3>
@@ -943,7 +943,7 @@ help_admin: |
   <tr><td><code>/reload</code></td><td>Yönetici önbelleğini ve sesli sohbet durumunu yenile.</td></tr>
   </table>
   </details>
-  <footer>Kanal varyantları (ör. /cpause, /cskip) bağlı kanalın sesli sohbetinde çalışır.</footer>
+  <footer>Kanal varyantları (ör. <code>/cpause</code>, <code>/cskip</code>) bağlı kanalın sesli sohbetinde çalışır.</footer>
 
 help_public: |
   <h3>{emoji:🌍} Genel Komutlar</h3>
@@ -962,7 +962,7 @@ help_public: |
   <tr><td><code>/help</code></td><td>Bu yardım menüsünü aç.</td></tr>
   <tr><td><code>/start</code></td><td>Botu özel sohbette başlat.</td></tr>
   </table>
-  <footer>Herhangi bir komut hakkında bilgi için /help &lt;command&gt; kullan.</footer>
+  <footer>Herhangi bir komut hakkında bilgi için <code>/help &lt;command&gt;</code> kullan.</footer>
 cleanmode_title: "{emoji:🧹} Temiz Mod"
 cleanmode_desc: "Etkinleştirildiğinde, bot hizmet mesajları ve komut mesajları kısa bir gecikmeden sonra otomatik olarak silinir."
 

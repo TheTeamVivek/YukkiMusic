@@ -520,7 +520,7 @@ play_added_to_queue_single: |
   <tr><td><b>{emoji:⏱️} अवधि</b></td><td><code>{duration}</code></td></tr>
   <tr><td><b>{emoji:🎧} चलाने वाला</b></td><td>{by}</td></tr>
   </table>
-  <footer>पूर्ण सूची देखने के लिए /queue का प्रयोग करें।</footer>
+  <footer>पूर्ण सूची देखने के लिए <code>/queue</code> का प्रयोग करें।</footer>
 
 play_multiple_tracks_too_long_header: "<b>{emoji:⚠️} {count} संगीत छोड़ दिए गए (अधिकतम अवधि {limit_mins} मिनट):</b>"
 play_multiple_tracks_too_long_item: "— <i>{title}</i>"
@@ -542,7 +542,7 @@ play_added_multiple: |
   <tr><td><b>{emoji:📜} कुल प्रतीक्षा सूची</b></td><td><code>{queue_size}</code></td></tr>
   <tr><td><b>{emoji:🎧} चलाने वाला</b></td><td>{user}</td></tr>
   </table>
-  <footer><i>पूर्ण सूची देखने के लिए /queue का प्रयोग करें।</i></footer>
+  <footer><i>पूर्ण सूची देखने के लिए <code>/queue</code> का प्रयोग करें।</i></footer>
 play_queue_limit_hint: "{emoji:⚠️} <i>प्रतीक्षा सूची की सीमा पूर्ण — कुछ संगीत छोड़ दिए गए।</i>"
 
 playmode_title: "{emoji:🎵} प्ले मोड"
@@ -879,7 +879,7 @@ help_autoplay: |
   <tr><th>आदेश</th><th>विवरण</th></tr>
   <tr><td><code>/autoplay</code></td><td>वर्तमान सत्र के लिए ऑटोप्ले सक्षम/अक्षम करने हेतु नियंत्रण पैनल खोलें।</td></tr>
   </table>
-  <footer>पूर्ण विवरण के लिए /help autoplay का उपयोग करें।</footer>
+  <footer>पूर्ण विवरण के लिए <code>/help autoplay</code> का उपयोग करें।</footer>
 
 help_playlist: |
   <h3>{emoji:🎵} प्लेलिस्ट आदेश</h3>
@@ -892,7 +892,7 @@ help_playlist: |
   <tr><td><code>/delplaylist</code></td><td>प्लेलिस्ट से गीत हटाएँ या प्लेलिस्ट मिटाएँ।</td></tr>
   <tr><td><code>/play pl_...</code></td><td>सहेजी गई प्लेलिस्ट चलाएँ (उदा. <code>/play pl_favorites</code> या ID; <code>/vplay</code>, <code>/fplay</code>, <code>/cplay</code> भी समर्थित)।</td></tr>
   </table>
-  <footer>किसी भी आदेश की जानकारी के लिए /help &lt;command&gt; का उपयोग करें।</footer>
+  <footer>किसी भी आदेश की जानकारी के लिए <code>/help &lt;command&gt;</code> का उपयोग करें।</footer>
 
 help_owner: |
   <h3>{emoji:👑} स्वामी आदेश</h3>
@@ -911,7 +911,7 @@ help_owner: |
   <tr><td><code>/restart</code></td><td>बॉट प्रक्रिया पुनः आरम्भ करें।</td></tr>
   <tr><td><code>/sh</code></td><td>सर्वर पर शेल आदेश चलाएँ।</td></tr>
   </table>
-  <footer>किसी भी आदेश की जानकारी के लिए /help &lt;command&gt; का उपयोग करें।</footer>
+  <footer>किसी भी आदेश की जानकारी के लिए <code>/help &lt;command&gt;</code> का उपयोग करें।</footer>
 
 help_sudo: |
   <h3>{emoji:⚡} विशेषाधिकारी आदेश</h3>
@@ -927,7 +927,7 @@ help_sudo: |
   <tr><td><code>/automute</code></td><td>यदि सहायक 5 मिनट तक म्यूट रहता है तो प्लेबैक स्वतः बंद करें।</td></tr>
   <tr><td><code>/logger</code></td><td>बॉट की गतिविधि अभिलेखक चैनल में दर्ज करें।</td></tr>
   </table>
-  <footer>किसी भी आदेश की जानकारी के लिए /help &lt;command&gt; का उपयोग करें।</footer>
+  <footer>किसी भी आदेश की जानकारी के लिए <code>/help &lt;command&gt;</code> का उपयोग करें।</footer>
 
 help_admin: |
   <h3>{emoji:🛠} प्रशासक आदेश</h3>
@@ -993,7 +993,7 @@ help_admin: |
   <tr><td><code>/reload</code></td><td>प्रशासक कैश और ध्वनि वार्तालाप स्थिति ताज़ा करें।</td></tr>
   </table>
   </details>
-  <footer>चैनल रूप (जैसे /cpause, /cskip) सम्बद्ध चैनल के ध्वनि वार्तालाप पर लागू होते हैं।</footer>
+  <footer>चैनल रूप (जैसे <code>/cpause</code>, <code>/cskip</code>) सम्बद्ध चैनल के ध्वनि वार्तालाप पर लागू होते हैं।</footer>
 
 help_public: |
   <h3>{emoji:🌍} सार्वजनिक आदेश</h3>
@@ -1012,7 +1012,7 @@ help_public: |
   <tr><td><code>/help</code></td><td>यह सहायता सूची खोलें।</td></tr>
   <tr><td><code>/start</code></td><td>निजी चैट में बॉट आरम्भ करें।</td></tr>
   </table>
-  <footer>किसी भी आदेश की जानकारी के लिए /help &lt;command&gt; का उपयोग करें।</footer>
+  <footer>किसी भी आदेश की जानकारी के लिए <code>/help &lt;command&gt;</code> का उपयोग करें।</footer>
 cleanmode_title: "{emoji:🧹} स्वच्छता विधा"
 
 cleanmode_desc: "सक्षम होने पर, बोट के सेवा संदेश और आदेश संदेश अल्प समय पश्चात स्वतः हटा दिए जाते हैं।"
