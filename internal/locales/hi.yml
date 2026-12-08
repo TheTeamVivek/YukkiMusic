@@ -28,7 +28,7 @@ HELP_AUTOPLAY_BTN: "{emoji:6208240742352031210|🔁} ऑटोप्ले"
 HELP_PLAYLIST_BTN: "{emoji:🎵} प्लेलिस्ट"
 
 BACK_BTN: "{emoji:⬅️} वापस"
-INLINE_PLAY_BTN: "{emoji:▶️} चलाएँ"
+PLAY_NOW_BTN: "{emoji:▶️} अभी चलाएँ"
 
 # basically this string used in /command [bool]
 
@@ -188,7 +188,6 @@ cb_skip_queue_empty: "⏹️ संगीत समाप्त — प्रत
 cb_skip_download_failed: "❌ अगला संगीत डाउनलोड करने में विफल।"
 cb_skip_play_failed: "❌ अगला संगीत चलाने में विफल।"
 cb_skip_success: "⏭️ संगीत छोड़ दिया गया।"
-cb_skip_edited: "{emoji:⏭️} {user} द्वारा छोड़ दिया गया।"
 
 # Stop callback
 cb_stop_success: "⏹️ संगीत रोक दिया गया।"
@@ -586,6 +585,8 @@ queue_up_next: "{emoji:⏭️} अगला • {count} संगीत"
 queue_more_button: "{emoji:➕} {count} और दिखाएँ"
 queue_empty_tail: "{emoji:📭} <i>प्रतीक्षा सूची में कोई और संगीत नहीं है।</i>"
 queue_empty: "{emoji:⚠️} <b>प्रतीक्षा सूची पूर्व से ही रिक्त है।</b>"
+queue_already_playing: "ℹ️ यह गीत पहले से चल रहा है।"
+queue_track_not_found: "ℹ️ यह गीत अब प्रतीक्षा सूची में नहीं है।"
 
 # 🔄 Reload
 reload_start: "{emoji:⚙️} प्रशासक संचित-स्मृति, ध्वनि वार्तालाप स्थिति, और सहायक स्थिति को पुनः लोड किया जा रहा है..."
@@ -1017,7 +1018,7 @@ cleanmode_title: "{emoji:🧹} स्वच्छता विधा"
 cleanmode_desc: "सक्षम होने पर, बोट के सेवा संदेश और आदेश संदेश अल्प समय पश्चात स्वतः हटा दिए जाते हैं।"
 
 # Playlist module
-inline_ready_to_play: "<h3>{emoji:🎵} चलाने के लिए तैयार</h3>\n<aside>वॉइस चैट में यह गीत चलाने के लिए नीचे <b>चलाएँ</b> दबाएँ।</aside>"
+inline_ready_to_play: "<h3>{emoji:🎵} चलाने के लिए तैयार</h3>\n<aside>वॉइस चैट में यह गीत चलाने के लिए नीचे <b>अभी चलाएँ</b> दबाएँ।</aside>"
 inline_play_owner_only: "⚠️ केवल वही उपयोगकर्ता जिसने यह गीत साझा किया है, चलाएँ दबा सकता है।"
 inline_starting_playback: "▶️ प्लेबैक शुरू हो रहा है..."
 inline_close_denied: "⚠️ केवल भेजने वाला या चैट एडमिन इसे बंद कर सकता है।"

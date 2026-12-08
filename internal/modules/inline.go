@@ -285,6 +285,9 @@ func inlineViaBotMessageHandler(c *td.Client, u *td.UpdateNewMessage) error {
 	if blocked, _ := database.IsBlacklistedUser(senderID); blocked {
 		return td.ContinueGroups
 	}
+	if !canPlayInChat(c, m.ChatId, senderID) {
+		return td.ContinueGroups
+	}
 
 	var target string
 	if videoID := platforms.ExtractYouTubeID(rawURL); videoID != "" {
@@ -297,7 +300,7 @@ func inlineViaBotMessageHandler(c *td.Client, u *td.UpdateNewMessage) error {
 		Rows: [][]td.InlineKeyboardButton{
 			{
 				core.DataBtnT(m.ChatId, "CLOSE_BTN", fmt.Sprintf("icls:%d", senderID)),
-				core.DataBtnT(m.ChatId, "INLINE_PLAY_BTN", fmt.Sprintf("iplay:%d:%s", senderID, target)),
+				core.DataBtnT(m.ChatId, "PLAY_NOW_BTN", fmt.Sprintf("iplay:%d:%s", senderID, target)),
 			},
 		},
 	}

@@ -23,6 +23,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"sync"
 
 	td "github.com/AshokShau/gotdbot"
 
@@ -357,4 +358,111 @@ func handleMove(c *td.Client, m *td.Message, cplay bool) error {
 		"user": mention,
 	}), nil)
 	return rerr
+}
+
+var qplayInFlight sync.Map
+
+func findQueuedTrackIndex(queue []*models.Track, token string) int {
+	for i, tr := range queue {
+		if trackDeleteToken(tr) == token {
+			return i
+		}
+	}
+	return -1
+}
+
+func queuePlayNowHandler(c *td.Client, u *td.UpdateNewCallbackQuery) error {
+	parts := strings.SplitN(u.DataString(), ":", 3)
+	if len(parts) != 3 {
+		return nil
+	}
+
+	roomID, err := strconv.ParseInt(parts[1], 10, 64)
+	if err != nil {
+		return nil
+	}
+	token := parts[2]
+	chatID := u.ChatId
+
+	if !canUseAdminCallback(c, u) {
+		return nil
+	}
+
+	r, ok := core.Rooms.Get(roomID)
+	if !ok || !r.Active() {
+		_ = u.Answer(c, F(chatID, "room_not_active_cb"), &td.CallbackAnswerOpts{ShowAlert: true})
+		return nil
+	}
+
+	msg, _ := u.GetMessage(c)
+	if r.Track() != nil && trackDeleteToken(r.Track()) == token {
+		_ = u.Answer(c, F(chatID, "queue_already_playing"), &td.CallbackAnswerOpts{ShowAlert: true})
+		if msg != nil {
+			_, _ = msg.EditReplyMarkup(c, &td.EditMessageReplyMarkupOpts{ReplyMarkup: core.GetCloseKeyboard(chatID)})
+		}
+		return nil
+	}
+
+	queue := r.Queue()
+	idx := findQueuedTrackIndex(queue, token)
+	if idx < 0 {
+		_ = u.Answer(c, F(chatID, "queue_track_not_found"), &td.CallbackAnswerOpts{ShowAlert: true})
+		if msg != nil {
+			_, _ = msg.EditReplyMarkup(c, &td.EditMessageReplyMarkupOpts{ReplyMarkup: core.GetCloseKeyboard(chatID)})
+		}
+		return nil
+	}
+	target := queue[idx]
+
+	flightKey := fmt.Sprintf("%d:%s", roomID, token)
+	if _, loaded := qplayInFlight.LoadOrStore(flightKey, struct{}{}); loaded {
+		_ = u.Answer(c, F(chatID, "inline_starting_playback"), nil)
+		return nil
+	}
+	defer qplayInFlight.Delete(flightKey)
+
+	_ = u.Answer(c, F(chatID, "inline_starting_playback"), nil)
+	if msg != nil {
+		_, _ = msg.EditReplyMarkup(c, &td.EditMessageReplyMarkupOpts{ReplyMarkup: core.GetCloseKeyboard(chatID)})
+	}
+
+	sender, _ := c.GetUser(u.SenderUserId)
+	p := &playReq{
+		c:      c,
+		chatID: chatID,
+		room:   r,
+		status: msg,
+		by:     mention(sender, u.SenderUserId),
+	}
+
+	path, err := p.download(target)
+	if err != nil {
+		p.fail(err)
+		return nil
+	}
+
+	if !r.Active() {
+		editOrSendRichHTML(c, chatID, p.status, F(chatID, "room_not_active_cb"), core.GetCloseKeyboard(chatID))
+		return nil
+	}
+
+	curIdx := findQueuedTrackIndex(r.Queue(), token)
+	if curIdx < 0 {
+		if r.Track() != nil && trackDeleteToken(r.Track()) == token {
+			return nil
+		}
+		editOrSendRichHTML(c, chatID, p.status, F(chatID, "queue_track_not_found"), core.GetCloseKeyboard(chatID))
+		return nil
+	}
+	r.RemoveTrack(curIdx)
+
+	if err := p.playTrack(target, path, true); err != nil {
+		p.fail(err)
+		return nil
+	}
+
+	if newStatus := sendNowPlaying(c, p.status, chatID, r, target); newStatus != nil {
+		r.SetStatusMsg(newStatus)
+	}
+	return nil
 }

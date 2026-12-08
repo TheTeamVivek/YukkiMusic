@@ -46,6 +46,7 @@ func init() {
 • Up to <b>%d playlists</b> per user
 • Up to <b>%d tracks</b> per playlist`, config.MaxPlaylistsPerUser, config.MaxTracksPerPlaylist)
 
+	helpTexts["/myplaylist"] = helpTexts["/playlist"]
 	helpTexts["/myplaylists"] = helpTexts["/playlist"]
 
 	helpTexts["/createplaylist"] = fmt.Sprintf(`<i>Create a new personal playlist.</i>

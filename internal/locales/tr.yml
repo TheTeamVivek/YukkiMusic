@@ -29,7 +29,7 @@ HELP_AUTOPLAY_BTN: "{emoji:6208240742352031210|🔁} Otomatik Oynatma"
 HELP_PLAYLIST_BTN: "{emoji:🎵} Çalma Listeleri"
 
 BACK_BTN: "{emoji:⬅️} Geri"
-INLINE_PLAY_BTN: "{emoji:▶️} Oynat"
+PLAY_NOW_BTN: "{emoji:▶️} Şimdi Oynat"
 
 # basically this string used in /command [bool]
 
@@ -171,7 +171,6 @@ cb_skip_queue_empty: "⏹️ Oynatma durduruldu — sıra boş."
 cb_skip_download_failed: "❌ Sonraki parça indirilemedi."
 cb_skip_play_failed: "❌ Sonraki parça oynatılamadı."
 cb_skip_success: "⏭️ Parça atlandı."
-cb_skip_edited: "{emoji:⏭️} {user} tarafından atlandı."
 
 # Stop callback
 cb_stop_success: "⏹️ Oynatma durduruldu."
@@ -549,6 +548,8 @@ queue_up_next: "{emoji:⏭️} Sıradaki • {count} parça"
 queue_more_button: "{emoji:➕} {count} tane daha göster"
 queue_empty_tail: "{emoji:📭} <i>Sırada başka şarkı yok.</i>"
 queue_empty: "{emoji:⚠️} <b>Sıra zaten boş.</b>"
+queue_already_playing: "ℹ️ Bu parça zaten çalıyor."
+queue_track_not_found: "ℹ️ Parça artık sırada değil."
 
 # 🔄 Reload
 reload_start: "{emoji:⚙️} Yönetici önbelleği, sesli sohbet durumu ve asistan durumu yenileniyor..."
@@ -966,7 +967,7 @@ cleanmode_title: "{emoji:🧹} Temiz Mod"
 cleanmode_desc: "Etkinleştirildiğinde, bot hizmet mesajları ve komut mesajları kısa bir gecikmeden sonra otomatik olarak silinir."
 
 # Playlist module
-inline_ready_to_play: "<h3>{emoji:🎵} Oynatmaya Hazır</h3>\n<aside>Bu parçayı sesli sohbette çalmak için aşağıdan <b>Oynat</b>'a dokunun.</aside>"
+inline_ready_to_play: "<h3>{emoji:🎵} Oynatmaya Hazır</h3>\n<aside>Bu parçayı sesli sohbette çalmak için aşağıdan <b>Şimdi Oynat</b>'a dokunun.</aside>"
 inline_play_owner_only: "⚠️ Yalnızca bu parçayı paylaşan kullanıcı Oynat'a dokunabilir."
 inline_starting_playback: "▶️ Oynatma başlatılıyor..."
 inline_close_denied: "⚠️ Yalnızca gönderen veya sohbet yöneticisi bunu kapatabilir."

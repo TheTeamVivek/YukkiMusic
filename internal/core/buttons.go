@@ -180,6 +180,16 @@ func GetCloseKeyboard(chatID int64) td.ReplyMarkup {
 	return keyboard(row(dataBtn(F(chatID, "CLOSE_BTN"), "close")))
 }
 
+func GetQueuedTrackKeyboard(chatID, roomChatID int64, token string) td.ReplyMarkup {
+	if token == "" {
+		return GetCloseKeyboard(chatID)
+	}
+	return keyboard(row(
+		DataBtnT(chatID, "CLOSE_BTN", "close"),
+		DataBtnT(chatID, "PLAY_NOW_BTN", fmt.Sprintf("qplay:%d:%s", roomChatID, token)),
+	))
+}
+
 func GetPlayMarkup(chatID, roomChatID int64, snap RoomState, queued bool) td.ReplyMarkup {
 	if queued {
 		return GetCloseKeyboard(chatID)

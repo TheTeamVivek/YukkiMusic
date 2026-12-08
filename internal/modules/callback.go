@@ -417,13 +417,6 @@ func handleSkipAction(c *td.Client, u *td.UpdateNewCallbackQuery, r *core.Room) 
 
 	statusMsg = sendNowPlaying(c, statusMsg, chatID, r, t)
 	r.SetStatusMsg(statusMsg)
-
-	if statusMsg != nil {
-		_, err = statusMsg.ReplyText(c, F(chatID, "cb_skip_edited", locales.Arg{
-			"user": mention(sender, u.SenderUserId),
-		}), &td.SendMessageOpts{ParseMode: "HTML"})
-		return err
-	}
 	return nil
 }
 

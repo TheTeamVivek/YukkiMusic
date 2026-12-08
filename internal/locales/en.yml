@@ -29,7 +29,7 @@ HELP_AUTOPLAY_BTN: "{emoji:6208240742352031210|🔁} Autoplay"
 HELP_PLAYLIST_BTN: "{emoji:🎵} Playlists"
 
 BACK_BTN: "{emoji:⬅️} Back"
-INLINE_PLAY_BTN: "{emoji:▶️} Play"
+PLAY_NOW_BTN: "{emoji:▶️} Play Now"
 
 # basically this string used in /command [bool]
 
@@ -175,7 +175,6 @@ cb_skip_queue_empty: "⏹️ Playback stopped — queue empty."
 cb_skip_download_failed: "❌ Failed to download next track."
 cb_skip_play_failed: "❌ Failed to play next track."
 cb_skip_success: "⏭️ Track skipped."
-cb_skip_edited: "{emoji:⏭️} Skipped by {user}."
 
 # Stop callback
 cb_stop_success: "⏹️ Playback stopped."
@@ -562,6 +561,8 @@ queue_up_next: "{emoji:⏭️} Up Next • {count} tracks"
 queue_more_button: "{emoji:➕} Show {count} more"
 queue_empty_tail: "{emoji:📭} <i>No more songs in queue.</i>"
 queue_empty: "{emoji:⚠️} <b>The queue is already empty.</b>"
+queue_already_playing: "ℹ️ This track is already playing."
+queue_track_not_found: "ℹ️ Track is no longer in the queue."
 
 # 🔄 Reload
 reload_start: "{emoji:⚙️} Reloading admin cache, voice chat status, and assistant status..."
@@ -979,7 +980,7 @@ cleanmode_title: "{emoji:🧹} Clean Mode"
 cleanmode_desc: "When enabled, bot service messages and command messages are auto-deleted after a short delay."
 
 # Playlist module
-inline_ready_to_play: "<h3>{emoji:🎵} Ready to Play</h3>\n<aside>Tap <b>Play</b> below to stream this track in the voice chat.</aside>"
+inline_ready_to_play: "<h3>{emoji:🎵} Ready to Play</h3>\n<aside>Tap <b>Play Now</b> below to stream this track in the voice chat.</aside>"
 inline_play_owner_only: "⚠️ Only the user who shared this track can tap Play."
 inline_starting_playback: "▶️ Starting playback..."
 inline_close_denied: "⚠️ Only the sender or a chat admin can close this."

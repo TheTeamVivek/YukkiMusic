@@ -239,18 +239,23 @@ func (p *playReq) fail(err error) {
 }
 
 // allow checks that the sender may use /play in this chat.
-func (p *playReq) allow() error {
-	adminsOnly, _ := database.PlayModeAdminsOnly(p.chatID)
+func canPlayInChat(c *td.Client, chatID, userID int64) bool {
+	adminsOnly, _ := database.PlayModeAdminsOnly(chatID)
 	if !adminsOnly {
-		return nil
+		return true
 	}
-	if ok, err := utils.IsChatAdmin(p.c, p.chatID, p.m.SenderID()); err == nil && ok {
-		return nil
+	if ok, err := utils.IsChatAdmin(c, chatID, userID); err == nil && ok {
+		return true
 	}
-	if ok, _ := database.IsAuthorized(p.chatID, p.m.SenderID()); ok {
-		return nil
+	ok, _ := database.IsAuthorized(chatID, userID)
+	return ok
+}
+
+func (p *playReq) allow() error {
+	if !canPlayInChat(p.c, p.chatID, p.m.SenderID()) {
+		return p.errf("playmode_restricted")
 	}
-	return p.errf("playmode_restricted")
+	return nil
 }
 
 // prepare resolves the room and sends the "searching" message.
@@ -464,8 +469,13 @@ func (p *playReq) reply(started bool) {
 			})
 		}
 	case n == 1:
-		showTrackMessage(p.c, p.status, p.chatID, p.room, first,
-			buildSingleQueueReply(p.chatID, p.room, first, p.by), true)
+		editOrSendRichHTML(
+			p.c,
+			p.chatID,
+			p.status,
+			buildSingleQueueReply(p.chatID, p.room, first, p.by),
+			core.GetQueuedTrackKeyboard(p.chatID, p.room.ChatID, trackDeleteToken(first)),
+		)
 	default:
 		editOrSendRichHTML(p.c, p.chatID, p.status, p.addedText(n), core.GetCloseKeyboard(p.chatID))
 	}

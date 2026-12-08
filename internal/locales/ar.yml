@@ -28,7 +28,7 @@ HELP_AUTOPLAY_BTN: "{emoji:6208240742352031210|🔁} التشغيل التلقا
 HELP_PLAYLIST_BTN: "{emoji:🎵} قوائم التشغيل"
 
 BACK_BTN: "{emoji:⬅️} عودة"
-INLINE_PLAY_BTN: "{emoji:▶️} تشغيل"
+PLAY_NOW_BTN: "{emoji:▶️} تشغيل الآن"
 
 # basically this string used in /command [bool]
 
@@ -170,7 +170,6 @@ cb_skip_queue_empty: "⏹️ توقف التشغيل — قائمة الانتظ
 cb_skip_download_failed: "❌ فشل تنزيل المقطع التالي."
 cb_skip_play_failed: "❌ فشل تشغيل المقطع التالي."
 cb_skip_success: "⏭️ تم تخطي المقطع."
-cb_skip_edited: "{emoji:⏭️} تخطى بواسطة {user}."
 
 # Stop callback
 cb_stop_success: "⏹️ • تـم إيقـاف البث "
@@ -548,6 +547,8 @@ queue_up_next: "{emoji:⏭️} التالي • {count} مقطع"
 queue_more_button: "{emoji:➕} عرض {count} أخرى"
 queue_empty_tail: "{emoji:📭} <i>لا توجد أغاني أخرى في قائمة الانتظار.</i>"
 queue_empty: "{emoji:⚠️} <b>قائمة الانتظار فارغة بالفعل.</b>"
+queue_already_playing: "ℹ️ هذا المقطع قيد التشغيل بالفعل."
+queue_track_not_found: "ℹ️ المقطع لم يعد في قائمة الانتظار."
 
 # 🔄 Reload
 reload_start: "{emoji:⚙️} جاري إعادة تحميل ذاكرة المشرفين، وحالة المحادثة الصوتية، وحالة المساعد..."
@@ -965,7 +966,7 @@ cleanmode_title: "{emoji:🧹} وضع التنظيف"
 cleanmode_desc: "عند التفعيل، يتم حذف رسائل الخدمة وأوامر البوت تلقائياً بعد تأخير قصير."
 
 # Playlist module
-inline_ready_to_play: "<h3>{emoji:🎵} جاهز للتشغيل</h3>\n<aside>اضغط على <b>تشغيل</b> أدناه لبث هذا المقطع في المحادثة الصوتية.</aside>"
+inline_ready_to_play: "<h3>{emoji:🎵} جاهز للتشغيل</h3>\n<aside>اضغط على <b>تشغيل الآن</b> أدناه لبث هذا المقطع في المحادثة الصوتية.</aside>"
 inline_play_owner_only: "⚠️ المستخدم الذي شارك هذا المقطع فقط يمكنه الضغط على تشغيل."
 inline_starting_playback: "▶️ جاري بدء التشغيل..."
 inline_close_denied: "⚠️ المرسل أو مشرف الدردشة فقط يمكنه إغلاق هذا."
