@@ -40,7 +40,7 @@ func init() {
 
 <u>Usage:</u>
 <b>/playlist</b> — List your playlists
-<b>/playlist [name|id]</b> — View a specific playlist
+<b>/playlist [id]</b> — View a specific playlist
 
 <u>Limits:</u>
 • Up to <b>%d playlists</b> per user
@@ -58,7 +58,7 @@ func init() {
 <u>Usage:</u>
 <b>/addplaylist</b> — Save the currently playing VC track to your default playlist
 <b>/addplaylist [song or url]</b> — Add to your default playlist
-<b>/addplaylist [playlist] [song or url]</b> — Add to a specific playlist
+<b>/addplaylist [pl_id] [song or url]</b> — Add to a specific playlist
 
 <i>Note: Telegram files and direct stream URLs cannot be saved.</i>`
 
@@ -66,7 +66,7 @@ func init() {
 
 <u>Usage:</u>
 <b>/delplaylist</b> — Open interactive playlist deletion menu
-<b>/delplaylist [name|id]</b> — Manage tracks or delete a specific playlist`
+<b>/delplaylist [id]</b> — Manage tracks or delete a specific playlist`
 }
 
 func isPlaylistAllowedSource(src state.PlatformName) bool {
@@ -85,7 +85,7 @@ func playlistHandler(c *td.Client, m *td.Message) error {
 		return sendPlaylistList(c, m, userID)
 	}
 
-	pl, err := database.GetPlaylistByNameOrID(userID, args)
+	pl, err := database.GetPlaylist(args)
 	if err != nil {
 		_, rerr := m.ReplyRichMessageHTML(c, F(chatID, "playlist_not_found"), nil)
 		return rerr
@@ -129,9 +129,6 @@ func createPlaylistHandler(c *td.Client, m *td.Message) error {
 	switch {
 	case errors.Is(err, database.ErrPlaylistLimit):
 		_, rerr := m.ReplyRichMessageHTML(c, F(chatID, "playlist_limit_reached", locales.Arg{"max": config.MaxPlaylistsPerUser}), nil)
-		return rerr
-	case errors.Is(err, database.ErrPlaylistExists):
-		_, rerr := m.ReplyRichMessageHTML(c, F(chatID, "playlist_already_exists"), nil)
 		return rerr
 	case err != nil:
 		_, rerr := m.ReplyRichMessageHTML(c, F(chatID, "playlist_create_fail"), nil)
@@ -177,11 +174,14 @@ func addPlaylistHandler(c *td.Client, m *td.Message) error {
 	} else {
 		fields := strings.SplitN(rawArgs, " ", 2)
 		songQuery := rawArgs
-		if len(fields) == 2 {
-			if found, ferr := database.GetPlaylistByNameOrID(userID, fields[0]); ferr == nil {
-				targetPL = found
-				songQuery = strings.TrimSpace(fields[1])
+		if len(fields) == 2 && strings.HasPrefix(strings.ToLower(fields[0]), "pl_") {
+			found, ferr := database.GetPlaylist(fields[0])
+			if ferr != nil || found.UserID != userID {
+				_, rerr := m.ReplyRichMessageHTML(c, F(chatID, "playlist_not_found"), nil)
+				return rerr
 			}
+			targetPL = found
+			songQuery = strings.TrimSpace(fields[1])
 		}
 		if targetPL == nil {
 			targetPL, err = database.GetOrCreateDefaultPlaylist(userID)
@@ -284,8 +284,8 @@ func delPlaylistHandler(c *td.Client, m *td.Message) error {
 		return sendPlaylistList(c, m, userID)
 	}
 
-	pl, err := database.GetPlaylistByNameOrID(userID, args)
-	if err != nil {
+	pl, err := database.GetPlaylist(args)
+	if err != nil || pl.UserID != userID {
 		_, rerr := m.ReplyRichMessageHTML(c, F(chatID, "playlist_not_found"), nil)
 		return rerr
 	}
@@ -335,7 +335,10 @@ func playlistCallbackHandler(c *td.Client, u *td.UpdateNewCallbackQuery) error {
 		case !added:
 			_ = u.Answer(c, F(chatID, "playlist_already_in", locales.Arg{"name": pl.Name}), &td.CallbackAnswerOpts{ShowAlert: true})
 		default:
-			_ = u.Answer(c, F(chatID, "playlist_saved_cb", locales.Arg{"name": pl.Name}), &td.CallbackAnswerOpts{ShowAlert: true})
+			_ = u.Answer(c, F(chatID, "playlist_saved_cb", locales.Arg{
+				"title": utils.ShortTitle(t.Title, 30),
+				"name":  pl.Name,
+			}), &td.CallbackAnswerOpts{ShowAlert: true})
 		}
 		return nil
 
@@ -499,6 +502,7 @@ func renderPlaylistView(chatID, userID int64, pl *database.Playlist) (string, *t
 	} else {
 		b.WriteString(F(chatID, "playlist_view_empty", locales.Arg{
 			"name": html.EscapeString(pl.Name),
+			"id":   pl.ID,
 		}) + "\n")
 	}
 

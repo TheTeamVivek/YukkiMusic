@@ -37,7 +37,6 @@ var (
 	ErrPlaylistLimit      = errors.New("playlist limit reached")
 	ErrPlaylistTrackLimit = errors.New("playlist track limit reached")
 	ErrPlaylistNotFound   = errors.New("playlist not found")
-	ErrPlaylistExists     = errors.New("playlist already exists")
 	ErrPlaylistNotOwner   = errors.New("not playlist owner")
 )
 
@@ -138,11 +137,6 @@ func CreatePlaylist(userID int64, name string) (*Playlist, error) {
 	if len(existing) >= config.MaxPlaylistsPerUser {
 		return nil, ErrPlaylistLimit
 	}
-	for _, p := range existing {
-		if strings.EqualFold(p.Name, name) {
-			return nil, ErrPlaylistExists
-		}
-	}
 
 	now := time.Now().UTC()
 	pl := &Playlist{
@@ -216,24 +210,20 @@ func GetUserPlaylists(userID int64) ([]*Playlist, error) {
 	return out, nil
 }
 
-func GetPlaylistByNameOrID(userID int64, query string) (*Playlist, error) {
-	q := strings.TrimSpace(query)
-	if q == "" {
-		return nil, ErrPlaylistNotFound
-	}
-	if strings.HasPrefix(q, "pl_") {
-		return GetPlaylist(q)
-	}
+func GetDefaultPlaylist(userID int64) (*Playlist, error) {
 	list, err := GetUserPlaylists(userID)
 	if err != nil {
 		return nil, err
 	}
+	if len(list) == 0 {
+		return nil, ErrPlaylistNotFound
+	}
 	for _, pl := range list {
-		if strings.EqualFold(pl.Name, q) {
+		if strings.EqualFold(pl.Name, DefaultPlaylistName) {
 			return pl, nil
 		}
 	}
-	return nil, ErrPlaylistNotFound
+	return list[0], nil
 }
 
 func GetOrCreateDefaultPlaylist(userID int64) (*Playlist, error) {

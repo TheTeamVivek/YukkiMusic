@@ -42,10 +42,10 @@ Variable names are **case-insensitive** and **underscores are optional** —
 | :--- | :--- | :--- |
 | `DB_NAME` | `Yukki` | MongoDB database name |
 | `DEFAULT_LANG` | `en` | Default language (`en`, `hi`, `ar`, `tr`) |
-| `DURATION_LIMIT` | `4200` | Max track duration in seconds (70 min) |
+| `DURATION_LIMIT` | `7200` | Max track duration in seconds (2 hours) |
 | `QUEUE_LIMIT` | `24` | Max tracks in queue per chat |
 | `MAX_AUTH_USERS` | `25` | Max non-admin users allowed to control playback |
-| `MAX_PLAYLISTS_LIMIT` | `5` | Max personal playlists allowed per user |
+| `MAX_PLAYLISTS_LIMIT` | `10` | Max personal playlists allowed per user |
 | `MAX_PLAYLIST_TRACKS` | `35` | Max tracks allowed per personal playlist |
 | `LEAVE_ON_DEMOTED` | `false` | Leave the group if admin rights are removed |
 | `SET_CMDS` | `false` | Set bot commands in Telegram UI on startup |

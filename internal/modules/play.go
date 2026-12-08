@@ -300,16 +300,13 @@ func (p *playReq) fetch() (err error) {
 	query := extractPlayQuery(p.m.Text())
 	switch {
 	case isFavoritesAlias(query):
-		pl, perr := database.GetPlaylistByNameOrID(p.m.SenderID(), database.DefaultPlaylistName)
+		pl, perr := database.GetDefaultPlaylist(p.m.SenderID())
 		if perr != nil || pl == nil || len(pl.Tracks) == 0 {
 			return p.errf("playlist_not_found")
 		}
 		p.tracks = pl.ToStateTracks("", p.Video)
 	case strings.HasPrefix(strings.ToLower(query), "pl_"):
 		pl, perr := database.GetPlaylist(query)
-		if perr != nil && len(query) > 3 {
-			pl, perr = database.GetPlaylistByNameOrID(p.m.SenderID(), query[3:])
-		}
 		if perr != nil || pl == nil || len(pl.Tracks) == 0 {
 			return p.errf("playlist_not_found")
 		}

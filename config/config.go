@@ -42,7 +42,7 @@ var (
 	FallenAPIKey  = getEnv("FALLEN_API_KEY")
 
 	DefaultLang    = getEnv("DEFAULT_LANG", "en")
-	DurationLimit  = getEnvInt("DURATION_LIMIT", 4200)
+	DurationLimit  = getEnvInt("DURATION_LIMIT", 7200)
 	LeaveOnDemoted = getEnvBool("LEAVE_ON_DEMOTED", false)
 	QueueLimit     = getEnvInt("QUEUE_LIMIT", 24)
 
@@ -52,7 +52,7 @@ var (
 	SetCmds        = getEnvBool("SET_CMDS", false)
 	HasPremium     = false
 	MaxAuthUsers         = getEnvInt("MAX_AUTH_USERS", 25)
-	MaxPlaylistsPerUser  = getEnvInt("MAX_PLAYLISTS_LIMIT", 5)
+	MaxPlaylistsPerUser  = getEnvInt("MAX_PLAYLISTS_LIMIT", 10)
 	MaxTracksPerPlaylist = getEnvInt("MAX_PLAYLIST_TRACKS", 35)
 
 	StartImages = getEnvStrings("START_IMAGES", []string{"https://files.catbox.moe/qri2mb.jpg"})
