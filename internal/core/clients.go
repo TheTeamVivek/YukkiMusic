@@ -76,8 +76,9 @@ func initBot() error {
 	opts.AutoRetry = &td.AutoRetry{
 		ChatNotFound:    true,
 		MessageNotFound: true,
-		MaxFloodWait:    15 * time.Second,
+		MaxFloodWait:    3 * time.Second,
 	}
+	opts.UpdateWorkers = 32
 	opts.DatabaseDirectory = "database"
 	opts.DropPendingUpdates = true
 	opts.Logger = utils.Log
