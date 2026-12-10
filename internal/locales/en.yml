@@ -46,12 +46,11 @@ adminmode_invalid: "{emoji:⚠️} Invalid mode. Use: <code>admin</code>, <code>
 
 # 🚫 Assistant Restricted / Banned
 assistant_restricted_warning: |
-  {emoji:⚠️} <b>Assistant Restricted</b>
+  <b>{emoji:🚫} Assistant Restricted</b>
 
-  The assistant {assistant} (ID: <code>{id}</code>) has been <b>banned</b> or restricted in this chat.
-  I cannot play music, manage the queue, or clean up tracks while this continues.
+  {assistant} (ID: <code>{id}</code>) has been <b>banned</b> or <b>removed</b> from this chat, so music playback is unavailable.
 
-  <i>Unban the assistant to restore all music features {emoji:🎵}</i>
+  <i>{emoji:✅} Unban the assistant or run /reload to restore playback.</i>
 
 # 🧩 Common auth messages
 auth_no_user: "{emoji:⚠️} Please provide a user — use:\n{cmd} [user_id] or reply to a user's message."
@@ -244,9 +243,9 @@ clear_no_active: "{emoji:⚠️} <b>No active playback or queue to clear.</b>"
 clear_success: "{emoji:✅} The queue has been cleared by {user}."
 
 err_assistant_banned: |
-  <b>{emoji:🚫} Assistant Restricted</b>
+  <b>{emoji:🚫} Assistant Banned</b>
 
-  I can't play music because {user} (UserID: <code>{id}</code>) is <b>banned</b> or <b>removed</b> from this chat.
+  I can't play music because {user} (UserID: <code>{id}</code>) is <b>banned</b> in this chat.
 
   <i>{emoji:✅} Unbanned them already? Use /reload to refresh.</i>
 

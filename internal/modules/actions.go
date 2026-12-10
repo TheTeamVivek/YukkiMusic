@@ -246,9 +246,14 @@ func handleBotRemoved(c *td.Client, u *td.UpdateChatMember, chatID int64) {
 func handleAssistantBanned(c *td.Client, cs *core.ChatState, chatID int64) {
 	utils.Log.Debug("Assistant banned in " + utils.IntToStr(chatID))
 	cs.SetPresence(core.PresenceBanned)
+
+	disturbed := false
+	if r, ok := core.Rooms.Get(chatID); ok && r.Active() {
+		disturbed = true
+	}
 	core.Rooms.Delete(chatID)
 
-	if cs.Unban() == nil {
+	if cs.Unban() == nil && !disturbed {
 		return
 	}
 

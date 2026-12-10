@@ -46,12 +46,11 @@ adminmode_invalid: "{emoji:⚠️} Geçersiz mod. Şunları kullan: <code>admin<
 
 # 🚫 Assistant Restricted / Banned
 assistant_restricted_warning: |
-  {emoji:⚠️} <b>Asistan Kısıtlandı</b>
+  <b>{emoji:🚫} Asistan Kısıtlandı</b>
 
-  {assistant} asistanı (ID: <code>{id}</code>) bu sohbette <b>yasaklandı</b> veya kısıtlandı.
-  Bu durum devam ederken müzik çalamam, sırayı yönetemem veya parçaları temizleyemem.
+  {assistant} (ID: <code>{id}</code>) bu sohbetten <b>yasaklandı</b> veya <b>çıkarıldı</b>, bu yüzden müzik oynatılamıyor.
 
-  <i>Tüm müzik özelliklerini geri yüklemek için asistanın yasağını kaldır {emoji:🎵}</i>
+  <i>{emoji:✅} Oynatmayı geri yüklemek için asistanın yasağını kaldırın veya /reload kullanın.</i>
 
 # 🧩 Common auth messages
 auth_no_user: "{emoji:⚠️} Lütfen bir kullanıcı belirt — şunu kullan:\n{cmd} [kullanıcı_id] veya bir kullanıcının mesajını yanıtla."
@@ -240,9 +239,9 @@ clear_no_active: "{emoji:⚠️} <b>Temizlenecek aktif bir oynatma veya sıra yo
 clear_success: "{emoji:✅} Sıra {user} tarafından temizlendi."
 
 err_assistant_banned: |
-  <b>{emoji:🚫} Asistan Kısıtlandı</b>
+  <b>{emoji:🚫} Asistan Yasaklandı</b>
 
-  Müzik çalamıyorum çünkü {user} (Kullanıcı ID: <code>{id}</code>) bu sohbetten <b>yasaklanmış</b> veya <b>çıkarılmış</b>.
+  Müzik çalamıyorum çünkü {user} (Kullanıcı ID: <code>{id}</code>) bu sohbette <b>yasaklı</b>.
 
   <i>{emoji:✅} Zaten yasağını kaldırdın mı? Yenilemek için /reload kullan.</i>
 
