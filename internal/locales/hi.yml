@@ -933,7 +933,7 @@ help_admin: |
   <p><i>चैट प्रशासकों और अधिकृत उपयोगकर्ताओं के लिए पूर्ण पुनःप्रसारण और विन्यास नियन्त्रण।</i></p>
 
   <details open>
-  <summary><b>🎵 पुनःप्रसारण</b></summary>
+  <summary><b>{emoji:🎵} पुनःप्रसारण</b></summary>
   <table bordered striped compact>
   <tr><th>आदेश</th><th>विवरण</th></tr>
   <tr><td><code>/play</code></td><td>खोज शब्द, लिंक या उत्तर दिए गए फ़ाइल से गाना चलाएँ।</td></tr>
@@ -951,7 +951,7 @@ help_admin: |
   </details>
 
   <details>
-  <summary><b>📜 प्रतीक्षा सूची</b></summary>
+  <summary><b>{emoji:📜} प्रतीक्षा सूची</b></summary>
   <table bordered striped compact>
   <tr><th>आदेश</th><th>विवरण</th></tr>
   <tr><td><code>/queue</code></td><td>प्रतीक्षा सूची के सभी गीत दिखाएँ।</td></tr>
@@ -966,7 +966,7 @@ help_admin: |
   </details>
 
   <details>
-  <summary><b>⏩ आगे/पीछे और गति</b></summary>
+  <summary><b>{emoji:▶️} आगे/पीछे और गति</b></summary>
   <table bordered striped compact>
   <tr><th>आदेश</th><th>विवरण</th></tr>
   <tr><td><code>/seek</code></td><td>दिए गए सेकण्ड आगे बढ़ें।</td></tr>
@@ -976,7 +976,7 @@ help_admin: |
   </details>
 
   <details>
-  <summary><b>⚙️ विन्यास और पहुँच</b></summary>
+  <summary><b>{emoji:⚙️} विन्यास और पहुँच</b></summary>
   <table bordered striped compact>
   <tr><th>आदेश</th><th>विवरण</th></tr>
   <tr><td><code>/settings</code></td><td>इंटरैक्टिव विन्यास पैनल खोलें।</td></tr>

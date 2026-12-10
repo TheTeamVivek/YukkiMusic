@@ -895,7 +895,7 @@ help_admin: |
   <p><i>Full playback and configuration control for chat admins and authorized users.</i></p>
 
   <details open>
-  <summary><b>🎵 Playback</b></summary>
+  <summary><b>{emoji:🎵} Playback</b></summary>
   <table bordered striped compact>
   <tr><th>Command</th><th>Description</th></tr>
   <tr><td><code>/play</code></td><td>Play a song from a search query, a link or a replied-to file.</td></tr>
@@ -913,7 +913,7 @@ help_admin: |
   </details>
 
   <details>
-  <summary><b>📜 Queue</b></summary>
+  <summary><b>{emoji:📜} Queue</b></summary>
   <table bordered striped compact>
   <tr><th>Command</th><th>Description</th></tr>
   <tr><td><code>/queue</code></td><td>Show every waiting track.</td></tr>
@@ -928,7 +928,7 @@ help_admin: |
   </details>
 
   <details>
-  <summary><b>⏩ Seek &amp; Speed</b></summary>
+  <summary><b>{emoji:▶️} Seek &amp; Speed</b></summary>
   <table bordered striped compact>
   <tr><th>Command</th><th>Description</th></tr>
   <tr><td><code>/seek</code></td><td>Jump forward by the given number of seconds.</td></tr>
@@ -938,7 +938,7 @@ help_admin: |
   </details>
 
   <details>
-  <summary><b>⚙️ Settings &amp; Access</b></summary>
+  <summary><b>{emoji:⚙️} Settings &amp; Access</b></summary>
   <table bordered striped compact>
   <tr><th>Command</th><th>Description</th></tr>
   <tr><td><code>/settings</code></td><td>Open the interactive settings panel.</td></tr>

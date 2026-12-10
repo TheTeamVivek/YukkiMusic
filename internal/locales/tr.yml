@@ -883,7 +883,7 @@ help_admin: |
   <p><i>Sohbet yöneticileri ve yetkili kullanıcılar için tam oynatma ve yapılandırma kontrolü.</i></p>
 
   <details open>
-  <summary><b>🎵 Oynatma</b></summary>
+  <summary><b>{emoji:🎵} Oynatma</b></summary>
   <table bordered striped compact>
   <tr><th>Komut</th><th>Açıklama</th></tr>
   <tr><td><code>/play</code></td><td>Arama, bağlantı veya yanıtlanan dosyadan şarkı çal.</td></tr>
@@ -901,7 +901,7 @@ help_admin: |
   </details>
 
   <details>
-  <summary><b>📜 Sıra</b></summary>
+  <summary><b>{emoji:📜} Sıra</b></summary>
   <table bordered striped compact>
   <tr><th>Komut</th><th>Açıklama</th></tr>
   <tr><td><code>/queue</code></td><td>Bekleyen tüm parçaları göster.</td></tr>
@@ -916,7 +916,7 @@ help_admin: |
   </details>
 
   <details>
-  <summary><b>⏩ Sarma ve Hız</b></summary>
+  <summary><b>{emoji:▶️} Sarma ve Hız</b></summary>
   <table bordered striped compact>
   <tr><th>Komut</th><th>Açıklama</th></tr>
   <tr><td><code>/seek</code></td><td>Verilen saniye kadar ileri sar.</td></tr>
@@ -926,7 +926,7 @@ help_admin: |
   </details>
 
   <details>
-  <summary><b>⚙️ Ayarlar ve Erişim</b></summary>
+  <summary><b>{emoji:⚙️} Ayarlar ve Erişim</b></summary>
   <table bordered striped compact>
   <tr><th>Komut</th><th>Açıklama</th></tr>
   <tr><td><code>/settings</code></td><td>Etkileşimli ayarlar panelini aç.</td></tr>

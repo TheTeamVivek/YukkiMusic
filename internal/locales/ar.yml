@@ -882,7 +882,7 @@ help_admin: |
   <p><i>تحكم كامل في التشغيل والإعدادات لمشرفي الدردشة والمستخدمين المصرّح لهم.</i></p>
 
   <details open>
-  <summary><b>🎵 التشغيل</b></summary>
+  <summary><b>{emoji:🎵} التشغيل</b></summary>
   <table bordered striped compact>
   <tr><th>الأمر</th><th>الوصف</th></tr>
   <tr><td><code>/play</code></td><td>شغّل أغنية من بحث أو رابط أو ملف تم الرد عليه.</td></tr>
@@ -900,7 +900,7 @@ help_admin: |
   </details>
 
   <details>
-  <summary><b>📜 قائمة الانتظار</b></summary>
+  <summary><b>{emoji:📜} قائمة الانتظار</b></summary>
   <table bordered striped compact>
   <tr><th>الأمر</th><th>الوصف</th></tr>
   <tr><td><code>/queue</code></td><td>اعرض جميع المقاطع المنتظرة.</td></tr>
@@ -915,7 +915,7 @@ help_admin: |
   </details>
 
   <details>
-  <summary><b>⏩ التقديم والإرجاع والسرعة</b></summary>
+  <summary><b>{emoji:▶️} التقديم والإرجاع والسرعة</b></summary>
   <table bordered striped compact>
   <tr><th>الأمر</th><th>الوصف</th></tr>
   <tr><td><code>/seek</code></td><td>تقدّم بعدد الثواني المحدد.</td></tr>
@@ -925,7 +925,7 @@ help_admin: |
   </details>
 
   <details>
-  <summary><b>⚙️ الإعدادات والوصول</b></summary>
+  <summary><b>{emoji:⚙️} الإعدادات والوصول</b></summary>
   <table bordered striped compact>
   <tr><th>الأمر</th><th>الوصف</th></tr>
   <tr><td><code>/settings</code></td><td>افتح لوحة الإعدادات التفاعلية.</td></tr>
