@@ -29,21 +29,21 @@ import (
 )
 
 func init() {
-	helpTexts["/active"] = `<i>Show all active voice chat sessions.</i>
-
-<u>Usage:</u>
-<b>/active</b> or <b>/ac</b> — List active chats
-
-<b>📊 Information Shown:</b>
-• Total active voice chats
-• Playback status (playing/paused/muted)
-• Now playing track and queue size
-
-<b>🔒 Restrictions:</b>
-• <b>Sudo users</b> only
-
-<b>💡 Use Case:</b>
-Monitor bot usage and identify issues.`
+	helpTexts["/active"] = `<aside>Monitor every voice and video chat where the bot is currently streaming audio or video.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/active</code></td><td>List all active voice/video chat sessions</td></tr>
+<tr><td><code>/ac</code></td><td>Short alias for <code>/active</code></td></tr>
+<tr><td><code>/activevc</code></td><td>Alias for <code>/active</code></td></tr>
+<tr><td><code>/activevoice</code></td><td>Alias for <code>/active</code></td></tr>
+</table>
+<h4>📊 What It Shows</h4>
+<ul>
+<li>Total number of live streaming rooms</li>
+<li>Each chat's Telegram ID and current state (Playing Audio/Video, Paused, or Muted)</li>
+<li>Now Playing track title, link, duration, and remaining queue count</li>
+</ul>
+<footer>Sudo users &amp; Owner only.</footer>`
 
 	keys := []string{"/ac", "/activevc", "/activevoice"}
 	for _, k := range keys {

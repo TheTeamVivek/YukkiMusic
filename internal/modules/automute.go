@@ -38,15 +38,20 @@ type autoMuteService struct {
 }
 
 func init() {
-	helpTexts["/automute"] = `<i>Automatically pause playback when the assistant is muted in the voice chat, resume when unmuted, and stop after 5 minutes if still muted.</i>
-
-<u>Usage:</u>
-<b>/automute</b> — Show current auto-mute status.
-<b>/automute enable</b> — Enable auto-mute protection.
-<b>/automute disable</b> — Disable auto-mute protection.
-
-<b>⚠️ Restrictions:</b>
-This command can only be used by <b>owners</b> or <b>sudo users</b>.`
+	helpTexts["/automute"] = `<aside>Protect active queues when an admin mutes the assistant inside a voice chat.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/automute</code></td><td>Open the interactive auto-mute control panel</td></tr>
+<tr><td><code>/automute enable</code></td><td>Enable auto-mute protection</td></tr>
+<tr><td><code>/automute disable</code></td><td>Disable auto-mute protection</td></tr>
+</table>
+<h4>⚙️ Behavior</h4>
+<ul>
+<li>Pauses playback automatically when the assistant is server-muted in VC</li>
+<li>Resumes playback automatically if the assistant is unmuted in time</li>
+<li>Stops playback and clears the room if still muted after <b>5 minutes</b></li>
+</ul>
+<footer>Sudo users &amp; Owner only.</footer>`
 
 	dashboards["automute"] = dashboardDef{
 		title:       func(chatID int64) string { return F(chatID, "automute_title") },

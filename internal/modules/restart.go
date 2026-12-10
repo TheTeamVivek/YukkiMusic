@@ -33,22 +33,18 @@ import (
 )
 
 func init() {
-	helpTexts["/restart"] = `<i>Restart the bot process.</i>
-
-<u>Usage:</u>
-<b>/restart</b> — Restart bot
-
-<b>⚙️ Behavior:</b>
-• Stops all active rooms
-• Notifies all active chats
-• Restarts bot process
-• Clears download cache
-
-<b>🔒 Restrictions:</b>
-• <b>Owner only</b> command
-
-<b>⚠️ Warning:</b>
-All playback will be interrupted. Bot will be offline for a few seconds.`
+	helpTexts["/restart"] = `<aside>Cleanly shut down all active voice chats, wipe temporary downloaded media, and restart the bot process.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/restart</code></td><td>Restart the bot (asks for confirmation if a stream is active)</td></tr>
+</table>
+<h4>⚙️ Behavior</h4>
+<ul>
+<li>Notifies active voice chats before stopping playback</li>
+<li>Deletes cached temporary download files to free disk space</li>
+<li>Re-launches the bot process and reloads state</li>
+</ul>
+<footer>Owner only.</footer>`
 }
 
 func handleRestart(c *td.Client, m *td.Message) error {

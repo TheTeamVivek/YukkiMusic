@@ -27,19 +27,11 @@ import (
 )
 
 func init() {
-	helpTexts["/replay"] = `<i>Restart the current track from the beginning.</i>
-
-<u>Usage:</u>
-<b>/replay</b> — Restart current track
-
-<b>⚙️ Behavior:</b>
-• Resets position to 0:00
-• Maintains speed setting
-• Continues playback immediately
-
-<b>🔒 Restrictions:</b>
-• Only <b>chat admins</b> or <b>authorized users</b> can use this
-`
+	helpTexts["/replay"] = `<aside>Restart the current track from <code>0:00</code> while keeping your active speed setting.</aside>
+<table bordered striped compact>
+<tr><td><code>/replay</code></td><td>Restart current track</td></tr>
+<tr><td><code>/creplay</code></td><td>Restart in linked channel</td></tr>
+</table>`
 }
 
 func replayHandler(c *td.Client, m *td.Message) error {

@@ -30,6 +30,30 @@ import (
 	"yukkimusic/internal/utils"
 )
 
+func init() {
+	helpTexts["/addsudo"] = `<aside>Grant a user sudo permissions to manage bot-wide settings, stats, and diagnostics.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/addsudo [reply]</code></td><td>Promote the replied user to sudo</td></tr>
+<tr><td><code>/addsudo &lt;id / @user&gt;</code></td><td>Promote a user by Telegram ID or username</td></tr>
+</table>
+<footer>Owner only.</footer>`
+
+	helpTexts["/delsudo"] = `<aside>Revoke sudo permissions from an existing sudo user.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/delsudo [reply]</code></td><td>Remove sudo access from the replied user</td></tr>
+<tr><td><code>/delsudo &lt;id / @user&gt;</code></td><td>Remove sudo access by Telegram ID or username</td></tr>
+</table>
+<footer>Owner only.</footer>`
+
+	helpTexts["/sudolist"] = `<aside>View the bot owner and all users currently granted sudo access.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/sudolist</code></td><td>Display the owner and sudo users list</td></tr>
+</table>`
+}
+
 func handleAddSudo(c *td.Client, m *td.Message) error {
 	if !checkOwner(c, m) {
 		return nil

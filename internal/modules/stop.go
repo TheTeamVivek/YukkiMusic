@@ -31,21 +31,12 @@ import (
 const stopConfirmSuggestionCooldown = 4 * time.Second
 
 func init() {
-	helpTexts["/end"] = `<i>Stop playback and leave the voice chat.</i>
-
-<u>Usage:</u>
-<b>/stop</b> or <b>/end</b> — Stop playback
-
-<b>⚙️ Behavior:</b>
-• Stops current track
-• Clears queue
-• Assistant leaves voice chat
-•
-<b>🔒 Restrictions:</b>
-• Only <b>chat admins</b> or <b>authorized users</b> can use this
-
-<b>⚠️ Note:</b>
-This action cannot be undone. Use <code>/pause</code> for temporary stops.`
+	helpTexts["/end"] = `<aside>Stop playback, clear the queue, and leave the voice chat.</aside>
+<table bordered striped compact>
+<tr><td><code>/stop</code> / <code>/end</code></td><td>Stop and leave VC</td></tr>
+<tr><td><code>/cstop</code> / <code>/cend</code></td><td>Linked channel variant</td></tr>
+</table>
+<footer>Use <code>/pause</code> if you only want to pause temporarily.</footer>`
 	helpTexts["/stop"] = helpTexts["/end"]
 }
 

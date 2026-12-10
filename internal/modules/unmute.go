@@ -28,14 +28,12 @@ import (
 )
 
 func init() {
-	helpTexts["/unmute"] = `<i>Unmute the audio output in voice chat.</i>
-
-<u>Usage:</u>
-<b>/unmute</b> — Restore audio
-
-<b>⚙️ Behavior:</b>
-• Restores audio immediately
-• Shows current playback info`
+	helpTexts["/unmute"] = `<aside>Unmute the assistant and restore audio output in the voice chat.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/unmute</code></td><td>Restore audio in group voice chat</td></tr>
+<tr><td><code>/cunmute</code></td><td>Restore audio in linked channel voice chat</td></tr>
+</table>`
 }
 
 func unmuteHandler(c *td.Client, m *td.Message) error {

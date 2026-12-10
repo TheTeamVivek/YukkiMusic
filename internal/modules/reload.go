@@ -31,30 +31,16 @@ import (
 )
 
 func init() {
-	helpTexts["/reload"] = `<i>Reload admin cache and refresh voice chat state.</i>
-
-<u>Usage:</u>
-<b>/reload</b> — Refresh all cached data
-
-<b>🔄 What Gets Reloaded:</b>
-• Chat admin list
-• Voice chat status
-• Assistant presence status
-• Assistant ban status (unbanned and rejoined when possible)
-
-<b>🔒 Flood Protection:</b>
-• Regular users: 5 minute cooldown
-• Admins: 2 minute cooldown
-
-<b>💡 When to Use:</b>
-• After promoting/demoting admins
-• Voice chat issues
-• Permission problems
-• Bot behaving incorrectly
-
-<b>⚠️ Notes:</b>
-• May reset room state if admin permissions required
-`
+	helpTexts["/reload"] = `<aside>Refresh the chat's cached admin list, voice chat state, and assistant status (auto-unbans/rejoins if needed).</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/reload</code></td><td>Refresh admin cache and voice chat state</td></tr>
+</table>
+<h4>⏱️ Cooldown</h4>
+<ul>
+<li><b>Admins:</b> 2 minutes</li>
+<li><b>Regular users:</b> 5 minutes</li>
+</ul>`
 }
 
 func reloadHandler(c *td.Client, m *td.Message) error {

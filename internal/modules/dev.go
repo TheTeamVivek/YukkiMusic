@@ -34,41 +34,32 @@ import (
 )
 
 func init() {
-	helpTexts["/sh"] = `<i>Execute shell commands on server.</i>
-
-<u>Usage:</u>
-<b>/sh [command]</b> — Run shell command
-
-<b>🔒 Restrictions:</b>
-• <b>Owner only</b> command
-
-<b>⚠️ Warning:</b>
-Direct system access - extremely powerful.`
+	helpTexts["/sh"] = `<aside>Execute shell commands directly on the host server.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/sh &lt;command&gt;</code></td><td>Run a shell command and return stdout/stderr</td></tr>
+</table>
+<footer>Owner only. Use with caution.</footer>`
 	helpTexts["/bash"] = helpTexts["/sh"]
 	helpTexts["/shell"] = helpTexts["/sh"]
 
-	helpTexts["/json"] = `<i>Get JSON representation of message/user/chat.</i>
+	helpTexts["/json"] = `<aside>Inspect the raw TDLib JSON representation of a message, sender, chat, or media object.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/json</code></td><td>Current or replied message JSON</td></tr>
+<tr><td><code>/json -s</code></td><td>Sender user JSON</td></tr>
+<tr><td><code>/json -c</code></td><td>Current chat JSON</td></tr>
+<tr><td><code>/json -m</code></td><td>Message content/media JSON</td></tr>
+<tr><td><code>/json -f</code></td><td>Send full JSON as a file</td></tr>
+</table>
+<footer>Sudo users only.</footer>`
 
-<u>Usage:</u>
-<b>/json</b> — Current message JSON
-<b>/json -s</b> — Sender JSON
-<b>/json -c</b> — Chat JSON
-<b>/json -m</b> — Media JSON
-<b>/json [reply] -f</b> — File JSON
-
-<b>🔒 Restrictions:</b>
-• <b>Sudo users only</b>
-
-<b>💡 Use Case:</b>
-Debugging and development.`
-
-	helpTexts["/logs"] = `<i>Send current bot logs file.</i>
-
-<u>Usage:</u>
-<b>/logs</b> — Send current log file
-
-<b>🔒 Restrictions:</b>
-• <b>Sudo users only</b>`
+	helpTexts["/logs"] = `<aside>Download the bot's current log file for debugging.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/logs</code></td><td>Send the current bot log file</td></tr>
+</table>
+<footer>Sudo users only.</footer>`
 }
 
 func logsHandler(c *td.Client, m *td.Message) error {

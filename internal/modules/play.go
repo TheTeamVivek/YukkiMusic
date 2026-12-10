@@ -45,114 +45,63 @@ type playOpts struct {
 const playMaxRetries = 3
 
 func init() {
-	helpTexts["/play"] = `<i>Play a song in the voice chat from YouTube, Spotify, or other sources.</i>
+	helpTexts["/play"] = `<aside>Stream songs or playlists in the voice chat from YouTube, Spotify, SoundCloud, Telegram media, or direct URLs.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/play &lt;song or URL&gt;</code></td><td>Search or stream a link</td></tr>
+<tr><td><code>/play</code> <i>(reply)</i></td><td>Play replied audio/video/voice/link</td></tr>
+<tr><td><code>/play favorites</code></td><td>Play your Favorites playlist (<code>my_favorites</code>, <code>pl_fav</code>)</td></tr>
+<tr><td><code>/play pl_4686d9e9</code></td><td>Play any saved playlist by its ID</td></tr>
+</table>
+<h4>💡 Tips</h4>
+<ul>
+<li>If a song is already playing, new tracks are queued automatically.</li>
+<li>Use <code>/vplay</code> for video, <code>/fplay</code> to force-play immediately, or <code>/cplay</code> for linked channels.</li>
+<li>Inline search: type <code>{bot} &lt;song&gt;</code> in chat and tap <b>Play Now</b>.</li>
+</ul>`
 
-<u>Usage:</u>
-<b>/play [query/URL]</b> — Search and play a song
-<b>/play [reply to audio/video]</b> — Play replied media
+	helpTexts["/fplay"] = `<aside>Force-play a track immediately, skipping the current song without clearing the rest of the queue.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/fplay &lt;song or URL&gt;</code></td><td>Play immediately</td></tr>
+<tr><td><code>/fplay</code> <i>(reply)</i></td><td>Force-play replied media</td></tr>
+<tr><td><code>/fplay pl_&lt;id&gt;</code></td><td>Force-play a saved playlist</td></tr>
+</table>
+<footer>When nothing is playing yet, <code>/fplay</code> works with normal play permissions.</footer>`
 
-<b>🎵 Supported Sources:</b>
-• YouTube (videos, playlists)
-• Spotify (tracks, albums, playlists)
-• SoundCloud
-• Direct audio/video links
+	helpTexts["/vplay"] = `<aside>Stream video with audio in the voice chat.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/vplay &lt;query or URL&gt;</code></td><td>Search or play a video</td></tr>
+<tr><td><code>/vplay</code> <i>(reply)</i></td><td>Play replied video file</td></tr>
+<tr><td><code>/vplay pl_&lt;id&gt;</code></td><td>Play a saved playlist in video mode</td></tr>
+</table>
+<footer>Use <code>/fvplay</code> to force-play video immediately.</footer>`
 
-<b>⚙️ Features:</b>
-• Queue support - adds to end if already playing
-• Auto-join voice chat if not present
-• Duration limit check
-• Multiple track support (playlists)
+	helpTexts["/fvplay"] = `<aside>Force-play a video immediately, skipping the current track.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/fvplay &lt;query or URL&gt;</code></td><td>Force-play video now</td></tr>
+<tr><td><code>/fvplay</code> <i>(reply)</i></td><td>Force-play replied video</td></tr>
+</table>`
 
-<b>💡 Examples:</b>
-<code>/play never gonna give you up</code>
-<code>/play https://youtu.be/dQw4w9WgXcQ</code>
+	helpTexts["/cplay"] = `<aside>Play music in your linked channel's voice chat from this group.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/cplay &lt;song or URL&gt;</code></td><td>Stream in linked channel</td></tr>
+<tr><td><code>/cfplay</code> / <code>/vcplay</code></td><td>Force-play or video-play in linked channel</td></tr>
+</table>
+<footer>Link a channel first using <code>/channelplay</code>. Every playback command has a <code>c</code> variant (e.g. <code>/cpause</code>, <code>/cskip</code>).</footer>`
 
-<b>⚠️ Notes:</b>
-• Bot must have proper permissions in voice chat
-• Tracks exceeding duration limit will be skipped
-• Use <code>/queue</code> to view upcoming tracks
-• Use <code>/fplay</code> to force play (skip queue)`
-
-	helpTexts["/fplay"] = `<i>Force play a song, skipping the current queue.</i>
-
-<u>Usage:</u>
-<b>/fplay [query/URL]</b> — Force play immediately
-<b>/fplay [reply to audio/video]</b> — Force play replied media
-
-<b>🎵 Behavior:</b>
-• Stops current playback
-• Clears queue
-• Starts playing immediately
-
-<b>🔒 Restrictions:</b>
-• Only <b>chat admins</b> or <b>authorized users</b> can use this
-
-<b>💡 Example:</b>
-<code>/fplay urgent announcement track</code>
-
-<b>⚠️ Note:</b>
-This command is useful for urgent playback needs but will disrupt the current queue.`
-
-	helpTexts["/vplay"] = `<i>Play video content in voice chat (video mode).</i>
-
-<u>Usage:</u>
-<b>/vplay [query/URL]</b> — Play video
-<b>/vplay [reply to video]</b> — Play replied video
-
-<b>📹 Features:</b>
-• Full video playback support
-• Audio + Video streaming
-• Same queue system as audio
-
-<b>⚠️ Notes:</b>
-• Requires video streaming permissions
-• Use <code>/fvplay</code> for force video play`
-
-	helpTexts["/fvplay"] = `<i>Force play video content, skipping queue.</i>
-
-<u>Usage:</u>
-<b>/fvplay [query/URL]</b> — Force play video immediately
-
-<b>🔒 Restrictions:</b>
-• Admin/auth only command
-
-<b>💡 Use Case:</b>
-Immediate video playback when something urgent needs to be shown.`
-
-	helpTexts["/cplay"] = `<i>Play in linked channel's voice chat.</i>
-
-<u>Usage:</u>
-<b>/cplay [query]</b> — Play in linked channel
-
-<b>⚙️ Setup Required:</b>
-First use <code>/setcplay [channel_id]</code>
-
-<b>⚠️ Note:</b>
-All c* commands work the same as regular commands but affect the linked channel.`
-
-	helpTexts["/channelplay"] = `<i>Configure linked channel for channel play mode.</i>
-
-<u>Usage:</u>
-<b>/channelplay [channel_id | @username | linked]</b> — Set linked channel
-<b>/channelplay off</b> — Turn channel play off
-
-<b>⚙️ Behavior:</b>
-• Links a channel to current group
-• All <code>c*</code> commands affect linked channel
-• Channel must be accessible by bot
-
-<b>🔒 Restrictions:</b>
-• Only <b>chat admins</b> can configure
-
-<b>💡 Examples:</b>
-<code>/setcplay -1001234567890</code>
-<code>/setcplay @mychannel</code>
-<code>/setcplay linked</code>
-
-<b>⚠️ Notes:</b>
-• Get channel ID using forward + @userinfobot
-• Bot must be admin in linked channel
-• Use <code>/cplay</code> after setup`
+	helpTexts["/channelplay"] = `<aside>Link or unlink a channel so <code>/c*</code> commands control that channel's voice chat.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/channelplay linked</code></td><td>Auto-detect this group's linked channel</td></tr>
+<tr><td><code>/channelplay @username</code></td><td>Link by channel username</td></tr>
+<tr><td><code>/channelplay -100...</code></td><td>Link by channel ID</td></tr>
+<tr><td><code>/channelplay off</code></td><td>Disable channel play</td></tr>
+</table>
+<footer>Make sure the bot is an admin in the target channel.</footer>`
 	helpTexts["/setcplay"] = helpTexts["/channelplay"]
 
 	helpTexts["/playforce"] = helpTexts["/fplay"]

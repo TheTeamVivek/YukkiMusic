@@ -28,17 +28,13 @@ import (
 )
 
 func init() {
-	helpTexts["/pause"] = `<i>Pause the current playback.</i>
-
-<u>Usage:</u>
-<b>/pause</b> — Pause playback
-
-<b>⚙️ Features:</b>
-• Manual pause/resume control
-
-<b>💡 Examples:</b>
-<code>/pause</code> — Pause indefinitely
-`
+	helpTexts["/pause"] = `<aside>Pause the currently playing track in the voice chat without clearing the queue.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/pause</code></td><td>Pause group playback</td></tr>
+<tr><td><code>/cpause</code></td><td>Pause linked channel playback</td></tr>
+</table>
+<footer>Use <code>/resume</code> to continue from the exact paused timestamp.</footer>`
 }
 
 func pauseHandler(c *td.Client, m *td.Message) error {

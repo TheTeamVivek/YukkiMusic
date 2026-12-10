@@ -29,6 +29,16 @@ import (
 	"yukkimusic/internal/utils"
 )
 
+func init() {
+	helpTexts["/lang"] = `<aside>Change the bot's language for this chat or your DM.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/lang</code></td><td>Open language selector</td></tr>
+<tr><td><code>/lang &lt;code&gt;</code></td><td>Switch directly (<code>en</code>, <code>hi</code>, <code>ar</code>, <code>tr</code>)</td></tr>
+</table>`
+	helpTexts["/language"] = helpTexts["/lang"]
+}
+
 func langHandler(c *td.Client, m *td.Message) error {
 	if isChannel(c, m) {
 		return nil

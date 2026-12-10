@@ -37,21 +37,11 @@ import (
 
 func init() {
 	go cpu.Percent(0, false)
-	helpTexts["/ping"] = `<i>Check bot responsiveness and system stats.</i>
-
-<u>Usage:</u>
-<b>/ping</b> — Get bot status
-
-<b>📊 Information Shown:</b>
-• Response latency (ms)
-• NTgCalls latency (ms)
-• Uptime
-• RAM usage
-• CPU usage
-• Disk usage
-
-<b>💡 Use Case:</b>
-Check if bot is responsive and view system health.`
+	helpTexts["/ping"] = `<aside>Check bot response latency, NTgCalls ping, uptime, and live server resource usage.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/ping</code></td><td>Display latency, uptime, CPU, RAM, and disk stats</td></tr>
+</table>`
 }
 
 func formatUptime(d time.Duration) string {

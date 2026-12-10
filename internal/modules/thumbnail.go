@@ -27,22 +27,13 @@ import (
 )
 
 func init() {
-	helpTexts["/nothumb"] = `<i>Toggle thumbnail/artwork display in playback messages.</i>
-
-<u>Usage:</u>
-<b>/nothumb</b> — Show current status
-<b>/nothumb [enable|disable]</b> — Change setting
-
-<b>⚙️ Behavior:</b>
-• <b>Enabled (default):</b> Hides artwork, rich text-only messages
-• <b>Disabled:</b> Shows track artwork/thumbnail
-
-<b>💡 Examples:</b>
-<code>/nothumb enable</code> — Disable thumbnails
-<code>/nothumb disable</code> — Enable thumbnails
-
-<b>⚠️ Note:</b>
-This setting affects all future playback messages in this chat.`
+	helpTexts["/nothumb"] = `<aside>Toggle track artwork/thumbnail display in Now Playing messages for this chat.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/nothumb</code></td><td>Open the interactive thumbnail setting panel</td></tr>
+<tr><td><code>/nothumb enable</code></td><td>Hide track artwork (text-only player cards)</td></tr>
+<tr><td><code>/nothumb disable</code></td><td>Show track artwork in player cards</td></tr>
+</table>`
 	dashboards["nothumb"] = dashboardDef{
 		title:       func(chatID int64) string { return F(chatID, "nothumb_title") },
 		description: func(chatID int64) string { return F(chatID, "nothumb_desc") },

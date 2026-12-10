@@ -27,27 +27,20 @@ import (
 )
 
 func init() {
-	helpTexts["/loop"] = `<i>Set loop count for the current track.</i>
-
-<u>Usage:</u>
-<b>/loop</b> — Show current loop count
-<b>/loop [count]</b> — Set loop count (0-10)
-
-<b>⚙️ Behavior:</b>
-• 0 = No loop (play once)
-• 1-10 = Repeat track that many times
-• Loop counter decrements after each playback
-
-<b>💡 Examples:</b>
-<code>/loop 0</code> — Disable loop
-<code>/loop 3</code> — Loop current track 3 times
-<code>/loop 10</code> — Loop current track 10 times
-
-<b>⚠️ Notes:</b>
-• Maximum loop count: 10
-• Loop affects only current track
-• After loops complete, plays next in queue
-• If the track is forcefully skipped using <code>/skip</code>, the loop will stop and reset automatically`
+	helpTexts["/loop"] = `<aside>Repeat the currently playing track 1 to 10 times, or check the remaining loop count.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/loop</code></td><td>Show current loop count</td></tr>
+<tr><td><code>/loop 0</code></td><td>Disable looping</td></tr>
+<tr><td><code>/loop &lt;1-10&gt;</code></td><td>Repeat the current track N times</td></tr>
+<tr><td><code>/cloop &lt;0-10&gt;</code></td><td>Set loop count for linked channel VC</td></tr>
+</table>
+<h4>⚙️ Behavior</h4>
+<ul>
+<li>Loop counter decrements after each completed playback</li>
+<li>Force-skipping with <code>/skip</code> resets the loop automatically</li>
+</ul>`
+	helpTexts["/cloop"] = helpTexts["/loop"]
 }
 
 func loopHandler(c *td.Client, m *td.Message) error {

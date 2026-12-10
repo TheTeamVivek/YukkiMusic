@@ -36,38 +36,44 @@ import (
 )
 
 func init() {
-	helpTexts["/playlist"] = fmt.Sprintf(`<i>View your saved playlists and play or manage their tracks.</i>
-
-<u>Usage:</u>
-<b>/playlist</b> — List your playlists
-<b>/playlist [id]</b> — View a specific playlist
-
-<u>Limits:</u>
-• Up to <b>%d playlists</b> per user
-• Up to <b>%d tracks</b> per playlist`, config.MaxPlaylistsPerUser, config.MaxTracksPerPlaylist)
+	helpTexts["/playlist"] = fmt.Sprintf(`<aside>Browse your personal playlists, inspect tracks, remove songs, or grab shareable playlist IDs.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/playlist</code></td><td>List all your playlists</td></tr>
+<tr><td><code>/playlist pl_&lt;id&gt;</code></td><td>Open any playlist by ID (shareable!)</td></tr>
+</table>
+<h4>💡 Tips</h4>
+<ul>
+<li>Play your default list anytime with <code>/play favorites</code> (or <code>my_favorites</code>, <code>pl_fav</code>).</li>
+<li>Play any specific playlist with <code>/play pl_&lt;id&gt;</code> or <code>/vplay pl_&lt;id&gt;</code>.</li>
+<li>Limits: up to <b>%d playlists</b> per user, <b>%d tracks</b> per playlist.</li>
+</ul>`, config.MaxPlaylistsPerUser, config.MaxTracksPerPlaylist)
 
 	helpTexts["/myplaylist"] = helpTexts["/playlist"]
 	helpTexts["/myplaylists"] = helpTexts["/playlist"]
 
-	helpTexts["/createplaylist"] = fmt.Sprintf(`<i>Create a new personal playlist.</i>
+	helpTexts["/createplaylist"] = fmt.Sprintf(`<aside>Create a new personal playlist with any name (spaces supported).</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/createplaylist &lt;name&gt;</code></td><td>Create a playlist (max %d per user)</td></tr>
+</table>
+<footer>You'll get a unique <code>pl_...</code> ID to add tracks or share with others.</footer>`, config.MaxPlaylistsPerUser)
 
-<u>Usage:</u>
-<b>/createplaylist [name]</b> — Create a named playlist (max %d)`, config.MaxPlaylistsPerUser)
+	helpTexts["/addplaylist"] = `<aside>Save songs or entire YouTube/Spotify playlist URLs to your playlists.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/addplaylist</code></td><td>Save the currently playing VC song to Favorites</td></tr>
+<tr><td><code>/addplaylist &lt;song or url&gt;</code></td><td>Add to your default Favorites playlist</td></tr>
+<tr><td><code>/addplaylist pl_&lt;id&gt; &lt;song or url&gt;</code></td><td>Add to a specific playlist by ID</td></tr>
+</table>
+<footer>Tip: You can also tap the <b>+</b> button on the live player to quick-save to Favorites. Telegram files &amp; direct stream URLs cannot be saved.</footer>`
 
-	helpTexts["/addplaylist"] = `<i>Add a song or playlist URL to one of your playlists.</i>
-
-<u>Usage:</u>
-<b>/addplaylist</b> — Save the currently playing VC track to your default playlist
-<b>/addplaylist [song or url]</b> — Add to your default playlist
-<b>/addplaylist [pl_id] [song or url]</b> — Add to a specific playlist
-
-<i>Note: Telegram files and direct stream URLs cannot be saved.</i>`
-
-	helpTexts["/delplaylist"] = `<i>Remove tracks or delete one of your playlists.</i>
-
-<u>Usage:</u>
-<b>/delplaylist</b> — Open interactive playlist deletion menu
-<b>/delplaylist [id]</b> — Manage tracks or delete a specific playlist`
+	helpTexts["/delplaylist"] = `<aside>Remove individual tracks or delete an entire playlist.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/delplaylist</code></td><td>Open interactive deletion menu</td></tr>
+<tr><td><code>/delplaylist pl_&lt;id&gt;</code></td><td>Manage or delete a specific playlist</td></tr>
+</table>`
 }
 
 func isPlaylistAllowedSource(src state.PlatformName) bool {

@@ -38,15 +38,20 @@ type autoEndService struct {
 }
 
 func init() {
-	helpTexts["/autoend"] = `<i>Automatically stop playback after 120 seconds when no one is listening in the voice chat.</i>
-
-<u>Usage:</u>
-<b>/autoend</b> — Show current auto-end status.
-<b>/autoend enable</b> — Enable auto-end mode.
-<b>/autoend disable</b> — Disable auto-end mode.
-
-<b>⚠️ Restrictions:</b>
-This command can only be used by <b>owners</b> or <b>sudo users</b>.`
+	helpTexts["/autoend"] = `<aside>Save server bandwidth by automatically stopping playback and leaving empty voice chats when no listeners remain.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/autoend</code></td><td>Open the interactive auto-end control panel</td></tr>
+<tr><td><code>/autoend enable</code></td><td>Enable automatic empty-VC cleanup</td></tr>
+<tr><td><code>/autoend disable</code></td><td>Disable auto-end</td></tr>
+</table>
+<h4>⚙️ Behavior</h4>
+<ul>
+<li>Monitors active voice chats for listener presence</li>
+<li>If all listeners leave, waits <b>120 seconds</b> before stopping</li>
+<li>Clears the queue, leaves the VC, and notifies the group</li>
+</ul>
+<footer>Sudo users &amp; Owner only.</footer>`
 
 	dashboards["autoend"] = dashboardDef{
 		title:       func(chatID int64) string { return F(chatID, "autoend_title") },

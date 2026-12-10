@@ -29,23 +29,28 @@ import (
 )
 
 func init() {
-	helpTexts["/playmode"] = `<i>Control who can use the /play command in this chat.</i>
+	helpTexts["/settings"] = `<aside>Open the interactive chat settings panel to configure Play Mode, Admin Mode, Autoplay, Clean Mode, Command Delete, and Thumbnails.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/settings</code></td><td>Open the chat settings dashboard</td></tr>
+</table>
+<footer>Chat admins only.</footer>`
 
-<u>Usage:</u>
-<b>/playmode [enable|disable]</b> — Set play mode restriction
+	helpTexts["/playmode"] = `<aside>Control who is allowed to use <code>/play</code> and add songs in this chat.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/playmode</code></td><td>Open the interactive play mode panel</td></tr>
+<tr><td><code>/playmode enable</code></td><td>Only admins and authorized users can play</td></tr>
+<tr><td><code>/playmode disable</code></td><td>Everyone can play (default)</td></tr>
+</table>`
 
-<b>⚙️ Options:</b>
-• <b>enable</b> — Only admins and authorized users can play
-• <b>disable</b> — Everyone can play (default)`
-
-	cmdDeleteHelp := `<i>Toggle automatic deletion of bot commands in this chat.</i>
-
-<u>Usage:</u>
-<b>/cmddelete [enable|disable]</b> — Set command deletion status
-
-<b>⚙️ Options:</b>
-• <b>enable</b> — Commands will be deleted after being handled
-• <b>disable</b> — Commands will remain in the chat (default)`
+	cmdDeleteHelp := `<aside>Automatically delete user command messages after the bot handles them to keep the chat tidy.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/cmddelete</code></td><td>Open the command-delete toggle panel</td></tr>
+<tr><td><code>/cmddelete enable</code></td><td>Auto-delete handled command messages</td></tr>
+<tr><td><code>/cmddelete disable</code></td><td>Keep command messages (default)</td></tr>
+</table>`
 
 	helpTexts["/cmddelete"] = cmdDeleteHelp
 	helpTexts["/commanddelete"] = cmdDeleteHelp
@@ -74,26 +79,24 @@ func init() {
 		},
 	}
 
-	cleanModeHelp := `<i>Enable timed cleanup for command/service messages in this chat.</i>
-
-<u>Usage:</u>
-<b>/cleanmode [enable|disable]</b> — Set clean mode status
-
-<b>⚙️ Behavior:</b>
-• <b>enable</b> — Bot replies and command messages are auto-deleted after a short delay
-• <b>disable</b> — Keep messages in chat (default)`
+	cleanModeHelp := `<aside>Automatically delete the bot's reply and service messages after a short delay.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/cleanmode</code></td><td>Open the clean mode toggle panel</td></tr>
+<tr><td><code>/cleanmode enable</code></td><td>Auto-delete bot replies after a delay</td></tr>
+<tr><td><code>/cleanmode disable</code></td><td>Keep bot messages in chat (default)</td></tr>
+</table>`
 
 	helpTexts["/cleanmode"] = cleanModeHelp
 
-	helpTexts["/adminmode"] = `<i>Control who can use admin-level music commands in this chat.</i>
-
-<u>Usage:</u>
-<b>/adminmode [admin|adminauth|everyone]</b> — Set admin command access
-
-<b>⚙️ Options:</b>
-• <b>admin</b> — Only chat admins can use admin commands
-• <b>adminauth</b> — Chat admins + authorized users can use admin commands (default)
-• <b>everyone</b> — Everyone can use admin commands`
+	helpTexts["/adminmode"] = `<aside>Control who can use admin-level music commands (<code>/skip</code>, <code>/pause</code>, <code>/stop</code>, etc.) in this chat.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/adminmode</code></td><td>Open the interactive admin mode panel</td></tr>
+<tr><td><code>/adminmode admin</code></td><td>Chat admins only</td></tr>
+<tr><td><code>/adminmode adminauth</code></td><td>Chat admins + authorized users (default)</td></tr>
+<tr><td><code>/adminmode everyone</code></td><td>Everyone in the chat</td></tr>
+</table>`
 	dashboards["playmode"] = dashboardDef{
 		title:       func(chatID int64) string { return F(chatID, "playmode_title") },
 		description: func(chatID int64) string { return F(chatID, "playmode_desc") },

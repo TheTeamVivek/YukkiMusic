@@ -29,29 +29,13 @@ import (
 )
 
 func init() {
-	helpTexts["/speed"] = `<i>Control playback speed (tempo).</i>
-
-<u>Usage:</u>
-<b>/speed</b> — Show current speed
-<b>/speed [multiplier]</b> — Set speed (0.5-4.0x)
-<b>/speed normal</b> or <b>/speed reset</b> — Reset to 1.0x
-
-<b>⚙️ Features:</b>
-• Range: 0.50x to 4.00x
-• Pitch preservation
-• Real-time adjustment
-
-<b>🔒 Restrictions:</b>
-• Only <b>chat admins</b> or <b>authorized users</b> can use this
-
-<b>💡 Examples:</b>
-<code>/speed 1.5</code> — Play 1.5x faster
-<code>/speed 0.75</code> — Play slower (0.75x)
-<code>/speed normal</code> — Reset to normal speed
-
-<b>⚠️ Notes:</b>
-• Speed affects duration calculations
-• Suffix 'x' is optional: <code>1.5</code> = <code>1.5x</code>`
+	helpTexts["/speed"] = `<aside>Adjust playback tempo in real time (0.50x to 4.00x) with pitch preservation.</aside>
+<table bordered striped compact>
+<tr><td><code>/speed</code></td><td>Show current speed</td></tr>
+<tr><td><code>/speed 1.5</code></td><td>Set speed (0.5 – 4.0)</td></tr>
+<tr><td><code>/speed normal</code></td><td>Reset to 1.0x (or <code>/speed reset</code>)</td></tr>
+<tr><td><code>/cspeed</code></td><td>Linked channel variant</td></tr>
+</table>`
 }
 
 func speedHandler(c *td.Client, m *td.Message) error {

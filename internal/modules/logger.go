@@ -27,6 +27,15 @@ import (
 )
 
 func init() {
+	helpTexts["/logger"] = `<aside>Enable or disable activity logging to the configured logger chat/channel.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/logger</code></td><td>Open the interactive logger toggle panel</td></tr>
+<tr><td><code>/logger enable</code></td><td>Enable bot activity logging</td></tr>
+<tr><td><code>/logger disable</code></td><td>Disable bot activity logging</td></tr>
+</table>
+<footer>Owner &amp; Sudo only.</footer>`
+
 	dashboards["logger"] = dashboardDef{
 		title:       func(chatID int64) string { return F(chatID, "logger_title") },
 		description: func(chatID int64) string { return F(chatID, "logger_desc") },

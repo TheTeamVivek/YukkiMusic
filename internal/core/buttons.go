@@ -229,8 +229,12 @@ func GetPlayMarkup(chatID, roomChatID int64, snap RoomState, queued bool) td.Rep
 	return &td.ReplyMarkupInlineKeyboard{Rows: rows}
 }
 
-func GetGroupHelpKeyboard(chatID int64) td.ReplyMarkup {
-	return keyboard(row(urlBtnT(chatID, "GC_HELP_BTN", "https://t.me/"+botUsername()+"?start=pm_help")))
+func GetGroupHelpKeyboard(chatID int64, deepLink ...string) td.ReplyMarkup {
+	target := "pm_help"
+	if len(deepLink) > 0 && deepLink[0] != "" {
+		target = deepLink[0]
+	}
+	return keyboard(row(urlBtnT(chatID, "GC_HELP_BTN", "https://t.me/"+botUsername()+"?start="+target)))
 }
 
 func GetStartMarkup(chatID int64) td.ReplyMarkup {
@@ -266,8 +270,12 @@ func GetHelpKeyboard(chatID int64) td.ReplyMarkup {
 	)
 }
 
-func GetBackKeyboard(chatID int64) td.ReplyMarkup {
-	return keyboard(row(styleBtnT(chatID, "BACK_BTN", "help:main", "blue")))
+func GetBackKeyboard(chatID int64, target ...string) td.ReplyMarkup {
+	cb := "help:main"
+	if len(target) > 0 && target[0] != "" {
+		cb = target[0]
+	}
+	return keyboard(row(styleBtnT(chatID, "BACK_BTN", cb, "blue")))
 }
 
 func GetRestartConfirmMarkup(chatID int64) td.ReplyMarkup {

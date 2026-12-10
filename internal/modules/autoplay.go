@@ -36,20 +36,18 @@ import (
 var errNoRoom = errors.New("no active room")
 
 func init() {
-	helpTexts["/autoplay"] = `<i>Automatically play recommended songs when the queue ends.</i>
-
-<u>Usage:</u>
-<b>/autoplay</b> — Open the autoplay control panel
-<b>/autoplay enable</b> — Enable autoplay
-<b>/autoplay disable</b> — Disable autoplay
-
-<b>⚙️ Behavior:</b>
-• When enabled, once the queue finishes the bot keeps playing similar recommended tracks from YouTube.
-• Recommendations are based on the last played song and skip tracks already in the queue.
-• Autoplay is tied to the current session and resets once playback stops.
-
-<b>🔒 Restrictions:</b>
-• Only <b>chat admins</b> or <b>authorized users</b> can use this`
+	helpTexts["/autoplay"] = `<aside>Keep music going automatically with YouTube recommendations after the queue finishes.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/autoplay</code></td><td>Open toggle panel</td></tr>
+<tr><td><code>/autoplay enable</code></td><td>Turn autoplay on</td></tr>
+<tr><td><code>/autoplay disable</code></td><td>Turn autoplay off</td></tr>
+</table>
+<h4>💡 How It Works</h4>
+<ul>
+<li>Picks similar tracks based on the last played song and avoids repeating tracks already in the queue.</li>
+<li>Resets automatically when playback stops or the room closes.</li>
+</ul>`
 
 	dashboards["autoplay"] = dashboardDef{
 		title:       func(chatID int64) string { return F(chatID, "autoplay_title") },

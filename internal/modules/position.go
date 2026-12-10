@@ -28,17 +28,15 @@ import (
 )
 
 func init() {
-	helpTexts["/position"] = `<i>Show current playback position and track info.</i>
-
-<u>Usage:</u>
-<b>/position</b> — Show position
-<b>/pos</b> — Alias for /position
-
-<b>📊 Information Displayed:</b>
-• Current track title & link
-• Current playback position & duration
-• Playback speed
-• Requester`
+	helpTexts["/position"] = `<aside>Display the current playback timestamp, total duration, speed, and requester for the active track.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/position</code></td><td>Show group VC playback timestamp</td></tr>
+<tr><td><code>/pos</code></td><td>Short alias for <code>/position</code></td></tr>
+<tr><td><code>/cposition</code></td><td>Show linked channel VC timestamp</td></tr>
+</table>`
+	helpTexts["/pos"] = helpTexts["/position"]
+	helpTexts["/cposition"] = helpTexts["/position"]
 }
 
 func positionHandler(c *td.Client, m *td.Message) error {

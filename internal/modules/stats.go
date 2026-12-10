@@ -42,20 +42,18 @@ import (
 )
 
 func init() {
-	helpTexts["/stats"] = `<i>View detailed bot statistics.</i>
-
-<u>Usage:</u>
-<b>/stats</b> — Show statistics
-
-<b>📊 Information Shown:</b>
-• System stats (OS, CPU, RAM, disk)
-• Go runtime stats (memory, GC)
-• Server resources
-• MongoDB stats
-• Served chats & users
-
-<b>🔒 Restrictions:</b>
-• <b>Sudo users</b> only`
+	helpTexts["/stats"] = `<aside>View a live diagnostic report covering bot usage, server hardware, Go runtime memory, and database health.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/stats</code></td><td>Display full bot, system, and database statistics</td></tr>
+</table>
+<h4>📊 Included Metrics</h4>
+<ul>
+<li><b>Bot &amp; Database:</b> Total served chats, DM users, sudoers, blacklisted chats/users, and MongoDB storage stats</li>
+<li><b>System:</b> CPU usage, RAM &amp; swap consumption, disk space, and host uptime</li>
+<li><b>Runtime:</b> Go version, TDLib/NTgCalls versions, goroutine count, and heap memory</li>
+</ul>
+<footer>Sudo users &amp; Owner only.</footer>`
 }
 
 func resolveTdVersion() string {

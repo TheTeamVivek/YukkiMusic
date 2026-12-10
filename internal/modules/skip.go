@@ -30,23 +30,12 @@ import (
 )
 
 func init() {
-	helpTexts["/skip"] = `<i>Skip the currently playing track and play the next in queue.</i>
-
-<u>Usage:</u>
-<b>/skip</b> — Skip current track
-
-<b>⚙️ Behavior:</b>
-• Downloads next track in queue
-• Starts playback automatically
-• If queue is empty and loop is 0, stops playback
-
-<b>🔒 Restrictions:</b>
-• Only <b>chat admins</b> or <b>authorized users</b> can use this
-
-<b>⚠️ Notes:</b>
-• Cannot be undone
-• If no tracks in queue, playback stops
-• Loop count affects skip behavior`
+	helpTexts["/skip"] = `<aside>Skip the current song and move straight to the next track in the queue (or autoplay recommendations if enabled).</aside>
+<table bordered striped compact>
+<tr><td><code>/skip</code></td><td>Skip current track</td></tr>
+<tr><td><code>/cskip</code></td><td>Skip in linked channel</td></tr>
+</table>
+<footer>If the queue is empty and autoplay is off, playback stops.</footer>`
 }
 
 func skipHandler(c *td.Client, m *td.Message) error {

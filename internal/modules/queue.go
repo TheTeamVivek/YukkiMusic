@@ -33,6 +33,46 @@ import (
 	"yukkimusic/internal/utils"
 )
 
+func init() {
+	helpTexts["/queue"] = `<aside>Inspect the currently playing track and all upcoming tracks waiting in the queue.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/queue</code></td><td>View the group voice chat queue</td></tr>
+<tr><td><code>/cqueue</code></td><td>View the linked channel's queue</td></tr>
+</table>
+<h4>✨ Interactive Controls</h4>
+<ul>
+<li>Tap <b>Play Now</b> to jump straight to a queued track (admin/auth)</li>
+<li>Tap <b>⨯</b> next to a track to remove it from the queue</li>
+</ul>`
+	helpTexts["/cqueue"] = helpTexts["/queue"]
+
+	helpTexts["/remove"] = `<aside>Remove a specific upcoming track from the queue by its position number.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/remove &lt;index&gt;</code></td><td>Remove the track at that queue position</td></tr>
+<tr><td><code>/cremove &lt;index&gt;</code></td><td>Remove a track from the linked channel queue</td></tr>
+</table>
+<footer>Use <code>/queue</code> first to check track position numbers.</footer>`
+	helpTexts["/cremove"] = helpTexts["/remove"]
+
+	helpTexts["/move"] = `<aside>Reorder the queue by moving a track from one position to another.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/move &lt;from&gt; &lt;to&gt;</code></td><td>Move track from position <code>from</code> to <code>to</code></td></tr>
+<tr><td><code>/cmove &lt;from&gt; &lt;to&gt;</code></td><td>Reorder tracks in the linked channel queue</td></tr>
+</table>`
+	helpTexts["/cmove"] = helpTexts["/move"]
+
+	helpTexts["/clear"] = `<aside>Clear all waiting tracks from the queue without stopping the currently playing song.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/clear</code></td><td>Empty the group queue</td></tr>
+<tr><td><code>/cclear</code></td><td>Empty the linked channel queue</td></tr>
+</table>`
+	helpTexts["/cclear"] = helpTexts["/clear"]
+}
+
 func queueHandler(c *td.Client, m *td.Message) error {
 	return handleQueue(c, m, false)
 }
