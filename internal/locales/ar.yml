@@ -18,7 +18,7 @@ START_HELP_BTN: "{emoji:❓} المساعدة والأوامر"
 
 UPDATES_BTN: "{emoji:📢} التحديثات"
 SUPPORT_BTN: "{emoji:💬} الدعم"
-SOURCE_BTN: "{emoji:🔗} الكود المصدري"
+SOURCE_BTN: "{emoji:5280942781861208168|🔗} الكود المصدري"
 
 HELP_ADMINS_BTN: "{emoji:🛠} المشرفون"
 HELP_PUBLIC_BTN: "{emoji:🌍} عام"
@@ -482,7 +482,7 @@ play_added_to_queue_single: |
   </aside>
   <table bordered striped compact>
   <tr><td><b>{emoji:⏱️} المدة</b></td><td><code>{duration}</code></td></tr>
-  <tr><td><b>{emoji:🎧} بواسطة</b></td><td>{by}</td></tr>
+  <tr><td><b>{emoji:5321186573885119857|🎧} بواسطة</b></td><td>{by}</td></tr>
   </table>
   <footer>استخدم <code>/queue</code> لعرض القائمة الكاملة.</footer>
 
@@ -493,7 +493,7 @@ play_all_tracks_skipped: "{emoji:❌} تم تخطي جميع المقاطع ال
 play_failed: "{emoji:❌} فشل التشغيل\nالخطأ: {error}"
 play_unable: "<b> {emoji:❌} تعذر التشغيل </b>\n\n<i>يرجى <b>إعادة بدء</b> المحادثة الصوتية.</i>"
 rtmp_play_unsupported: "{emoji:⚠️} <b>لا يمكن التشغيل في محادثة صوتية RTMP / بث مباشر.</b>\n\n<i>تم إيقاف التشغيل.</i>"
-play_downloading_song: "{emoji:📥} جاري تنزيل الأغنية \"{title}\""
+play_downloading_song: "{emoji:4967477144973214631|📥} جاري تنزيل الأغنية \"{title}\""
 play_download_canceled: "{emoji:⚠️} تم إلغاء التنزيل بواسطة {user}."
 play_already_in_queue: "{emoji:✅} <b>المقطع مضاف بالفعل!</b>\n\n<i>{title}</i> قيد التشغيل بالفعل أو في قائمة الانتظار."
 play_already_playing: "{emoji:⚠️} <b>هناك مقطع قيد التشغيل بالفعل.</b>\n\nيرجى الانتظار حتى ينتهي أو استخدم <code>/stop</code> لإيقافه أولاً."
@@ -503,7 +503,7 @@ play_added_multiple: |
   <table bordered striped compact>
   <tr><td><b>{emoji:➕} المضافة</b></td><td><code>{count}</code></td></tr>
   <tr><td><b>{emoji:📜} حجم القائمة</b></td><td><code>{queue_size}</code></td></tr>
-  <tr><td><b>{emoji:🎧} بواسطة</b></td><td>{user}</td></tr>
+  <tr><td><b>{emoji:5321186573885119857|🎧} بواسطة</b></td><td>{user}</td></tr>
   </table>
   <footer><i>استخدم <code>/queue</code> لعرض القائمة الكاملة.</i></footer>
 play_queue_limit_hint: "{emoji:⚠️} <i>وصلت قائمة الانتظار للحد الأقصى — تم تخطي بعض المقاطع.</i>"
@@ -760,11 +760,11 @@ start_group: |
   </tg-button-row>
 
 stream_queue_finished: "{emoji:🎵} <b>انتهت قائمة الانتظار!</b>\n\nلا توجد أغاني أخرى للتشغيل. استخدم /play لإضافة المزيد! {emoji:🎶}"
-stream_downloading_next: "{emoji:📥} جاري تنزيل المقطع التالي..."
+stream_downloading_next: "{emoji:4967477144973214631|📥} جاري تنزيل المقطع التالي..."
 stream_autoplay_next: "{emoji:🔁} التشغيل التلقائي: <b>{title}</b>"
 stream_download_fail: "{emoji:❌} فشل التنزيل.\nالخطأ: <code>{error}</code>"
 download_progress: |
-  {emoji:📥} جاري تنزيل أغنيتك...
+  {emoji:4967477144973214631|📥} جاري تنزيل أغنيتك...
 
   <b>التقدم:</b> {percentage}%
   <b>السرعة:</b> {speed}
@@ -783,7 +783,7 @@ stream_now_playing_rich: |
   <aside><b><a href="{url}">{title}</a></b></aside>
   <table bordered striped compact>
   <tr><td><b>{emoji:⏱️} المدة</b></td><td><code>{duration}</code></td></tr>
-  <tr><td><b>{emoji:🎧} بواسطة</b></td><td>{by}</td></tr>
+  <tr><td><b>{emoji:5321186573885119857|🎧} بواسطة</b></td><td>{by}</td></tr>
   </table>
 
 # 👑 Sudo / Owner Join Messages

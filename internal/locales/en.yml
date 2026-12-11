@@ -19,7 +19,7 @@ START_HELP_BTN: "{emoji:❓} Help & Commands"
 
 UPDATES_BTN: "{emoji:📢} Updates"
 SUPPORT_BTN: "{emoji:💬} Support"
-SOURCE_BTN: "{emoji:🔗} Source Code"
+SOURCE_BTN: "{emoji:5280942781861208168|🔗} Source Code"
 
 HELP_ADMINS_BTN: "{emoji:🛠} Admins"
 HELP_PUBLIC_BTN: "{emoji:🌍} Public"
@@ -494,7 +494,7 @@ play_added_to_queue_single: |
   </aside>
   <table bordered striped compact>
   <tr><td><b>{emoji:⏱️} Duration</b></td><td><code>{duration}</code></td></tr>
-  <tr><td><b>{emoji:🎧} Played by</b></td><td>{by}</td></tr>
+  <tr><td><b>{emoji:5321186573885119857|🎧} Played by</b></td><td>{by}</td></tr>
   </table>
   <footer>Use <code>/queue</code> to view full list.</footer>
 
@@ -506,7 +506,7 @@ play_failed: "{emoji:❌} Failed to play\nError: {error}"
 play_unable: "<b>{emoji:❌} Unable to Play</b>\n\n<i>Please <b>restart the voice chat</b>.</i>"
 
 rtmp_play_unsupported: "{emoji:⚠️} <b>Can't play in an RTMP/live-stream voice chat.</b>\n\n<i>Playback stopped.</i>"
-play_downloading_song: "{emoji:📥} Downloading song \"{title}\""
+play_downloading_song: "{emoji:4967477144973214631|📥} Downloading song \"{title}\""
 play_download_canceled: "{emoji:⚠️} Download canceled by {user}."
 play_already_in_queue: "{emoji:✅} <b>Track already added!</b>\n\n<i>{title}</i> is already playing or in the queue."
 play_already_playing: "{emoji:⚠️} <b>A song is already playing.</b>\n\nPlease wait for it to finish or use <code>/stop</code> to stop it first."
@@ -516,7 +516,7 @@ play_added_multiple: |
   <table bordered striped compact>
   <tr><td><b>{emoji:➕} Added</b></td><td><code>{count}</code></td></tr>
   <tr><td><b>{emoji:📜} Queue Size</b></td><td><code>{queue_size}</code></td></tr>
-  <tr><td><b>{emoji:🎧} Played by</b></td><td>{user}</td></tr>
+  <tr><td><b>{emoji:5321186573885119857|🎧} Played by</b></td><td>{user}</td></tr>
   </table>
   <footer><i>Use <code>/queue</code> to view full list.</i></footer>
 play_queue_limit_hint: "{emoji:⚠️} <i>Queue limit reached — some tracks were skipped.</i>"
@@ -773,11 +773,11 @@ start_group: |
   </tg-button-row>
 
 stream_queue_finished: "{emoji:🎵} <b>Queue Finished!</b>\n\nNo more songs to play. Use /play to add more tracks! {emoji:🎶}"
-stream_downloading_next: "{emoji:📥} Downloading your next track..."
+stream_downloading_next: "{emoji:4967477144973214631|📥} Downloading your next track..."
 stream_autoplay_next: "{emoji:🔁} Autoplay: <b>{title}</b>"
 stream_download_fail: "{emoji:❌} Failed to download.\nError: <code>{error}</code>"
 download_progress: |
-  {emoji:📥} Downloading your track...
+  {emoji:4967477144973214631|📥} Downloading your track...
 
   <b>Progress:</b> {percentage}%
   <b>Speed:</b> {speed}
@@ -796,7 +796,7 @@ stream_now_playing_rich: |
   <aside><b><a href="{url}">{title}</a></b></aside>
   <table bordered striped compact>
   <tr><td><b>{emoji:⏱️} Duration</b></td><td><code>{duration}</code></td></tr>
-  <tr><td><b>{emoji:🎧} Played by</b></td><td>{by}</td></tr>
+  <tr><td><b>{emoji:5321186573885119857|🎧} Played by</b></td><td>{by}</td></tr>
   </table>
 
 # 👑 Sudo / Owner Join Messages

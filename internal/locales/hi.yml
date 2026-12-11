@@ -18,7 +18,7 @@ START_HELP_BTN: "{emoji:❓} सहायता एवं आदेश"
 
 UPDATES_BTN: "{emoji:📢} अद्यतन"
 SUPPORT_BTN: "{emoji:💬} सहायता"
-SOURCE_BTN: "{emoji:🔗} स्रोत कोड"
+SOURCE_BTN: "{emoji:5280942781861208168|🔗} स्रोत कोड"
 
 HELP_ADMINS_BTN: "{emoji:🛠} प्रशासक"
 HELP_PUBLIC_BTN: "{emoji:🌍} सार्वजनिक"
@@ -517,7 +517,7 @@ play_added_to_queue_single: |
   </aside>
   <table bordered striped compact>
   <tr><td><b>{emoji:⏱️} अवधि</b></td><td><code>{duration}</code></td></tr>
-  <tr><td><b>{emoji:🎧} चलाने वाला</b></td><td>{by}</td></tr>
+  <tr><td><b>{emoji:5321186573885119857|🎧} चलाने वाला</b></td><td>{by}</td></tr>
   </table>
   <footer>पूर्ण सूची देखने के लिए <code>/queue</code> का प्रयोग करें।</footer>
 
@@ -529,7 +529,7 @@ play_failed: "{emoji:❌} चलाने में विफल\nत्रु�
 play_unable: "<b> {emoji:❌} चलाने में असमर्थ </b>\n\n<i>कृपया <b>ध्वनि वार्तालाप पुनः आरम्भ</b> करें।</i>"
 rtmp_play_unsupported: "{emoji:⚠️} <b>RTMP/लाइव-स्ट्रीम ध्वनि वार्तालाप में नहीं चलाया जा सकता।</b>\n\n<i>संगीत प्रसारण रोक दिया गया।</i>"
 
-play_downloading_song: "{emoji:📥} संगीत \"{title}\" डाउनलोड किया जा रहा है"
+play_downloading_song: "{emoji:4967477144973214631|📥} संगीत \"{title}\" डाउनलोड किया जा रहा है"
 play_download_canceled: "{emoji:⚠️} {user} द्वारा डाउनलोड रद्द।"
 play_already_in_queue: "{emoji:✅} <b>गीत पूर्व से ही सम्मिलित!</b>\n\n<i>{title}</i> पूर्व से ही चल रहा है अथवा प्रतीक्षा सूची में है।"
 play_already_playing: "{emoji:⚠️} <b>एक संगीत पहले से ही चल रहा है.</b>\n\nकृपया इसके समाप्त होने का इंतज़ार करें या पहले इसे रोकने के लिए <code>/stop</code> का उपयोग करें."
@@ -539,7 +539,7 @@ play_added_multiple: |
   <table bordered striped compact>
   <tr><td><b>{emoji:➕} जोड़े गए</b></td><td><code>{count}</code></td></tr>
   <tr><td><b>{emoji:📜} कुल प्रतीक्षा सूची</b></td><td><code>{queue_size}</code></td></tr>
-  <tr><td><b>{emoji:🎧} चलाने वाला</b></td><td>{user}</td></tr>
+  <tr><td><b>{emoji:5321186573885119857|🎧} चलाने वाला</b></td><td>{user}</td></tr>
   </table>
   <footer><i>पूर्ण सूची देखने के लिए <code>/queue</code> का प्रयोग करें।</i></footer>
 play_queue_limit_hint: "{emoji:⚠️} <i>प्रतीक्षा सूची की सीमा पूर्ण — कुछ संगीत छोड़ दिए गए।</i>"
@@ -809,13 +809,13 @@ start_group: |
   </tg-button-row>
 
 stream_queue_finished: "{emoji:🎵} <b>प्रतीक्षा सूची समाप्त!</b>\n\nचलाने के लिए कोई और गीत नहीं है। अधिक संगीत जोड़ने के लिए /play का प्रयोग करें! {emoji:🎶}"
-stream_downloading_next: "{emoji:📥} आपका अगला संगीत डाउनलोड किया जा रहा है..."
+stream_downloading_next: "{emoji:4967477144973214631|📥} आपका अगला संगीत डाउनलोड किया जा रहा है..."
 
 stream_autoplay_next: "{emoji:🔁} स्वतः वादन: <b>{title}</b>"
 
 stream_download_fail: "{emoji:❌} डाउनलोड में विफल।\nत्रुटि: <code>{error}</code>"
 download_progress: |
-  {emoji:📥} आपका संगीत डाउनलोड किया जा रहा है...
+  {emoji:4967477144973214631|📥} आपका संगीत डाउनलोड किया जा रहा है...
 
   <b>प्रगति:</b> {percentage}%
   <b>गति:</b> {speed}
@@ -834,7 +834,7 @@ stream_now_playing_rich: |
   <aside><b><a href="{url}">{title}</a></b></aside>
   <table bordered striped compact>
   <tr><td><b>{emoji:⏱️} अवधि</b></td><td><code>{duration}</code></td></tr>
-  <tr><td><b>{emoji:🎧} चलाने वाला</b></td><td>{by}</td></tr>
+  <tr><td><b>{emoji:5321186573885119857|🎧} चलाने वाला</b></td><td>{by}</td></tr>
   </table>
 
 # 👑 Sudo / Owner Join Messages
