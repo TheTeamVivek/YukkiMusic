@@ -951,7 +951,7 @@ help_admin: |
   </details>
 
   <details>
-  <summary><b>{emoji:📜} प्रतीक्षा सूची</b></summary>
+  <summary><b>{emoji:5321451272719572916|📜} प्रतीक्षा सूची</b></summary>
   <table bordered striped compact>
   <tr><th>आदेश</th><th>विवरण</th></tr>
   <tr><td><code>/queue</code></td><td>प्रतीक्षा सूची के सभी गीत दिखाएँ।</td></tr>
@@ -992,7 +992,21 @@ help_admin: |
   <tr><td><code>/reload</code></td><td>प्रशासक कैश और ध्वनि वार्तालाप स्थिति ताज़ा करें।</td></tr>
   </table>
   </details>
-  <footer>चैनल रूप (जैसे <code>/cpause</code>, <code>/cskip</code>) सम्बद्ध चैनल के ध्वनि वार्तालाप पर लागू होते हैं।</footer>
+
+  <details>
+  <summary><b>{emoji:📢} चैनल प्ले</b></summary>
+  <p><i>इस समूह से एक चैनल जोड़ें ताकि प्रशासक यहीं से उस चैनल के ध्वनि वार्तालाप में संगीत चला और नियंत्रित कर सकें।</i></p>
+  <table bordered striped compact>
+  <tr><th>आदेश</th><th>विवरण</th></tr>
+  <tr><td><code>/channelplay</code></td><td>चैनल जोड़ें (<code>@username</code>, चैनल ID दें, या हटाने के लिए <code>disable</code> लिखें)।</td></tr>
+  <tr><td><code>/cplay</code></td><td>सम्बद्ध चैनल के ध्वनि वार्तालाप में गीत या प्लेलिस्ट चलाएँ।</td></tr>
+  <tr><td><code>/cfplay</code></td><td>सम्बद्ध चैनल में तुरंत बलपूर्वक नया गीत चलाएँ।</td></tr>
+  <tr><td><code>/vcplay</code></td><td>सम्बद्ध चैनल के ध्वनि वार्तालाप में वीडियो चलाएँ।</td></tr>
+  </table>
+  <p><b>नियंत्रण:</b> किसी भी आदेश से पहले <code>c</code> लगाएँ — जैसे <code>/cpause</code>, <code>/cresume</code>, <code>/cskip</code>, <code>/cstop</code>, <code>/cmute</code>, <code>/cunmute</code>, <code>/cqueue</code>, <code>/cseek</code>, <code>/cspeed</code>, <code>/cloop</code>।</p>
+  <p><i>आवश्यकता: बोट और सहायक दोनों का लक्ष्य चैनल में प्रशासक होना आवश्यक है।</i></p>
+  </details>
+  <footer>पूर्ण उपयोग विवरण के लिए किसी भी आदेश पर टैप करें।</footer>
 
 help_public: |
   <h3>{emoji:🌍} सार्वजनिक आदेश</h3>

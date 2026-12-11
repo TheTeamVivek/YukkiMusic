@@ -913,7 +913,7 @@ help_admin: |
   </details>
 
   <details>
-  <summary><b>{emoji:📜} Queue</b></summary>
+  <summary><b>{emoji:5321451272719572916|📜} Queue</b></summary>
   <table bordered striped compact>
   <tr><th>Command</th><th>Description</th></tr>
   <tr><td><code>/queue</code></td><td>Show every waiting track.</td></tr>
@@ -954,7 +954,21 @@ help_admin: |
   <tr><td><code>/reload</code></td><td>Refresh the admin cache and voice-chat state.</td></tr>
   </table>
   </details>
-  <footer>Channel variants (e.g. <code>/cpause</code>, <code>/cskip</code>) act on the linked channel's voice chat.</footer>
+
+  <details>
+  <summary><b>{emoji:📢} Channel Play</b></summary>
+  <p><i>Link a channel to this group so admins can stream and control music in the channel's voice chat right from here.</i></p>
+  <table bordered striped compact>
+  <tr><th>Command</th><th>Description</th></tr>
+  <tr><td><code>/channelplay</code></td><td>Link a channel (pass <code>@username</code>, channel ID, or <code>disable</code> to unlink).</td></tr>
+  <tr><td><code>/cplay</code></td><td>Play a song or playlist in the linked channel's voice chat.</td></tr>
+  <tr><td><code>/cfplay</code></td><td>Force-play a track immediately in the linked channel.</td></tr>
+  <tr><td><code>/vcplay</code></td><td>Stream video with audio in the linked channel's voice chat.</td></tr>
+  </table>
+  <p><b>Controls:</b> Prefix any playback or queue command with <code>c</code> — e.g. <code>/cpause</code>, <code>/cresume</code>, <code>/cskip</code>, <code>/cstop</code>, <code>/cmute</code>, <code>/cunmute</code>, <code>/cqueue</code>, <code>/cseek</code>, <code>/cspeed</code>, <code>/cloop</code>.</p>
+  <p><i>Requirements: Both the bot and assistant must be admins in the target channel.</i></p>
+  </details>
+  <footer>Tap any command above for full usage details.</footer>
 
 help_public: |
   <h3>{emoji:🌍} Public Commands</h3>

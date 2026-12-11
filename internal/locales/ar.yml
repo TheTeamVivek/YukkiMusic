@@ -900,7 +900,7 @@ help_admin: |
   </details>
 
   <details>
-  <summary><b>{emoji:📜} قائمة الانتظار</b></summary>
+  <summary><b>{emoji:5321451272719572916|📜} قائمة الانتظار</b></summary>
   <table bordered striped compact>
   <tr><th>الأمر</th><th>الوصف</th></tr>
   <tr><td><code>/queue</code></td><td>اعرض جميع المقاطع المنتظرة.</td></tr>
@@ -941,7 +941,21 @@ help_admin: |
   <tr><td><code>/reload</code></td><td>حدّث ذاكرة المشرفين وحالة المحادثة الصوتية.</td></tr>
   </table>
   </details>
-  <footer>صيغ القناة (مثل <code>/cpause</code> و<code>/cskip</code>) تعمل على المحادثة الصوتية للقناة المرتبطة.</footer>
+
+  <details>
+  <summary><b>{emoji:📢} تشغيل القناة</b></summary>
+  <p><i>اربط قناة بهذه المجموعة ليتمكن المشرفون من تشغيل وإدارة الموسيقى في المحادثة الصوتية للقناة مباشرة من هنا.</i></p>
+  <table bordered striped compact>
+  <tr><th>الأمر</th><th>الوصف</th></tr>
+  <tr><td><code>/channelplay</code></td><td>اربط قناة (مرّر <code>@username</code> أو معرّف القناة أو <code>disable</code> لإلغاء الربط).</td></tr>
+  <tr><td><code>/cplay</code></td><td>شغّل أغنية أو قائمة تشغيل في المحادثة الصوتية للقناة المرتبطة.</td></tr>
+  <tr><td><code>/cfplay</code></td><td>فرض تشغيل مقطع فوراً في القناة المرتبطة.</td></tr>
+  <tr><td><code>/vcplay</code></td><td>تشغيل فيديو بالصوت في المحادثة الصوتية للقناة المرتبطة.</td></tr>
+  </table>
+  <p><b>التحكم:</b> أضف حرف <code>c</code> قبل أي أمر تشغيل أو انتظار — مثل <code>/cpause</code> و<code>/cresume</code> و<code>/cskip</code> و<code>/cstop</code> و<code>/cmute</code> و<code>/cunmute</code> و<code>/cqueue</code> و<code>/cseek</code> و<code>/cspeed</code> و<code>/cloop</code>.</p>
+  <p><i>المتطلبات: يجب أن يكون البوت والمساعد مشرفين في القناة المستهدفة.</i></p>
+  </details>
+  <footer>اضغط على أي أمر أعلاه لعرض تفاصيل الاستخدام الكاملة.</footer>
 
 help_public: |
   <h3>{emoji:🌍} الأوامر العامة</h3>

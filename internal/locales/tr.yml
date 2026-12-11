@@ -901,7 +901,7 @@ help_admin: |
   </details>
 
   <details>
-  <summary><b>{emoji:📜} Sıra</b></summary>
+  <summary><b>{emoji:5321451272719572916|📜} Sıra</b></summary>
   <table bordered striped compact>
   <tr><th>Komut</th><th>Açıklama</th></tr>
   <tr><td><code>/queue</code></td><td>Bekleyen tüm parçaları göster.</td></tr>
@@ -942,7 +942,21 @@ help_admin: |
   <tr><td><code>/reload</code></td><td>Yönetici önbelleğini ve sesli sohbet durumunu yenile.</td></tr>
   </table>
   </details>
-  <footer>Kanal varyantları (ör. <code>/cpause</code>, <code>/cskip</code>) bağlı kanalın sesli sohbetinde çalışır.</footer>
+
+  <details>
+  <summary><b>{emoji:📢} Kanal Oynatma</b></summary>
+  <p><i>Yöneticilerin bağlı kanalın sesli sohbetinde doğrudan bu gruptan müzik çalıp yönetebilmesi için bir kanal bağlayın.</i></p>
+  <table bordered striped compact>
+  <tr><th>Komut</th><th>Açıklama</th></tr>
+  <tr><td><code>/channelplay</code></td><td>Kanal bağla (<code>@username</code>, kanal ID'si veya bağlantıyı kesmek için <code>disable</code> yaz).</td></tr>
+  <tr><td><code>/cplay</code></td><td>Bağlı kanalın sesli sohbetinde şarkı veya çalma listesi çal.</td></tr>
+  <tr><td><code>/cfplay</code></td><td>Bağlı kanalda bir parçayı sırayı atlayarak hemen çal.</td></tr>
+  <tr><td><code>/vcplay</code></td><td>Bağlı kanalın sesli sohbetinde sesli video oynat.</td></tr>
+  </table>
+  <p><b>Kontroller:</b> Herhangi bir oynatma veya sıra komutunun başına <code>c</code> ekle — örn. <code>/cpause</code>, <code>/cresume</code>, <code>/cskip</code>, <code>/cstop</code>, <code>/cmute</code>, <code>/cunmute</code>, <code>/cqueue</code>, <code>/cseek</code>, <code>/cspeed</code>, <code>/cloop</code>.</p>
+  <p><i>Gereksinim: Hem bot hem de asistan hedef kanalda yönetici olmalıdır.</i></p>
+  </details>
+  <footer>Tam kullanım ayrıntıları için yukarıdaki herhangi bir komuta dokunun.</footer>
 
 help_public: |
   <h3>{emoji:🌍} Genel Komutlar</h3>
