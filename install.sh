@@ -9,7 +9,7 @@ set -u
 NTGCALLS_VERSION="v4.0.0-beta07"
 GO_REQUIRED="1.27.0"
 GO_TARGET="1.27.0"
-GOTDBOT_TOOLS_VERSION="v0.10.3"
+GOTDBOT_TOOLS_VERSION="v0.10.4"
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"
 INSTALL_LOG="$(mktemp "${TMPDIR:-/tmp}/yukki_install_XXXXXX.log" 2>/dev/null || mktemp /tmp/yukki_install_XXXXXX 2>/dev/null || echo "/tmp/yukki_install_$$.log")"

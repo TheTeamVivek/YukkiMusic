@@ -69,7 +69,6 @@ func Init() (func(), error) {
 
 func initBot() error {
 	opts := td.DefaultClientConfig()
-	opts.LibraryPath = "./libtdjson.so.1.8.71"
 	opts.ParseMode = td.ParseModeHTML
 	opts.PanicHandler = clientPanicHandler
 	opts.ErrorHandler = clientErrorHandler

@@ -3,7 +3,7 @@ module yukkimusic
 go 1.27
 
 require (
-	github.com/AshokShau/gotdbot v0.10.3
+	github.com/AshokShau/gotdbot v0.10.4
 	github.com/joho/godotenv v1.5.1
 	github.com/mtgo-labs/session-converter v0.6.0
 	github.com/shirou/gopsutil/v3 v3.24.5
