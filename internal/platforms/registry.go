@@ -21,6 +21,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"sort"
 	"strconv"
 	"strings"
@@ -149,6 +150,8 @@ func Download(
 		path, err := p.Download(ctx, track, msg)
 		if err == nil {
 			utils.Log.Info("Download ok via " + string(p.Name()) + " -> " + path)
+			now := time.Now()
+			_ = os.Chtimes(path, now, now)
 			return path, nil
 		}
 

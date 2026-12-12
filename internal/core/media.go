@@ -69,6 +69,7 @@ func (r *Room) Play(t *state.Track, path string, force ...bool) error {
 	r.offset, r.anchor = 0, time.Time{}
 	r.mu.Unlock()
 
+	touch(path)
 	if err := r.play(); err != nil {
 		r.mu.Lock()
 		r.track = nil

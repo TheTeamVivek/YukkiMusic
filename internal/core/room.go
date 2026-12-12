@@ -31,13 +31,9 @@ import (
 	"yukkimusic/ntgcalls"
 )
 
-var (
-	// ErrRoomClosed is returned when a room that was already removed from
-	// the registry tries to (re)start a stream.
-	ErrRoomClosed = errors.New("room closed")
-
-	FileCacheDuration = 1 * time.Minute
-)
+// ErrRoomClosed is returned when a room that was already removed from
+// the registry tries to (re)start a stream.
+var ErrRoomClosed = errors.New("room closed")
 
 // Registry holds every live room, keyed by the room's chat id.
 type Registry struct {
@@ -96,7 +92,6 @@ func (reg *Registry) DeleteIf(chatID int64, expected *Room) bool {
 	delete(reg.rooms, chatID)
 	reg.mu.Unlock()
 
-	room.cleanupFile()
 	room.Stop()
 	return true
 }

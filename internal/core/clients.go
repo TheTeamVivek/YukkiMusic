@@ -50,6 +50,7 @@ func Init() (func(), error) {
 	Assistants = cm
 
 	detectPremium(cm)
+	startCleanup()
 
 	shutdown := func() {
 		utils.Log.Info("Stopping bot...")
