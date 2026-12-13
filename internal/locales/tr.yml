@@ -119,16 +119,26 @@ blacklist_list_users: "{emoji:👤} <b>Kullanıcılar:</b>"
 
 # 🎧 CPlay (Channel Play)
 
-cplay_id_not_set: "{emoji:⚠️} Kanal oynatma (cplay) ID'si ayarlanmamış.\nAyarlamak için <code>/setcplay &lt;sohbet_id&gt;</code> komutunu kullan."
-cplay_usage: "<b>Kullanım:</b> <code>/setcplay &lt;kanal_id | @kullanıcı_adı | linked | off&gt;</code>"
-cplay_resolve_peer_fail: "<b>Kanal çözülemedi:</b> Kanal detayları alınamadı. Bu kanala erişimim olduğundan emin ol."
-cplay_invalid_target: "<b>Geçersiz Hedef:</b> Sağlanan ID geçerli bir kanal değil."
-cplay_channel_not_accessible: "<b>Kanala Erişilemiyor:</b> Kanal bilgileri alınamadı. Lütfen hedef kanalda yönetici olduğumdan emin ol."
-cplay_bot_invite_permission_missing: "{emoji:⚠️} <b>Eksik İzin:</b> Hedef kanalda yöneticiyim ancak <code>Kullanıcı Davet Et</code> izni kapalı. Lütfen açıp tekrar deneyin."
-cplay_channel_not_linked: "{emoji:⚠️} <b>Bağlı kanal bulunamadı:</b> Bu sohbet herhangi bir kanal/gruba bağlı değil."
-cplay_save_error: "<b>Hata:</b> Kanal oynatma ayarları kaydedilemedi."
-cplay_disabled: "{emoji:✅} <b>Kanal Oynatma devre dışı bırakıldı.</b> Bu sohbet için kanal oynatma komutları (örn. <code>/cplay</code>, <code>/cskip</code>) artık kapalı."
-cplay_enabled: "{emoji:✅} <b>Kanal Oynatma etkinleştirildi.</b> Tüm kanal oynatma komutları (örn. <code>/cplay</code>, <code>/cskip</code>) artık <code>{channel_id}</code> kanalında çalışacak."
+cplay_id_not_set: "{emoji:⚠️} <b>Kanal Oynatma ayarlı değil.</b>\n\nBir kanal bağlamak için <code>/setcplay &lt;channel_id | @username | linked&gt;</code> kullanın."
+cplay_usage: |
+  <h3>{emoji:📢} Kanal Oynatma</h3>
+  <aside>Doğrudan bu gruptan bir kanalın sesli sohbetinde müzik çalmak ve kontrol etmek için kanal bağlayın.</aside>
+  <table bordered striped compact>
+  <tr><td><code>/setcplay @username</code></td><td>Herkese açık kanal kullanıcı adıyla bağla</td></tr>
+  <tr><td><code>/setcplay &lt;id&gt;</code></td><td>Kanal ID'si (<code>-100...</code>) ile bağla</td></tr>
+  <tr><td><code>/setcplay linked</code></td><td>Bu grubun bağlı kanalını otomatik seç</td></tr>
+  <tr><td><code>/setcplay off</code></td><td>Bağlantıyı kes ve devre dışı bırak</td></tr>
+  </table>
+  <footer>Bot hedef kanalda yönetici olmalıdır.</footer>
+cplay_status_linked: "{emoji:📢} <b>Kanal Oynatma Etkin</b>\n\n<i>Şu anda <b>{channel}</b> (<code>{channel_id}</code>) kanalına bağlı.</i>\n\n• <code>/cplay &lt;şarkı&gt;</code> — Bağlı kanalda çal\n• <code>/setcplay off</code> — Kanal bağlantısını kes"
+cplay_resolve_peer_fail: "{emoji:❌} <b>Kanal Çözülemedi</b>\n\n<i>Kanal detayları alınamadı. Bu sohbete erişimim olduğundan emin olun.</i>"
+cplay_invalid_target: "{emoji:⚠️} <b>Geçersiz Hedef</b>\n\n<i>Sağlanan hedef geçerli bir kanal veya süpergrup değil.</i>"
+cplay_channel_not_accessible: "{emoji:🚫} <b>Kanala Erişilemiyor</b>\n\n<i>Kanal bilgileri alınamadı. Hedef kanalda <b>yönetici</b> olduğumdan emin olun.</i>"
+cplay_bot_invite_permission_missing: "{emoji:⚠️} <b>Eksik İzin</b>\n\n<i>Hedef kanalda yöneticiyim ancak <b>Kullanıcı Davet Et</b> izni kapalı.</i>\n\n<code>Kullanıcı Davet Et</code> iznini açıp tekrar deneyin."
+cplay_channel_not_linked: "{emoji:⚠️} <b>Bağlı Kanal Bulunamadı</b>\n\n<i>Bu grubun Telegram ayarlarında bağlı bir kanalı yok.</i>\n\n<code>/setcplay @username</code> kullanın veya kanal ID'sini doğrudan girin."
+cplay_save_error: "{emoji:❌} <b>Kaydetme Başarısız</b>\n\n<i>Kanal oynatma ayarları kaydedilemedi. Lütfen tekrar deneyin.</i>"
+cplay_disabled: "{emoji:⏹️} <b>Kanal Oynatma Devre Dışı</b>\n\n<i>Bağlı kanalın bu grupla bağlantısı kesildi.</i>\n\nİstediğiniz zaman yeniden bağlamak için <code>/setcplay &lt;hedef&gt;</code> kullanın."
+cplay_enabled: "{emoji:✅} <b>Kanal Oynatma Bağlandı</b>\n\n<i><b>{channel}</b> (<code>{channel_id}</code>) kanalına bağlanıldı.</i>\n\nYayın için <code>/cplay &lt;şarkı&gt;</code>, kontrol için <code>/cskip</code> / <code>/cstop</code> kullanın."
 
 # Callback handler messages
 invalid_request: "⚠️ Geçersiz istek."
@@ -220,7 +230,7 @@ autoend_fetch_fail: "{emoji:⚠️} <b>Otomatik Bitirme (AutoEnd) durumu alınam
 autoend_title: "{emoji:⏹️} Otomatik Bitirme Kontrolü"
 autoend_desc: "Etkinleştirildiğinde, sesli sohbette kimse dinlemiyorsa oynatma 120 saniye sonra otomatik olarak durur."
 autoend_update_fail: "{emoji:⚠️} <b>Otomatik Bitirme durumu güncellenemedi.</b>"
-autoend_stopped: "{emoji:⏹️} <b>Oynatma durduruldu</b> — sesli sohbette kimse dinlemiyordu."
+autoend_stopped: "{emoji:⏹️} <b>Oynatma Durduruldu</b>\n\n<i>Sesli sohbette 2 dakika boyunca kimse dinlemediği için oynatma durduruldu ve sıra temizlendi.</i>\n\nYeniden dinlemek için istediğiniz zaman <code>/play &lt;şarkı&gt;</code> kullanın."
 automute_fetch_fail: "{emoji:⚠️} <b>Otomatik Susturma (AutoMute) durumu alınamadı.</b>"
 automute_title: "{emoji:🔇} Otomatik Susturma Koruması"
 automute_desc: "Etkinleştirildiğinde, asistan sesli sohbette susturulursa oynatma duraklatılır, susturma kaldırılınca devam eder ve 5 dakikadan uzun sürerse durdurulur."
@@ -827,6 +837,7 @@ help_autoplay: |
   <table bordered striped compact>
   <tr><th>Komut</th><th>Açıklama</th></tr>
   <tr><td><code>/autoplay</code></td><td>Geçerli oturum için önerileri açıp kapatmak üzere kontrol panelini açar.</td></tr>
+  <tr><td><code>/cautoplay</code></td><td>Bağlı kanalın sesli sohbeti için otomatik oynatmayı açıp kapatır.</td></tr>
   </table>
   <footer>Ayrıntılı kullanım için <code>/help autoplay</code> kullanın.</footer>
 

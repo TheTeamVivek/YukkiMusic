@@ -105,6 +105,7 @@ func Init(bot *td.Client, assistants *core.ClientManager) {
 	bot.OnCommand("logger", WithBlacklistMessage(handleLogger))
 	bot.OnCommand("playmode", WithBlacklistMessage(playmodeHandler))
 	bot.OnCommand("autoplay", WithBlacklistMessage(autoplayHandler))
+	bot.OnCommand("cautoplay", WithBlacklistMessage(cautoplayHandler))
 	bot.OnCommand("reload", WithBlacklistMessage(reloadHandler))
 	bot.OnCommand("restart", WithBlacklistMessage(handleRestart))
 	bot.OnCommand("settings", WithBlacklistMessage(settingsHandler)).AddAliases("setting")

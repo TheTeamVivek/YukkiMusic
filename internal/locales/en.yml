@@ -122,17 +122,26 @@ blacklist_list_users: "{emoji:👤} <b>Users:</b>"
 
 # 🎧 CPlay (Channel Play)
 
-cplay_id_not_set: "{emoji:⚠️} cplay ID not set.\nUse <code>/setcplay &lt;chat_id&gt;</code> to set it."
-cplay_usage: "<b>Usage:</b> <code>/setcplay &lt;channel_id | @username | linked | off&gt;</code>"
-cplay_resolve_peer_fail: "<b>Failed to resolve peer:</b> Could not fetch channel details. Ensure I can access this channel."
-cplay_invalid_target: "<b>Invalid Target:</b> The provided ID is not a valid channel."
-cplay_channel_not_accessible: "<b>Channel Not Accessible:</b> Could not retrieve channel information. Please ensure I am an administrator in the target channel."
-cplay_bot_invite_permission_missing: "{emoji:⚠️} <b>Missing Permission:</b> I am an administrator in the target channel, but the <code>Invite Users</code> permission is disabled. Please enable it and try again."
-
-cplay_channel_not_linked: "{emoji:⚠️} <b>Linked channel not found:</b> This chat is not linked to any channel/group."
-cplay_save_error: "<b>Error:</b> Failed to save CPlay settings."
-cplay_enabled: "{emoji:✅} <b>Channel Play enabled.</b> All channel-play commands (like <code>/cplay</code>, <code>/cskip</code>) will now work in channel <code>{channel_id}</code>."
-cplay_disabled: "{emoji:✅} <b>Channel Play disabled.</b> Channel-play commands (like <code>/cplay</code>, <code>/cskip</code>) are now turned off for this chat."
+cplay_id_not_set: "{emoji:⚠️} <b>Channel Play is not configured.</b>\n\nUse <code>/setcplay &lt;channel_id | @username | linked&gt;</code> to link a channel."
+cplay_usage: |
+  <h3>{emoji:📢} Channel Play</h3>
+  <aside>Link a channel to stream and control music in its voice chat directly from this group.</aside>
+  <table bordered striped compact>
+  <tr><td><code>/setcplay @username</code></td><td>Link by public channel username</td></tr>
+  <tr><td><code>/setcplay &lt;id&gt;</code></td><td>Link by channel ID (e.g. <code>-100...</code>)</td></tr>
+  <tr><td><code>/setcplay linked</code></td><td>Auto-link this group's linked channel</td></tr>
+  <tr><td><code>/setcplay off</code></td><td>Unlink and disable channel play</td></tr>
+  </table>
+  <footer>The bot must be an admin in the target channel.</footer>
+cplay_status_linked: "{emoji:📢} <b>Channel Play Active</b>\n\n<i>Currently linked to <b>{channel}</b> (<code>{channel_id}</code>).</i>\n\n• <code>/cplay &lt;song&gt;</code> — Play in the linked channel\n• <code>/setcplay off</code> — Unlink this channel"
+cplay_resolve_peer_fail: "{emoji:❌} <b>Peer Resolution Failed</b>\n\n<i>Could not fetch channel details. Make sure I have access to this chat.</i>"
+cplay_invalid_target: "{emoji:⚠️} <b>Invalid Target</b>\n\n<i>The target you provided is not a valid channel or supergroup.</i>"
+cplay_channel_not_accessible: "{emoji:🚫} <b>Channel Not Accessible</b>\n\n<i>Could not retrieve channel information. Ensure I am added as an <b>administrator</b> in the target channel.</i>"
+cplay_bot_invite_permission_missing: "{emoji:⚠️} <b>Missing Permission</b>\n\n<i>I am an admin in the target channel, but the <b>Invite Users</b> permission is disabled.</i>\n\nEnable <code>Invite Users</code> and try again."
+cplay_channel_not_linked: "{emoji:⚠️} <b>No Linked Channel Found</b>\n\n<i>This group does not have a linked channel set in Telegram settings.</i>\n\nUse <code>/setcplay @username</code> or pass the channel ID directly."
+cplay_save_error: "{emoji:❌} <b>Save Failed</b>\n\n<i>Could not save Channel Play settings. Please try again.</i>"
+cplay_enabled: "{emoji:✅} <b>Channel Play Linked</b>\n\n<i>Connected to <b>{channel}</b> (<code>{channel_id}</code>).</i>\n\nUse <code>/cplay &lt;song&gt;</code> to stream, or <code>/cskip</code> / <code>/cstop</code> to control playback."
+cplay_disabled: "{emoji:⏹️} <b>Channel Play Disabled</b>\n\n<i>The linked channel has been unlinked from this group.</i>\n\nUse <code>/setcplay &lt;target&gt;</code> anytime to link a channel again."
 
 # Callback handler messages
 invalid_request: "⚠️ Invalid request."
@@ -224,7 +233,7 @@ autoend_fetch_fail: "{emoji:⚠️} <b>Failed to fetch AutoEnd state.</b>"
 autoend_title: "{emoji:⏹️} AutoEnd Control"
 autoend_desc: "When enabled, playback automatically stops after 120 seconds if no one is listening in the voice chat."
 autoend_update_fail: "{emoji:⚠️} <b>Failed to update AutoEnd state.</b>"
-autoend_stopped: "{emoji:⏹️} <b>Playback stopped</b> — no one was listening in the voice chat."
+autoend_stopped: "{emoji:⏹️} <b>Playback Stopped</b>\n\n<i>No one was listening in the voice chat for 2 minutes, so playback was stopped and the queue was cleared.</i>\n\nUse <code>/play &lt;song&gt;</code> anytime to start again."
 automute_fetch_fail: "{emoji:⚠️} <b>Failed to fetch AutoMute state.</b>"
 automute_title: "{emoji:🔇} AutoMute Guard"
 automute_desc: "When enabled, playback pauses if the assistant is muted in the voice chat, resumes when unmuted, and stops after 5 minutes if still muted."
@@ -839,6 +848,7 @@ help_autoplay: |
   <table bordered striped compact>
   <tr><th>Command</th><th>Description</th></tr>
   <tr><td><code>/autoplay</code></td><td>Open the autoplay panel to enable/disable recommendations for the current session.</td></tr>
+  <tr><td><code>/cautoplay</code></td><td>Toggle autoplay for the linked channel's voice chat.</td></tr>
   </table>
   <footer>Use <code>/help autoplay</code> for full usage details.</footer>
 

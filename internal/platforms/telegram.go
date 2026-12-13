@@ -23,11 +23,13 @@ import (
 	"fmt"
 	"os"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
 	td "github.com/AshokShau/gotdbot"
 
+	"yukkimusic/config"
 	"yukkimusic/internal/core"
 	state "yukkimusic/internal/core/models"
 	"yukkimusic/internal/utils"
@@ -48,7 +50,9 @@ var (
 	telegramProfileRegex = regexp.MustCompile(
 		`^(?:(?:https?://)?t\.me/|@)([\w\d_-]{4,})/?$`,
 	)
-	telegramMsgCache = utils.NewCache[string, *td.Message](1 * time.Hour)
+	telegramMsgCache     = utils.NewCache[string, *td.Message](1 * time.Hour)
+	telegramFileIDCache  = utils.NewCache[string, int32](1 * time.Hour)
+	telegramProfileCache = utils.NewCache[string, []*state.Track](10 * time.Minute)
 )
 
 func init() {
@@ -85,10 +89,99 @@ func (t *TelegramPlatform) Get(query string, _ bool) ([]*state.Track, error) {
 	}
 
 	if matches := telegramProfileRegex.FindStringSubmatch(query); len(matches) >= 2 {
-		return nil, errors.New("telegram profile music is not supported")
+		return t.getProfileAudios(matches[1])
 	}
 
 	return nil, errors.New("invalid Telegram link")
+}
+
+func (t *TelegramPlatform) getProfileAudios(username string) ([]*state.Track, error) {
+	chat, err := core.Bot.SearchPublicChat(username)
+	if err != nil || chat == nil {
+		return nil, fmt.Errorf("failed to resolve @%s: %w", username, err)
+	}
+	pt, ok := chat.Type.(*td.ChatTypePrivate)
+	if !ok {
+		return nil, errors.New("profile audio is only supported for user profiles")
+	}
+	return profileAudios(pt.UserId)
+}
+
+// profileAudios returns playable audio tracks pinned to a user's Telegram profile,
+// respecting config.DurationLimit and config.QueueLimit.
+func profileAudios(userID int64) ([]*state.Track, error) {
+	key := strconv.FormatInt(userID, 10)
+	if cached, ok := telegramProfileCache.Get(key); ok {
+		return cached, nil
+	}
+
+	var tracks []*state.Track
+	seen := make(map[string]struct{})
+	var offset int32
+
+	for {
+		batch := int32(100)
+		if config.QueueLimit > 0 {
+			rem := config.QueueLimit - len(tracks)
+			if rem <= 0 {
+				break
+			}
+			if rem < int(batch) {
+				batch = int32(rem)
+			}
+		}
+
+		audios, err := core.Bot.GetUserProfileAudios(batch, userID, &td.GetUserProfileAudiosOpts{Offset: offset})
+		if err != nil {
+			if len(tracks) > 0 {
+				break
+			}
+			return nil, fmt.Errorf("failed to fetch profile audio: %w", err)
+		}
+		if audios == nil || len(audios.Audios) == 0 {
+			break
+		}
+
+		for _, a := range audios.Audios {
+			if config.QueueLimit > 0 && len(tracks) >= config.QueueLimit {
+				break
+			}
+			if a.Audio == nil || a.Audio.Remote == nil || a.Audio.Remote.Id == "" {
+				continue
+			}
+			if config.DurationLimit > 0 && int(a.Duration) > config.DurationLimit {
+				continue
+			}
+			id := a.Audio.Remote.Id
+			if _, dup := seen[id]; dup {
+				continue
+			}
+			seen[id] = struct{}{}
+
+			title := firstNonEmpty(a.Title, a.FileName, "Telegram Audio")
+			if a.Performer != "" && a.Title != "" {
+				title = a.Performer + " — " + a.Title
+			}
+			telegramFileIDCache.Set(id, a.Audio.Id)
+			tracks = append(tracks, &state.Track{
+				ID:       id,
+				Title:    title,
+				Duration: int(a.Duration),
+				Source:   PlatformTelegram,
+			})
+		}
+
+		if len(audios.Audios) < int(batch) {
+			break
+		}
+		offset += int32(len(audios.Audios))
+	}
+
+	if len(tracks) == 0 {
+		return nil, ErrNoTracks
+	}
+	telegramProfileCache.Set(key, tracks)
+	return tracks, nil
 }
 
 func fetchTelegramMessage(query string) (*td.Message, error) {
@@ -127,19 +220,19 @@ func (t *TelegramPlatform) Download(
 		return path, nil
 	}
 
-	msg, msgOk := telegramMsgCache.Get(track.ID)
-	if !msgOk {
-		fetched, fetchErr := fetchTelegramMessage(track.URL)
-		if fetchErr == nil {
-			msg = fetched
-			msgOk = true
-		}
-	}
-	if !msgOk {
+	var outPath string
+	var err error
+	if msg, ok := telegramMsgCache.Get(track.ID); ok {
+		outPath, err = downloadTDLibMessage(ctx, msg, path, statusMsg)
+	} else if fileID, ok := telegramFileIDCache.Get(track.ID); ok {
+		outPath, err = downloadTDLibFileID(ctx, fileID, track.ID, path, statusMsg)
+	} else if fetched, fetchErr := fetchTelegramMessage(track.URL); fetchErr == nil {
+		outPath, err = downloadTDLibMessage(ctx, fetched, path, statusMsg)
+	} else if rf, rfErr := core.Bot.GetRemoteFile(track.ID, nil); rfErr == nil && rf != nil {
+		outPath, err = downloadTDLibFileID(ctx, rf.Id, track.ID, path, statusMsg)
+	} else {
 		return "", errors.New("failed to locate file")
 	}
-
-	outPath, err := downloadTDLibMessage(ctx, msg, path, statusMsg)
 	if err != nil {
 		return "", err
 	}
@@ -172,13 +265,35 @@ func downloadTDLibMessage(
 	if msg == nil {
 		return "", errors.New("nil message")
 	}
-
 	fileID := msg.RemoteFileID()
 	if OnDownloadStart != nil {
 		OnDownloadStart(fileID, statusMsg)
 	}
+	return finalizeTDLibDownload(ctx, dstPath, func() (*td.File, error) {
+		return msg.Download(core.Bot, 1, &td.DownloadFileOpts{Synchronous: true})
+	})
+}
 
-	file, err := msg.Download(core.Bot, 1, &td.DownloadFileOpts{Synchronous: true})
+func downloadTDLibFileID(
+	ctx context.Context,
+	tdFileID int32,
+	remoteID, dstPath string,
+	statusMsg *td.Message,
+) (string, error) {
+	if OnDownloadStart != nil {
+		OnDownloadStart(remoteID, statusMsg)
+	}
+	return finalizeTDLibDownload(ctx, dstPath, func() (*td.File, error) {
+		return core.Bot.DownloadFile(tdFileID, 1, &td.DownloadFileOpts{Synchronous: true})
+	})
+}
+
+func finalizeTDLibDownload(
+	ctx context.Context,
+	dstPath string,
+	fetch func() (*td.File, error),
+) (string, error) {
+	file, err := fetch()
 	if err != nil {
 		_ = os.Remove(dstPath)
 		if isDownloadCancelled(err) || (ctx != nil && ctx.Err() != nil) {
@@ -196,7 +311,6 @@ func downloadTDLibMessage(
 		return "", fmt.Errorf("copy failed: %w", err)
 	}
 	_ = os.Remove(file.Local.Path)
-
 	return dstPath, nil
 }
 

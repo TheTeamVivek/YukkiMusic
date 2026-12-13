@@ -39,39 +39,51 @@ func init() {
 	helpTexts["/autoplay"] = `<aside>Keep music going automatically with YouTube recommendations after the queue finishes.</aside>
 <h4>📌 Usage</h4>
 <table bordered striped compact>
-<tr><td><code>/autoplay</code></td><td>Open toggle panel</td></tr>
+<tr><td><code>/autoplay</code></td><td>Open toggle panel for group VC</td></tr>
 <tr><td><code>/autoplay enable</code></td><td>Turn autoplay on</td></tr>
 <tr><td><code>/autoplay disable</code></td><td>Turn autoplay off</td></tr>
+<tr><td><code>/cautoplay</code></td><td>Toggle autoplay for the linked channel VC</td></tr>
 </table>
 <h4>💡 How It Works</h4>
 <ul>
 <li>Picks similar tracks based on the last played song and avoids repeating tracks already in the queue.</li>
 <li>Resets automatically when playback stops or the room closes.</li>
 </ul>`
+	helpTexts["/cautoplay"] = helpTexts["/autoplay"]
 
-	dashboards["autoplay"] = dashboardDef{
+	dashboards["autoplay"] = newAutoplayDashboard(false)
+	dashboards["cautoplay"] = newAutoplayDashboard(true)
+}
+
+func newAutoplayDashboard(cplay bool) dashboardDef {
+	return dashboardDef{
 		title:       func(chatID int64) string { return F(chatID, "autoplay_title") },
 		description: func(chatID int64) string { return F(chatID, "autoplay_desc") },
 		canUse: func(c *td.Client, u *td.UpdateNewCallbackQuery) bool {
 			if !canUseAdminCallback(c, u) {
 				return false
 			}
-			if r, ok := core.Rooms.Get(u.ChatId); !ok || !r.Active() {
-				u.Answer(c, F(u.ChatId, "room_no_active"), &td.CallbackAnswerOpts{ShowAlert: true})
+			r, err := getEffectiveRoom(u.ChatId, cplay)
+			if err != nil || !r.Active() {
+				msg := F(u.ChatId, "room_no_active")
+				if err != nil {
+					msg = err.Error()
+				}
+				u.Answer(c, msg, &td.CallbackAnswerOpts{ShowAlert: true})
 				return false
 			}
 			return true
 		},
 		get: func(chatID int64) (bool, error) {
-			r, ok := core.Rooms.Get(chatID)
-			if !ok {
+			r, err := getEffectiveRoom(chatID, cplay)
+			if err != nil {
 				return false, errNoRoom
 			}
 			return r.Autoplay(), nil
 		},
 		set: func(chatID int64, on bool) error {
-			r, ok := core.Rooms.Get(chatID)
-			if !ok {
+			r, err := getEffectiveRoom(chatID, cplay)
+			if err != nil {
 				return errNoRoom
 			}
 			r.SetAutoplay(on)
@@ -81,14 +93,25 @@ func init() {
 }
 
 func autoplayHandler(c *td.Client, m *td.Message) error {
+	return handleAutoplay(c, m, false)
+}
+
+func cautoplayHandler(c *td.Client, m *td.Message) error {
+	return handleAutoplay(c, m, true)
+}
+
+func handleAutoplay(c *td.Client, m *td.Message, cplay bool) error {
 	if !isSuperGroup(c, m) || !filterAuthUsers(c, m) {
 		return nil
 	}
 
 	chatID := m.ChatID()
-
-	r, ok := core.Rooms.Get(chatID)
-	if !ok || !r.Active() {
+	r, err := getEffectiveRoom(chatID, cplay)
+	if err != nil {
+		_, rerr := m.ReplyText(c, err.Error(), nil)
+		return rerr
+	}
+	if !r.Active() {
 		_, err := m.ReplyText(c, F(chatID, "room_no_active"), nil)
 		return err
 	}
@@ -99,7 +122,11 @@ func autoplayHandler(c *td.Client, m *td.Message) error {
 		}
 	}
 
-	return sendDashboard(c, m, "autoplay")
+	name := "autoplay"
+	if cplay {
+		name = "cautoplay"
+	}
+	return sendDashboard(c, m, name)
 }
 
 // pickAutoplayTracks returns shuffled, unseen recommended tracks to keep

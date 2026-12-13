@@ -118,16 +118,26 @@ blacklist_list_users: "{emoji:👤} <b>المستخدمون:</b>"
 
 # 🎧 CPlay (Channel Play)
 
-cplay_id_not_set: "{emoji:⚠️} لم يتم تعيين معرف cplay.\nاستخدم <code>/setcplay &lt;chat_id&gt;</code> لتعيينه."
-cplay_usage: "<b>الاستخدام:</b> <code>/setcplay &lt;channel_id | @username | linked | off&gt;</code>"
-cplay_resolve_peer_fail: "<b>فشل جلب الأطراف:</b> تعذر جلب تفاصيل القناة. تأكد من أنني أملك صلاحية الوصول إلى هذه القناة."
-cplay_invalid_target: "<b>هدف غير صالح:</b> المعرف المقدم ليس قناة صالحة."
-cplay_channel_not_accessible: "<b>لا يمكن الوصول إلى القناة:</b> تعذر استرداد معلومات القناة. يرجى التأكد من أنني مشرف في القناة المستهدفة."
-cplay_bot_invite_permission_missing: "{emoji:⚠️} <b>صلاحية مفقودة:</b> أنا مشرف في القناة المستهدفة لكن صلاحية <code>دعوة المستخدمين</code> معطلة. يرجى تفعيلها ثم المحاولة مرة أخرى."
-cplay_channel_not_linked: "{emoji:⚠️} <b>لم يتم العثور على قناة مرتبطة:</b> هذه الدردشة غير مرتبطة بأي قناة/مجموعة."
-cplay_save_error: "<b>خطأ:</b> فشل حفظ إعدادات CPlay."
-cplay_disabled: "{emoji:✅} <b>تم تعطيل تشغيل القناة.</b> أوامر تشغيل القناة (مثل <code>/cplay</code> و<code>/cskip</code>) متوقفة الآن لهذه الدردشة."
-cplay_enabled: "{emoji:✅} <b>تم تفعيل تشغيل القناة.</b> جميع أوامر تشغيل القناة (مثل <code>/cplay</code> و<code>/cskip</code>) ستعمل الآن في القناة <code>{channel_id}</code>."
+cplay_id_not_set: "{emoji:⚠️} <b>لم يتم تعيين تشغيل القناة.</b>\n\nاستخدم <code>/setcplay &lt;channel_id | @username | linked&gt;</code> لربط قناة."
+cplay_usage: |
+  <h3>{emoji:📢} تشغيل القناة</h3>
+  <aside>اربط قناة لبث الموسيقى والتحكم فيها داخل محادثتها الصوتية مباشرة من هذه المجموعة.</aside>
+  <table bordered striped compact>
+  <tr><td><code>/setcplay @username</code></td><td>الربط عبر اسم المستخدم العام للقناة</td></tr>
+  <tr><td><code>/setcplay &lt;id&gt;</code></td><td>الربط عبر معرّف القناة (<code>-100...</code>)</td></tr>
+  <tr><td><code>/setcplay linked</code></td><td>ربط القناة المرتبطة بهذه المجموعة تلقائياً</td></tr>
+  <tr><td><code>/setcplay off</code></td><td>إلغاء الربط وتعطيل تشغيل القناة</td></tr>
+  </table>
+  <footer>يجب أن يكون البوت مشرفاً في القناة المستهدفة.</footer>
+cplay_status_linked: "{emoji:📢} <b>تشغيل القناة نشط</b>\n\n<i>مرتبط حالياً بالقناة <b>{channel}</b> (<code>{channel_id}</code>).</i>\n\n• <code>/cplay &lt;أغنية&gt;</code> — التشغيل في القناة المرتبطة\n• <code>/setcplay off</code> — إلغاء ربط هذه القناة"
+cplay_resolve_peer_fail: "{emoji:❌} <b>فشل جلب القناة</b>\n\n<i>تعذر جلب تفاصيل القناة. تأكد من أنني أملك صلاحية الوصول إلى هذه الدردشة.</i>"
+cplay_invalid_target: "{emoji:⚠️} <b>هدف غير صالح</b>\n\n<i>الهدف المحدد ليس قناة أو مجموعة خارقة صالحة.</i>"
+cplay_channel_not_accessible: "{emoji:🚫} <b>تعذر الوصول للقناة</b>\n\n<i>تعذر استرداد معلومات القناة. تأكد من أنني <b>مشرف</b> في القناة المستهدفة.</i>"
+cplay_bot_invite_permission_missing: "{emoji:⚠️} <b>صلاحية مفقودة</b>\n\n<i>أنا مشرف في القناة المستهدفة لكن صلاحية <b>دعوة المستخدمين</b> معطلة.</i>\n\nفعّل <code>دعوة المستخدمين</code> وحاول مرة أخرى."
+cplay_channel_not_linked: "{emoji:⚠️} <b>لا توجد قناة مرتبطة</b>\n\n<i>هذه المجموعة غير مرتبطة بأي قناة في إعدادات تيليجرام.</i>\n\nاستخدم <code>/setcplay @username</code> أو مرّر معرّف القناة مباشرة."
+cplay_save_error: "{emoji:❌} <b>فشل الحفظ</b>\n\n<i>تعذر حفظ إعدادات تشغيل القناة. حاول مرة أخرى.</i>"
+cplay_disabled: "{emoji:⏹️} <b>تم تعطيل تشغيل القناة</b>\n\n<i>تم إلغاء ربط القناة بهذه المجموعة.</i>\n\nاستخدم <code>/setcplay &lt;target&gt;</code> في أي وقت لإعادة ربط قناة."
+cplay_enabled: "{emoji:✅} <b>تم ربط تشغيل القناة</b>\n\n<i>متصل الآن بالقناة <b>{channel}</b> (<code>{channel_id}</code>).</i>\n\nاستخدم <code>/cplay &lt;أغنية&gt;</code> للبث أو <code>/cskip</code> / <code>/cstop</code> للتحكم."
 
 # Callback handler messages
 invalid_request: "⚠️ طلب غير صالح."
@@ -219,7 +229,7 @@ autoend_fetch_fail: "{emoji:⚠️} <b>فشل جلب حالة الإنهاء ا�
 autoend_title: "{emoji:⏹️} التحكم بالإنهاء التلقائي"
 autoend_desc: "عند التفعيل، يتوقف التشغيل تلقائياً بعد 120 ثانية إذا لم يكن هناك مستمعون في المحادثة الصوتية."
 autoend_update_fail: "{emoji:⚠️} <b>فشل تحديث حالة الإنهاء التلقائي.</b>"
-autoend_stopped: "{emoji:⏹️} <b>تم إيقاف التشغيل</b> — لم يكن هناك مستمعون في المحادثة الصوتية."
+autoend_stopped: "{emoji:⏹️} <b>تم إيقاف التشغيل</b>\n\n<i>لم يكن هناك مستمعون في المحادثة الصوتية لمدة دقيقتين، لذا تم إيقاف التشغيل ومسح قائمة الانتظار.</i>\n\nاستخدم <code>/play &lt;أغنية&gt;</code> في أي وقت لبدء جلسة جديدة."
 automute_fetch_fail: "{emoji:⚠️} <b>فشل جلب حالة الكتم التلقائي.</b>"
 automute_title: "{emoji:🔇} حماية الكتم التلقائي"
 automute_desc: "عند التفعيل، يتوقف التشغيل مؤقتاً إذا تم كتم المساعد في المحادثة الصوتية، ويُستأنف عند إلغاء الكتم، ويتوقف نهائياً بعد 5 دقائق إذا بقي مكتوماً."
@@ -826,6 +836,7 @@ help_autoplay: |
   <table bordered striped compact>
   <tr><th>الأمر</th><th>الوصف</th></tr>
   <tr><td><code>/autoplay</code></td><td>افتح لوحة التشغيل التلقائي لتفعيل أو تعطيل الاقتراحات للجلسة الحالية.</td></tr>
+  <tr><td><code>/cautoplay</code></td><td>تبديل التشغيل التلقائي للمحادثة الصوتية في القناة المرتبطة.</td></tr>
   </table>
   <footer>استخدم <code>/help autoplay</code> للحصول على التفاصيل الكاملة.</footer>
 

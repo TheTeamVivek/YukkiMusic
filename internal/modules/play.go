@@ -338,23 +338,44 @@ func (p *playReq) wrap(err error) error {
 
 // admit applies the duplicate, duration and queue limits to the tracks.
 func (p *playReq) admit() error {
-	if len(p.tracks) == 1 && !p.Force && isTrackInQueue(p.room, p.tracks[0]) {
-		return p.errf("play_already_in_queue", locales.Arg{
-			"title": utils.EscapeHTML(utils.ShortTitle(p.tracks[0].Title, 35)),
-		})
-	}
 	if config.QueueLimit == 0 && p.active && !p.Force {
 		return p.errf("play_already_playing")
 	}
 
 	var kept []*state.Track
 	var tooLong []string
+	var dupCount int
+	seen := make(map[string]struct{}, len(p.tracks))
+
 	for _, t := range p.tracks {
+		if !p.Force {
+			if isTrackInQueue(p.room, t) {
+				dupCount++
+				continue
+			}
+			key := t.ID
+			if key == "" {
+				key = t.URL
+			}
+			if key != "" {
+				if _, exists := seen[key]; exists {
+					dupCount++
+					continue
+				}
+				seen[key] = struct{}{}
+			}
+		}
 		if t.Duration > config.DurationLimit {
 			tooLong = append(tooLong, utils.EscapeHTML(utils.ShortTitle(t.Title, 35)))
 			continue
 		}
 		kept = append(kept, t)
+	}
+
+	if len(kept) == 0 && len(tooLong) == 0 && dupCount > 0 {
+		return p.errf("play_already_in_queue", locales.Arg{
+			"title": utils.EscapeHTML(utils.ShortTitle(p.tracks[0].Title, 35)),
+		})
 	}
 
 	switch {
@@ -535,9 +556,16 @@ func extractPlayQuery(text string) string {
 	return strings.TrimSpace(parts[1])
 }
 
+func sameTrack(a, b *state.Track) bool {
+	if a == nil || b == nil {
+		return false
+	}
+	return (a.ID != "" && a.ID == b.ID) || (a.URL != "" && a.URL == b.URL)
+}
+
 func isTrackInQueue(r *core.Room, t *state.Track) bool {
 	for _, qt := range r.Queue() {
-		if qt.URL == t.URL || qt.ID == t.ID {
+		if sameTrack(qt, t) {
 			return true
 		}
 	}

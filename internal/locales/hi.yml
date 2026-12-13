@@ -132,19 +132,26 @@ blacklist_list_users: "{emoji:👤} <b>उपयोगकर्ता:</b>"
 
 # 🎧 CPlay (Channel Play)
 
-cplay_id_not_set: "{emoji:⚠️} चैनल प्ले निर्धारित नहीं है।\nइसे निर्धारित करने के लिए <code>/setcplay [channel_id]</code> का प्रयोग करें।"
-cplay_usage: "<b>प्रयोग:</b> <code>/setcplay [channel_id | @username | linked | off]</code>"
-cplay_resolve_peer_fail: "<b>चैनल जानकारी प्राप्त करने में विफल:</b> चैनल विवरण प्राप्त नहीं किया जा सका। सुनिश्चित करें कि मेरी इस चैनल तक पहुँच है।"
-cplay_invalid_target: "<b>अमान्य लक्ष्य:</b> प्रदान किया गया परिचय पत्र एक मान्य चैनल नहीं है।"
-cplay_channel_not_accessible: "<b>चैनल तक पहुँच नहीं:</b> चैनल की सूचना प्राप्त नहीं की जा सकी। कृपया सुनिश्चित करें कि मैं लक्ष्य चैनल में एक प्रशासक हूँ।"
-cplay_bot_invite_permission_missing: "{emoji:⚠️} <b>अनुमति अनुपलब्ध:</b> मैं लक्ष्य चैनल में प्रशासक हूँ, किन्तु <code>Invite Users</code> अनुमति निष्क्रिय है। कृपया इसे सक्षम करके पुनः प्रयास करें।"
-
-cplay_channel_not_linked: "{emoji:⚠️} <b>संबद्ध चैनल नहीं मिला:</b> यह वार्तालाप किसी चैनल अथवा समूह से संबद्ध नहीं है।"
-
-cplay_save_error: "<b>त्रुटि:</b> चैनल प्ले विन्यास सुरक्षित करने में विफल।"
-cplay_disabled: "{emoji:✅} <b>चैनल प्ले निष्क्रिय।</b> इस समूह के लिए चैनल-प्ले आदेश (जैसे <code>/cplay</code>, <code>/cskip</code>) अब निष्क्रिय हैं।"
-
-cplay_enabled: "{emoji:✅} <b>चैनल प्ले सक्षम।</b> अब समस्त चैनल-प्ले आदेश (जैसे <code>/cplay</code>, <code>/cskip</code>) चैनल <code>{channel_id}</code> में कार्य करेंगे।"
+cplay_id_not_set: "{emoji:⚠️} <b>चैनल प्ले निर्धारित नहीं है।</b>\n\nचैनल जोड़ने के लिए <code>/setcplay &lt;channel_id | @username | linked&gt;</code> का प्रयोग करें।"
+cplay_usage: |
+  <h3>{emoji:📢} चैनल प्ले</h3>
+  <aside>यहीं से किसी चैनल के ध्वनि वार्तालाप में संगीत चलाने और नियंत्रित करने के लिए चैनल जोड़ें।</aside>
+  <table bordered striped compact>
+  <tr><td><code>/setcplay @username</code></td><td>सार्वजनिक चैनल यूज़रनेम से जोड़ें</td></tr>
+  <tr><td><code>/setcplay &lt;id&gt;</code></td><td>चैनल ID (<code>-100...</code>) से जोड़ें</td></tr>
+  <tr><td><code>/setcplay linked</code></td><td>समूह से जुड़ा चैनल स्वतः चुनें</td></tr>
+  <tr><td><code>/setcplay off</code></td><td>चैनल प्ले बंद करें</td></tr>
+  </table>
+  <footer>बोट का लक्ष्य चैनल में प्रशासक होना आवश्यक है।</footer>
+cplay_status_linked: "{emoji:📢} <b>चैनल प्ले सक्रिय</b>\n\n<i>वर्तमान में <b>{channel}</b> (<code>{channel_id}</code>) से जुड़ा है।</i>\n\n• <code>/cplay &lt;गीत&gt;</code> — सम्बद्ध चैनल में संगीत चलाएँ\n• <code>/setcplay off</code> — चैनल प्ले बंद करें"
+cplay_resolve_peer_fail: "{emoji:❌} <b>चैनल जानकारी विफल</b>\n\n<i>चैनल विवरण प्राप्त नहीं हो सका। सुनिश्चित करें कि मेरी इस वार्तालाप तक पहुँच है।</i>"
+cplay_invalid_target: "{emoji:⚠️} <b>अमान्य लक्ष्य</b>\n\n<i>दिया गया लक्ष्य एक मान्य चैनल या सुपरग्रुप नहीं है।</i>"
+cplay_channel_not_accessible: "{emoji:🚫} <b>चैनल तक पहुँच नहीं</b>\n\n<i>चैनल की जानकारी नहीं मिल सकी। कृपया सुनिश्चित करें कि मैं लक्ष्य चैनल में <b>प्रशासक</b> हूँ।</i>"
+cplay_bot_invite_permission_missing: "{emoji:⚠️} <b>अनुमति अनुपलब्ध</b>\n\n<i>मैं लक्ष्य चैनल में प्रशासक हूँ, किन्तु <b>Invite Users</b> अनुमति बंद है।</i>\n\n<code>Invite Users</code> सक्षम करके पुनः प्रयास करें।"
+cplay_channel_not_linked: "{emoji:⚠️} <b>संबद्ध चैनल नहीं मिला</b>\n\n<i>इस समूह में टेलीग्राम सेटिंग्स से कोई चैनल जुड़ा नहीं है।</i>\n\n<code>/setcplay @username</code> या चैनल ID का प्रयोग करें।"
+cplay_save_error: "{emoji:❌} <b>सहेजने में त्रुटि</b>\n\n<i>चैनल प्ले सेटिंग्स सहेजी नहीं जा सकीं। कृपया पुनः प्रयास करें।</i>"
+cplay_disabled: "{emoji:⏹️} <b>चैनल प्ले बंद</b>\n\n<i>सम्बद्ध चैनल को इस समूह से हटा दिया गया है।</i>\n\nपुनः जोड़ने के लिए कभी भी <code>/setcplay &lt;target&gt;</code> चलाएँ।"
+cplay_enabled: "{emoji:✅} <b>चैनल प्ले सक्रिय</b>\n\n<i><b>{channel}</b> (<code>{channel_id}</code>) सफलतापूर्वक जुड़ गया।</i>\n\nसंगीत चलाने के लिए <code>/cplay &lt;गीत&gt;</code> और नियंत्रण के लिए <code>/cskip</code> / <code>/cstop</code> का प्रयोग करें।"
 
 # Callback handler messages
 invalid_request: "⚠️ अमान्य अनुरोध।"
@@ -241,7 +248,7 @@ autoend_fetch_fail: "{emoji:⚠️} <b>ऑटो-एंड स्थिति �
 autoend_title: "{emoji:⏹️} ऑटो-एंड नियंत्रण"
 autoend_desc: "सक्षम होने पर, यदि वॉइस चैट में कोई नहीं सुन रहा है तो 120 सेकंड के बाद प्लेबैक स्वतः बंद हो जाएगा।"
 autoend_update_fail: "{emoji:⚠️} <b>ऑटो-एंड स्थिति अद्यतन करने में विफल।</b>"
-autoend_stopped: "{emoji:⏹️} <b>प्लेबैक बंद कर दिया गया</b> — वॉइस चैट में कोई नहीं सुन रहा था।"
+autoend_stopped: "{emoji:⏹️} <b>प्लेबैक बंद कर दिया गया</b>\n\n<i>वॉइस चैट में 2 मिनट तक कोई श्रोता नहीं था, इसलिए प्लेबैक रोककर प्रतीक्षा सूची साफ़ कर दी गई।</i>\n\nनया सत्र शुरू करने के लिए कभी भी <code>/play &lt;गीत&gt;</code> का प्रयोग करें।"
 automute_fetch_fail: "{emoji:⚠️} <b>ऑटो-म्यूट स्थिति प्राप्त करने में विफल।</b>"
 automute_title: "{emoji:🔇} ऑटो-म्यूट सुरक्षा"
 automute_desc: "सक्षम होने पर, यदि वॉइस चैट में सहायक म्यूट होता है तो प्लेबैक रुक जाएगा, अनम्यूट होने पर फिर से चलेगा, और 5 मिनट से अधिक म्यूट रहने पर बंद हो जाएगा।"
@@ -877,6 +884,7 @@ help_autoplay: |
   <table bordered striped compact>
   <tr><th>आदेश</th><th>विवरण</th></tr>
   <tr><td><code>/autoplay</code></td><td>वर्तमान सत्र के लिए ऑटोप्ले सक्षम/अक्षम करने हेतु नियंत्रण पैनल खोलें।</td></tr>
+  <tr><td><code>/cautoplay</code></td><td>सम्बद्ध चैनल के ध्वनि वार्तालाप के लिए ऑटोप्ले नियंत्रित करें।</td></tr>
   </table>
   <footer>पूर्ण विवरण के लिए <code>/help autoplay</code> का उपयोग करें।</footer>
 
