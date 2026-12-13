@@ -214,13 +214,18 @@ func GetPlayMarkup(chatID, roomChatID int64, snap RoomState, queued bool) td.Rep
 		toggle, toggleCB = "▷", prefix+"resume"
 	}
 
-	rows = append(rows, []td.InlineKeyboardButton{
+	controls := []td.InlineKeyboardButton{
 		dataBtn(toggle, toggleCB),
 		dataBtn("⟳", prefix+"replay"),
-		dataBtn("+", fmt.Sprintf("pl:addcur:%d", roomChatID)),
+	}
+	if snap.Track != nil && snap.Track.Source != "Telegram" && snap.Track.Source != "DirectStream" {
+		controls = append(controls, dataBtn("+", fmt.Sprintf("pl:addcur:%d", roomChatID)))
+	}
+	controls = append(controls,
 		dataBtn("‣‣I", prefix+"skip"),
 		dataBtn("▢", prefix+"stop"),
-	})
+	)
+	rows = append(rows, controls)
 
 	rows = append(rows, []td.InlineKeyboardButton{
 		dataBtn(F(chatID, "CLOSE_BTN"), "close"),
