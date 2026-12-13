@@ -120,7 +120,7 @@ func (t *TelegramPlatform) Download(
 	if track.Video {
 		ext = ".mp4"
 	}
-	path := getPath(track, ext)
+	path := trackPath(track, ext)
 
 	if fileExists(path) {
 		t.ensureDuration(track, path)

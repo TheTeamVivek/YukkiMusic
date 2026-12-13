@@ -59,8 +59,6 @@ var (
 		".mov", ".ts", ".mpd",
 	}
 	streamPatterns = []*regexp.Regexp{
-		regexp.MustCompile(`(?i)\.m3u8(\?|$)`),
-		regexp.MustCompile(`(?i)\.mpd(\?|$)`),
 		regexp.MustCompile(`(?i)/hls/`),
 		regexp.MustCompile(`(?i)/dash/`),
 		regexp.MustCompile(`(?i)/stream/`),

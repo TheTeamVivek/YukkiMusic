@@ -38,13 +38,8 @@ const PlatformFallenApi state.PlatformName = "FallenApi"
 type FallenApiPlatform struct{}
 
 var (
-	telegramDLRegex = regexp.MustCompile(
-		`https:\/\/t\.me\/([a-zA-Z0-9_]{5,})\/(\d+)`,
-	)
+	telegramDLRegex = regexp.MustCompile(`https:\/\/t\.me\/([a-zA-Z0-9_]{5,})\/(\d+)`)
 
-	// fallenAPIURLRe matches URLs of the platforms the Fallen API can resolve
-	// and download. YouTube and Telegram are excluded because they have their
-	// own dedicated platforms.
 	fallenAPIURLRe = []*regexp.Regexp{
 		regexp.MustCompile(`(?i)^https?:\/\/music\.apple\.com\/[a-zA-Z-]+\/(?:song\/(?:[^\/]+\/)?\d+|album\/[^\/]+\/\d+(?:\?i=\d+)?|playlist\/[^\/]+\/pl\.[\w.-]+|artist\/[^\/]+\/\d+)(?:\?.*)?$`),
 		regexp.MustCompile(`(?i)^(https?://)?([a-z0-9-]+\.)*spotify\.com/(track|playlist|album|artist)/[a-zA-Z0-9]+(\?.*)?$`),
@@ -84,8 +79,37 @@ func init() {
 func (f *FallenApiPlatform) Name() state.PlatformName { return PlatformFallenApi }
 func (f *FallenApiPlatform) Priority() int            { return 80 }
 
+func fallenConfigured() bool {
+	return config.FallenAPIURL != "" && config.FallenAPIKey != ""
+}
+
+func fallenGet(ctx context.Context, endpoint, rawURL string, out any) (string, error) {
+	if !fallenConfigured() {
+		return "", errors.New("FALLEN_API_KEY not configured")
+	}
+
+	apiURL := fmt.Sprintf("%s%s?url=%s", config.FallenAPIURL, endpoint, url.QueryEscape(rawURL))
+
+	req := rc.R().SetHeader("X-API-Key", config.FallenAPIKey).SetResult(out)
+	if ctx != nil {
+		req.SetContext(ctx)
+	}
+
+	r, err := req.Get(apiURL)
+	if err != nil {
+		if isDownloadCancelled(err) || (ctx != nil && ctx.Err() != nil) {
+			return "", context.Canceled
+		}
+		return "", sanitizeAPIError(fmt.Errorf("API request failed: %w", err), config.FallenAPIKey)
+	}
+	if r.IsStatusFailure() {
+		return "", sanitizeAPIError(fmt.Errorf("API returned %d: %s", r.StatusCode(), r.String()), config.FallenAPIKey)
+	}
+	return r.String(), nil
+}
+
 func (f *FallenApiPlatform) CanGet(query string) bool {
-	if config.FallenAPIURL == "" || config.FallenAPIKey == "" {
+	if !fallenConfigured() {
 		return false
 	}
 	for _, re := range fallenAPIURLRe {
@@ -96,35 +120,10 @@ func (f *FallenApiPlatform) CanGet(query string) bool {
 	return false
 }
 
-// Get resolves a supported platform URL (Apple Music, Spotify, Deezer,
-// SoundCloud, etc.) through the Fallen API into one or more tracks.
 func (f *FallenApiPlatform) Get(query string, _ bool) ([]*state.Track, error) {
-	if config.FallenAPIURL == "" || config.FallenAPIKey == "" {
-		return nil, errors.New("FALLEN_API_KEY not configured")
-	}
-
 	var resp fallenAPIResults
-	apiURL := fmt.Sprintf(
-		"%s/api/get_url?api_key=%s&url=%s",
-		config.FallenAPIURL,
-		config.FallenAPIKey,
-		url.QueryEscape(query),
-	)
-
-	r, err := rc.R().
-		SetHeader("X-API-Key", config.FallenAPIKey).
-		SetResult(&resp).
-		Get(apiURL)
-	if err != nil {
-		return nil, sanitizeAPIError(
-			fmt.Errorf("API request failed: %w", err),
-			config.FallenAPIKey,
-		)
-	}
-	if r.IsStatusFailure() {
-		return nil, sanitizeAPIError(fmt.Errorf(
-			"API returned %d: %s", r.StatusCode(), r.String(),
-		), config.FallenAPIKey)
+	if _, err := fallenGet(nil, "/api/get_url", query, &resp); err != nil {
+		return nil, err
 	}
 
 	tracks := make([]*state.Track, 0, len(resp.Results))
@@ -148,91 +147,46 @@ func (f *FallenApiPlatform) Get(query string, _ bool) ([]*state.Track, error) {
 }
 
 func (f *FallenApiPlatform) CanDownload(source state.PlatformName) bool {
-	if config.FallenAPIURL == "" || config.FallenAPIKey == "" {
-		return false
-	}
-	return source == PlatformFallenApi || source == PlatformYouTube
+	return fallenConfigured() && (source == PlatformFallenApi || source == PlatformYouTube)
 }
 
-func (f *FallenApiPlatform) Download(
-	ctx context.Context,
-	track *state.Track,
-	statusMsg *td.Message,
-) (string, error) {
+func (f *FallenApiPlatform) Download(ctx context.Context, track *state.Track, statusMsg *td.Message) (string, error) {
 	track.Video = false
 
-	if p := findFile(track); p != "" {
-		utils.Log.Debug("FallenApi: cache hit " + p)
-		return p, nil
+	path := trackPath(track, ".mp3")
+	if fileExists(path) {
+		utils.Log.Debug("FallenApi: cache hit " + path)
+		return path, nil
 	}
 
-	dlURL, err := f.getDownloadURL(ctx, track.URL)
+	var resp fallenAPIResponse
+	raw, err := fallenGet(ctx, "/api/track", track.URL, &resp)
 	if err != nil {
 		return "", err
 	}
-
-	path := getPath(track, ".mp3")
-
-	if telegramDLRegex.MatchString(dlURL) {
-		return f.downloadFromTelegram(ctx, dlURL, path, statusMsg)
+	if resp.CdnUrl == "" {
+		return "", sanitizeAPIError(fmt.Errorf("empty cdnurl in response: %s", raw), config.FallenAPIKey)
 	}
 
-	if err := f.downloadFromURL(ctx, dlURL, path); err != nil {
+	if telegramDLRegex.MatchString(resp.CdnUrl) {
+		info, err := core.Bot.GetMessageLinkInfo(resp.CdnUrl)
+		if err != nil || info == nil || info.Message == nil {
+			return "", errors.New("failed to fetch Telegram message")
+		}
+		return downloadTDLibMessage(ctx, info.Message, path, statusMsg)
+	}
+
+	if err := downloadURLToFile(ctx, resp.CdnUrl, path); err != nil {
 		return "", err
 	}
-
 	if !fileExists(path) {
 		return "", errors.New("API returned empty file")
 	}
-
 	return path, nil
 }
 
-func (f *FallenApiPlatform) getDownloadURL(ctx context.Context, mediaURL string) (string, error) {
-	apiURL := fmt.Sprintf(
-		"%s/api/track?api_key=%s&url=%s",
-		config.FallenAPIURL,
-		config.FallenAPIKey,
-		url.QueryEscape(mediaURL),
-	)
-
-	var resp fallenAPIResponse
-	r, err := rc.R().
-		SetContext(ctx).
-		SetHeader("X-API-Key", config.FallenAPIKey).
-		SetResult(&resp).
-		Get(apiURL)
-	if err != nil {
-		if isDownloadCancelled(err) || (ctx != nil && ctx.Err() != nil) {
-			return "", context.Canceled
-		}
-		return "", sanitizeAPIError(
-			fmt.Errorf("API request failed: %w", err),
-			config.FallenAPIKey,
-		)
-	}
-
-	if r.IsStatusFailure() {
-		return "", sanitizeAPIError(fmt.Errorf(
-			"API returned %d: %s", r.StatusCode(), r.String(),
-		), config.FallenAPIKey)
-	}
-
-	if resp.CdnUrl == "" {
-		return "", sanitizeAPIError(
-			fmt.Errorf("empty cdnurl in response: %s", r.String()),
-			config.FallenAPIKey,
-		)
-	}
-
-	return resp.CdnUrl, nil
-}
-
-func (f *FallenApiPlatform) downloadFromURL(ctx context.Context, dlURL, path string) error {
-	r, err := rc.R().
-		SetContext(ctx).
-		SetResponseSaveFileName(path).
-		Get(dlURL)
+func downloadURLToFile(ctx context.Context, dlURL, path string) error {
+	r, err := rc.R().SetContext(ctx).SetResponseSaveFileName(path).Get(dlURL)
 	if err != nil {
 		_ = os.Remove(path)
 		if isDownloadCancelled(err) || (ctx != nil && ctx.Err() != nil) {
@@ -245,21 +199,4 @@ func (f *FallenApiPlatform) downloadFromURL(ctx context.Context, dlURL, path str
 		return fmt.Errorf("download returned %d", r.StatusCode())
 	}
 	return nil
-}
-
-func (f *FallenApiPlatform) downloadFromTelegram(
-	ctx context.Context,
-	dlURL, path string,
-	statusMsg *td.Message,
-) (string, error) {
-	if !telegramDLRegex.MatchString(dlURL) {
-		return "", fmt.Errorf("invalid telegram download url: %s", dlURL)
-	}
-
-	info, err := core.Bot.GetMessageLinkInfo(dlURL)
-	if err != nil || info == nil || info.Message == nil {
-		return "", errors.New("failed to fetch Telegram message")
-	}
-
-	return downloadTDLibMessage(ctx, info.Message, path, statusMsg)
 }
