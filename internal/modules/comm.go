@@ -146,6 +146,7 @@ var AllCommands = BotCommands{
 		cmd("adminmode", "🛡️ Control who can use admin music commands"),
 		cmd("cmddelete", "🧽 Toggle automatic deletion of bot commands"),
 		cmd("autoplay", "🔁 Toggle autoplay recommendations"),
+		cmd("cautoplay", "🔁 Toggle autoplay in the linked channel"),
 		cmd("settings", "⚙️ Configure chat settings"),
 		cmd("addauth", "➕ Add a user to the authorized list"),
 		cmd("delauth", "➖ Remove a user from the authorized list"),
