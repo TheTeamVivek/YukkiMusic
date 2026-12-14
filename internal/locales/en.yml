@@ -19,14 +19,17 @@ START_HELP_BTN: "{emoji:❓} Help & Commands"
 
 UPDATES_BTN: "{emoji:📢} Updates"
 SUPPORT_BTN: "{emoji:💬} Support"
-SOURCE_BTN: "{emoji:🔗} Source Code"
+SOURCE_BTN: "{emoji:5280942781861208168|🔗} Source Code"
 
 HELP_ADMINS_BTN: "{emoji:🛠} Admins"
 HELP_PUBLIC_BTN: "{emoji:🌍} Public"
 HELP_OWNER_BTN: "{emoji:👑} Owner"
 HELP_SUDOERS_BTN: "{emoji:⚡} Sudoers"
+HELP_AUTOPLAY_BTN: "{emoji:6208240742352031210|🔁} Autoplay"
+HELP_PLAYLIST_BTN: "{emoji:🎵} Playlists"
 
 BACK_BTN: "{emoji:⬅️} Back"
+PLAY_NOW_BTN: "{emoji:▶️} Play Now"
 
 # basically this string used in /command [bool]
 
@@ -43,12 +46,11 @@ adminmode_invalid: "{emoji:⚠️} Invalid mode. Use: <code>admin</code>, <code>
 
 # 🚫 Assistant Restricted / Banned
 assistant_restricted_warning: |
-  {emoji:⚠️} <b>Assistant Restricted</b>
+  <b>{emoji:🚫} Assistant Restricted</b>
 
-  The assistant {assistant} (ID: <code>{id}</code>) has been <b>banned</b> or restricted in this chat.
-  I cannot play music, manage the queue, or clean up tracks while this continues.
+  {assistant} (ID: <code>{id}</code>) has been <b>banned</b> or <b>removed</b> from this chat, so music playback is unavailable.
 
-  <i>Unban the assistant to restore all music features {emoji:🎵}</i>
+  <i>{emoji:✅} Unban the assistant or run /reload to restore playback.</i>
 
 # 🧩 Common auth messages
 auth_no_user: "{emoji:⚠️} Please provide a user — use:\n{cmd} [user_id] or reply to a user's message."
@@ -120,17 +122,26 @@ blacklist_list_users: "{emoji:👤} <b>Users:</b>"
 
 # 🎧 CPlay (Channel Play)
 
-cplay_id_not_set: "{emoji:⚠️} cplay ID not set.\nUse <code>/setcplay &lt;chat_id&gt;</code> to set it."
-cplay_usage: "<b>Usage:</b> <code>/setcplay &lt;channel_id | @username | linked | off&gt;</code>"
-cplay_resolve_peer_fail: "<b>Failed to resolve peer:</b> Could not fetch channel details. Ensure I can access this channel."
-cplay_invalid_target: "<b>Invalid Target:</b> The provided ID is not a valid channel."
-cplay_channel_not_accessible: "<b>Channel Not Accessible:</b> Could not retrieve channel information. Please ensure I am an administrator in the target channel."
-cplay_bot_invite_permission_missing: "{emoji:⚠️} <b>Missing Permission:</b> I am an administrator in the target channel, but the <code>Invite Users</code> permission is disabled. Please enable it and try again."
-
-cplay_channel_not_linked: "{emoji:⚠️} <b>Linked channel not found:</b> This chat is not linked to any channel/group."
-cplay_save_error: "<b>Error:</b> Failed to save CPlay settings."
-cplay_enabled: "{emoji:✅} <b>Channel Play enabled.</b> All channel-play commands (like <code>/cplay</code>, <code>/cskip</code>) will now work in channel <code>{channel_id}</code>."
-cplay_disabled: "{emoji:✅} <b>Channel Play disabled.</b> Channel-play commands (like <code>/cplay</code>, <code>/cskip</code>) are now turned off for this chat."
+cplay_id_not_set: "{emoji:⚠️} <b>Channel Play is not configured.</b>\n\nUse <code>/setcplay &lt;channel_id | @username | linked&gt;</code> to link a channel."
+cplay_usage: |
+  <h3>{emoji:📢} Channel Play</h3>
+  <aside>Link a channel to stream and control music in its voice chat directly from this group.</aside>
+  <table bordered striped compact>
+  <tr><td><code>/setcplay @username</code></td><td>Link by public channel username</td></tr>
+  <tr><td><code>/setcplay &lt;id&gt;</code></td><td>Link by channel ID (e.g. <code>-100...</code>)</td></tr>
+  <tr><td><code>/setcplay linked</code></td><td>Auto-link this group's linked channel</td></tr>
+  <tr><td><code>/setcplay off</code></td><td>Unlink and disable channel play</td></tr>
+  </table>
+  <footer>The bot must be an admin in the target channel.</footer>
+cplay_status_linked: "{emoji:📢} <b>Channel Play Active</b>\n\n<i>Currently linked to <b>{channel}</b> (<code>{channel_id}</code>).</i>\n\n• <code>/cplay &lt;song&gt;</code> — Play in the linked channel\n• <code>/setcplay off</code> — Unlink this channel"
+cplay_resolve_peer_fail: "{emoji:❌} <b>Peer Resolution Failed</b>\n\n<i>Could not fetch channel details. Make sure I have access to this chat.</i>"
+cplay_invalid_target: "{emoji:⚠️} <b>Invalid Target</b>\n\n<i>The target you provided is not a valid channel or supergroup.</i>"
+cplay_channel_not_accessible: "{emoji:🚫} <b>Channel Not Accessible</b>\n\n<i>Could not retrieve channel information. Ensure I am added as an <b>administrator</b> in the target channel.</i>"
+cplay_bot_invite_permission_missing: "{emoji:⚠️} <b>Missing Permission</b>\n\n<i>I am an admin in the target channel, but the <b>Invite Users</b> permission is disabled.</i>\n\nEnable <code>Invite Users</code> and try again."
+cplay_channel_not_linked: "{emoji:⚠️} <b>No Linked Channel Found</b>\n\n<i>This group does not have a linked channel set in Telegram settings.</i>\n\nUse <code>/setcplay @username</code> or pass the channel ID directly."
+cplay_save_error: "{emoji:❌} <b>Save Failed</b>\n\n<i>Could not save Channel Play settings. Please try again.</i>"
+cplay_enabled: "{emoji:✅} <b>Channel Play Linked</b>\n\n<i>Connected to <b>{channel}</b> (<code>{channel_id}</code>).</i>\n\nUse <code>/cplay &lt;song&gt;</code> to stream, or <code>/cskip</code> / <code>/cstop</code> to control playback."
+cplay_disabled: "{emoji:⏹️} <b>Channel Play Disabled</b>\n\n<i>The linked channel has been unlinked from this group.</i>\n\nUse <code>/setcplay &lt;target&gt;</code> anytime to link a channel again."
 
 # Callback handler messages
 invalid_request: "⚠️ Invalid request."
@@ -147,17 +158,19 @@ cb_pause_message: |
   <b>▫ Position:</b> {position} / {duration}
   <b>▫ Paused by:</b> {user}
 
+cb_pause_message_rich: |
+  <h3>{emoji:⏸️} Track Paused</h3>
+  <aside><b><a href="{url}">{title}</a></b></aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:⏱️} Position</b></td><td><code>{position} / {duration}</code></td></tr>
+  <tr><td><b>{emoji:👤} Paused by</b></td><td>{user}</td></tr>
+  </table>
+
 # Resume callback
 cb_already_playing: "ℹ️ Track is already playing."
 cb_resume_failed: "❌ Failed to resume playback."
 cb_pause_failed: "❌ Failed to pause playback."
 cb_resume_success: "▶️ Resumed at {position}."
-cb_resume_message: |
-  <b>{emoji:🎵} Now Playing:</b>
-
-  <b>▫ Track:</b> <a href="{url}">{title}</a>
-  <b>▫ Duration:</b> {duration}
-  <b>▫ Resumed by:</b> {user}
 
 # Replay status (loop replay)
 cb_replaying: "{emoji:🔁} <b>Replaying current track...</b>"
@@ -170,7 +183,6 @@ cb_skip_queue_empty: "⏹️ Playback stopped — queue empty."
 cb_skip_download_failed: "❌ Failed to download next track."
 cb_skip_play_failed: "❌ Failed to play next track."
 cb_skip_success: "⏭️ Track skipped."
-cb_skip_edited: "{emoji:⏭️} Skipped by {user}."
 
 # Stop callback
 cb_stop_success: "⏹️ Playback stopped."
@@ -183,12 +195,14 @@ cb_mute_message: |
   <b>▫ Track:</b> <a href="{url}">{title}</a>
   <b>▫ Muted by:</b> {user}
 
-cb_unmute_success: "🔊 Unmuted."
-cb_unmute_message: |
-  <b>{emoji:🔊} Playback Unmuted</b>
+cb_mute_message_rich: |
+  <h3>{emoji:🔇} Playback Muted</h3>
+  <aside><b><a href="{url}">{title}</a></b></aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:👤} Muted by</b></td><td>{user}</td></tr>
+  </table>
 
-  <b>▫ Track:</b> <a href="{url}">{title}</a>
-  <b>▫ Unmuted by:</b> {user}
+cb_unmute_success: "🔊 Unmuted."
 
 cb_already_muted: "🔇 Track is already muted."
 cb_already_unmuted: "🔊 Track is not muted."
@@ -215,8 +229,17 @@ autoleave_fetch_fail: "{emoji:⚠️} <b>Failed to fetch AutoLeave state.</b>"
 autoleave_title: "{emoji:🏃‍♂️} AutoLeave Control"
 autoleave_desc: "When enabled, the assistant automatically leaves inactive or unnecessary chats every 10 minutes."
 autoleave_update_fail: "{emoji:⚠️} <b>Failed to update AutoLeave state.</b>"
+autoend_fetch_fail: "{emoji:⚠️} <b>Failed to fetch AutoEnd state.</b>"
+autoend_title: "{emoji:⏹️} AutoEnd Control"
+autoend_desc: "When enabled, playback automatically stops after 120 seconds if no one is listening in the voice chat."
+autoend_update_fail: "{emoji:⚠️} <b>Failed to update AutoEnd state.</b>"
+autoend_stopped: "{emoji:⏹️} <b>Playback Stopped</b>\n\n<i>No one was listening in the voice chat for 2 minutes, so playback was stopped and the queue was cleared.</i>\n\nUse <code>/play &lt;song&gt;</code> anytime to start again."
+automute_fetch_fail: "{emoji:⚠️} <b>Failed to fetch AutoMute state.</b>"
+automute_title: "{emoji:🔇} AutoMute Guard"
+automute_desc: "When enabled, playback pauses if the assistant is muted in the voice chat, resumes when unmuted, and stops after 5 minutes if still muted."
+automute_update_fail: "{emoji:⚠️} <b>Failed to update AutoMute state.</b>"
+automute_stopped: "{emoji:⏹️} <b>Playback stopped</b> — assistant remained muted in the voice chat for over 5 minutes."
 
-dashboard_status: "{emoji:ℹ️} Status: <b>{status}</b>"
 dashboard_enabled: "Enabled {emoji:✅}"
 dashboard_disabled: "Disabled {emoji:❌}"
 dashboard_toggled_cb: "✅ Setting updated to {status}."
@@ -229,9 +252,9 @@ clear_no_active: "{emoji:⚠️} <b>No active playback or queue to clear.</b>"
 clear_success: "{emoji:✅} The queue has been cleared by {user}."
 
 err_assistant_banned: |
-  <b>{emoji:🚫} Assistant Restricted</b>
+  <b>{emoji:🚫} Assistant Banned</b>
 
-  I can't play music because {user} (UserID: <code>{id}</code>) is <b>banned</b> or <b>removed</b> from this chat.
+  I can't play music because {user} (UserID: <code>{id}</code>) is <b>banned</b> in this chat.
 
   <i>{emoji:✅} Unbanned them already? Use /reload to refresh.</i>
 
@@ -316,8 +339,8 @@ lang_success: "{emoji:✅} Language successfully updated to {lang_name}."
 
 logger_title: "{emoji:📝} Logger"
 logger_desc: "When enabled, the bot logs playback activity and events to the logger channel."
-logger_playback_started: "Playback Started"
-logger_playback_queued: "Playback Queued"
+logger_playback_started: "{emoji:▶️} Playback Started"
+logger_playback_queued: "{emoji:📥} Playback Queued"
 
 logger_bot_added: |
   {emoji:🤖} <b>Bot Added to New Group</b>
@@ -357,7 +380,19 @@ logger_bot_started: |
   <b>ID:</b> {user_id}
   
 
-logger_playback_template: "<b>{emoji:🎧} Track:</b> <a href=\"{track_url}\">{track}</a>\n<b>{emoji:🔗} Source:</b> {source}\n<b>{emoji:📌} Group:</b> {group} ({group_id})\n<b>{emoji:👤} Requested by:</b> {requested_by} (<code>{requested_by_id}</code>)"
+logger_playback_template: |
+  <h3>{header}</h3>
+  <aside>
+  <b>{emoji:🎧} <a href="{track_url}">{track}</a></b><br>
+  <i>{source} · {duration} · {media_type}</i>
+  </aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:📌} Group</b></td><td>{group}</td></tr>
+  <tr><td><b>{emoji:🆔} Group ID</b></td><td><code>{group_id}</code></td></tr>
+  <tr><td><b>{emoji:🎧} Played by</b></td><td>{requested_by}</td></tr>
+  <tr><td><b>{emoji:🪪} User ID</b></td><td><code>{requested_by_id}</code></td></tr>
+  </table>
+  <footer>{time}</footer>
 
 loop_usage: "{emoji:🔁} <b>Loop Control</b>\n\nUsage: {cmd} [count]\n• 0 - Disable loop\n• 1-10 - Loop count\n\n<i>{count_line}</i>"
 loop_invalid: "{emoji:⚠️} <b>Invalid loop count.</b>\nUse 0 to disable or 1-10 to set loop count."
@@ -421,10 +456,10 @@ nothumb_desc: "When enabled, playback messages will not show artwork/thumbnails.
 cmddelete_title: "{emoji:🗑️} Command Delete"
 cmddelete_desc: "When enabled, I will automatically delete command messages after handling."
 
-only_admin: "<h4>{emoji:🚫} Access Denied</h4>\n<aside>{emoji:🔒} This action is limited to <b>chat admins</b>.</aside>\n<p>You can still <code>/play</code> songs and enjoy the music.</p>\n<footer><i>{emoji:💡} Admin? Run <code>/reload</code> to refresh permissions.</i></footer>"
+only_admin: "{emoji:⚠️} Only chat admins can perform this action. Run <code>/reload</code> if you're an admin."
 only_admin_cb: "⚠️ Only admins can perform this action."
 
-only_admin_or_auth: "<h4>{emoji:🚫} Access Denied</h4>\n<aside>{emoji:🔒} This action requires <b>admin</b> or <b>authorized user</b> rights.</aside>\n<p>You can still <code>/play</code> songs and enjoy the music.</p>"
+only_admin_or_auth: "{emoji:⚠️} Only admins or authorized users can perform this action."
 only_admin_or_auth_cb: "⚠️ Only admins or authorized users can perform this action."
 
 only_supergroup: |
@@ -462,11 +497,15 @@ play_single_track_too_long: |
 play_download_failed: "{emoji:❌} Download failed. Please try again."
 
 play_added_to_queue_single: |
-  <b>{emoji:🎵} Added to Queue:</b> #{index}
-
-  <b>▫ Track:</b> <a href="{url}">{title}</a>
-  <b>▫ Duration:</b> {duration}
-  <b>▫ Requested by:</b> {by}
+  <h3>{emoji:📥} Added to Queue · #{index}</h3>
+  <aside>
+  <b><a href="{url}">{title}</a></b>
+  </aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:⏱️} Duration</b></td><td><code>{duration}</code></td></tr>
+  <tr><td><b>{emoji:5321186573885119857|🎧} Played by</b></td><td>{by}</td></tr>
+  </table>
+  <footer>Use <code>/queue</code> to view full list.</footer>
 
 play_multiple_tracks_too_long_header: "<b>{emoji:⚠️} {count} tracks were skipped (max duration {limit_mins} mins):</b>"
 play_multiple_tracks_too_long_item: "— <i>{title}</i>"
@@ -476,14 +515,20 @@ play_failed: "{emoji:❌} Failed to play\nError: {error}"
 play_unable: "<b>{emoji:❌} Unable to Play</b>\n\n<i>Please <b>restart the voice chat</b>.</i>"
 
 rtmp_play_unsupported: "{emoji:⚠️} <b>Can't play in an RTMP/live-stream voice chat.</b>\n\n<i>Playback stopped.</i>"
-play_downloading_song: "{emoji:📥} Downloading song \"{title}\""
+play_downloading_song: "{emoji:4967477144973214631|📥} Downloading song \"{title}\""
 play_download_canceled: "{emoji:⚠️} Download canceled by {user}."
 play_already_in_queue: "{emoji:✅} <b>Track already added!</b>\n\n<i>{title}</i> is already playing or in the queue."
 play_already_playing: "{emoji:⚠️} <b>A song is already playing.</b>\n\nPlease wait for it to finish or use <code>/stop</code> to stop it first."
-play_added_multiple_header: "{emoji:➕} <b>Added {count} tracks</b> by {user}."
-
+play_added_multiple: |
+  <h3>{emoji:➕} <b>Added {count} tracks</b></h3>
+  {queue_hint}
+  <table bordered striped compact>
+  <tr><td><b>{emoji:➕} Added</b></td><td><code>{count}</code></td></tr>
+  <tr><td><b>{emoji:📜} Queue Size</b></td><td><code>{queue_size}</code></td></tr>
+  <tr><td><b>{emoji:5321186573885119857|🎧} Played by</b></td><td>{user}</td></tr>
+  </table>
+  <footer><i>Use <code>/queue</code> to view full list.</i></footer>
 play_queue_limit_hint: "{emoji:⚠️} <i>Queue limit reached — some tracks were skipped.</i>"
-play_queue_view_hint: "<i>Use /queue to view full list.</i>"
 
 playmode_title: "{emoji:🎵} Play Mode"
 playmode_desc: "When enabled, only admins and authorized users can use /play."
@@ -500,7 +545,8 @@ ping_result: |
   <blockquote>{emoji:⏱️} <b>Uptime:</b> <code>{uptime}</code>
   {emoji:💾} <b>RAM:</b> <code>{ram_info}</code>
   {emoji:🖥️} <b>CPU:</b> <code>{cpu_usage}</code>
-  {emoji:💽} <b>Disk:</b> <code>{disk_usage}</code></blockquote>
+  {emoji:💽} <b>Disk:</b> <code>{disk_usage}</code>
+  {emoji:📡} <b>NTgCalls Latency:</b> <code>{ntg_latency}</code></blockquote>
   
 
 position_now: |
@@ -512,7 +558,7 @@ position_now: |
   {emoji:⏱️} <b>Position:</b> <code>{position} / {duration}</code><br>
   {emoji:⏳} <b>Remaining:</b> <code>{remaining}</code><br>
   {emoji:⚡} <b>Speed:</b> <code>{speed}x</code><br>
-  {emoji:👤} <b>Requested by:</b> {requester}
+  {emoji:👤} <b>Played by:</b> {requester}
   </blockquote>
 
 queue_limit_reached: "{emoji:⚠️} Queue limit reached ({limit} tracks max). Use /clear to clear queue."
@@ -523,6 +569,8 @@ queue_up_next: "{emoji:⏭️} Up Next • {count} tracks"
 queue_more_button: "{emoji:➕} Show {count} more"
 queue_empty_tail: "{emoji:📭} <i>No more songs in queue.</i>"
 queue_empty: "{emoji:⚠️} <b>The queue is already empty.</b>"
+queue_already_playing: "ℹ️ This track is already playing."
+queue_track_not_found: "ℹ️ Track is no longer in the queue."
 
 # 🔄 Reload
 reload_start: "{emoji:⚙️} Reloading admin cache, voice chat status, and assistant status..."
@@ -628,9 +676,12 @@ settings_info_playmode: |
   Control who can use the /play command. If enabled, only administrators and authorized users can start playback.
 
 settings_main: |
-  <h2>{emoji:⚙️} Chat Settings</h2>
-  <p><b>Title:</b> {title}<br/><b>ChatID:</b> <code>{id}</code></p>
-  <p>Configure the bot's behavior in this group using the buttons below.</p>
+  <h3>{emoji:⚙️} Chat Settings</h3>
+  <aside>
+  <b>{title}</b><br>
+  <code>{id}</code>
+  </aside>
+  <footer>Tap a setting name for details, or tap its value to toggle.</footer>
 
 settings_updated: "✅ Settings updated!"
 
@@ -657,11 +708,9 @@ sudo_not_exists: "{emoji:⚠️} User {user} (<code>{id}</code>) is not a sudoer
 sudo_remove_fail: "{emoji:❌} Failed to remove sudo: <i>{error}</i>"
 sudo_remove_success: "{emoji:🗑️} Removed {user} (ID: <code>{id}</code>) from sudoers."
 
-sudo_list_fetching: "{emoji:⏳} Fetching sudoers list..."
 sudo_list_fetch_fail: "{emoji:❌} Failed to get sudoers: <code>{error}</code>"
-sudo_list_header: "{emoji:👑} <b>Current Sudoers:</b>"
-sudo_list_owner: "{index}. {user} — <b>Owner</b>"
-sudo_list_entry: "{index}. {user}"
+sudo_list_owner_hdr: "{emoji:👑} Owner"
+sudo_list_header: "{emoji:⚡} Sudo Users"
 sudo_list_no_extra: "{emoji:⚠️} No additional sudoers found."
 
 seek_no_active: "{emoji:⚠️} <b>No track is currently playing.</b>"
@@ -733,11 +782,11 @@ start_group: |
   </tg-button-row>
 
 stream_queue_finished: "{emoji:🎵} <b>Queue Finished!</b>\n\nNo more songs to play. Use /play to add more tracks! {emoji:🎶}"
-stream_downloading_next: "{emoji:📥} Downloading your next track..."
+stream_downloading_next: "{emoji:4967477144973214631|📥} Downloading your next track..."
 stream_autoplay_next: "{emoji:🔁} Autoplay: <b>{title}</b>"
 stream_download_fail: "{emoji:❌} Failed to download.\nError: <code>{error}</code>"
 download_progress: |
-  {emoji:📥} Downloading your track...
+  {emoji:4967477144973214631|📥} Downloading your track...
 
   <b>Progress:</b> {percentage}%
   <b>Speed:</b> {speed}
@@ -749,7 +798,15 @@ stream_now_playing: |
 
   <b>▫ Track:</b> <a href="{url}">{title}</a>
   <b>▫ Duration:</b> {duration}
-  <b>▫ Requested by:</b> {by}
+  <b>▫ Played by:</b> {by}
+
+stream_now_playing_rich: |
+  <h3>{emoji:🎵} Now Playing</h3>
+  <aside><b><a href="{url}">{title}</a></b></aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:⏱️} Duration</b></td><td><code>{duration}</code></td></tr>
+  <tr><td><b>{emoji:5321186573885119857|🎧} Played by</b></td><td>{by}</td></tr>
+  </table>
 
 # 👑 Sudo / Owner Join Messages
 
@@ -785,6 +842,29 @@ voicechat_ended: "<b>{emoji:⚠️} Video chat ended</b>\n\n<i>{emoji:⏰} Durat
 voicechat_started: "<b>{emoji:♻️} Voice chat started!</b>\n\n<i>Use /play [song name] to play music.</i>"
 
 # Commands help
+help_autoplay: |
+  <h3>{emoji:🔁} Autoplay</h3>
+  <p><i>Automatically keep streaming recommended tracks when the queue finishes.</i></p>
+  <table bordered striped compact>
+  <tr><th>Command</th><th>Description</th></tr>
+  <tr><td><code>/autoplay</code></td><td>Open the autoplay panel to enable/disable recommendations for the current session.</td></tr>
+  <tr><td><code>/cautoplay</code></td><td>Toggle autoplay for the linked channel's voice chat.</td></tr>
+  </table>
+  <footer>Use <code>/help autoplay</code> for full usage details.</footer>
+
+help_playlist: |
+  <h3>{emoji:🎵} Playlist Commands</h3>
+  <p><i>Create and manage up to 5 personal playlists (35 tracks each).</i></p>
+  <table bordered striped compact>
+  <tr><th>Command</th><th>Description</th></tr>
+  <tr><td><code>/playlist</code></td><td>List your playlists or view a specific playlist.</td></tr>
+  <tr><td><code>/createplaylist</code></td><td>Create a new named playlist.</td></tr>
+  <tr><td><code>/addplaylist</code></td><td>Add a song/URL or save the currently playing VC track.</td></tr>
+  <tr><td><code>/delplaylist</code></td><td>Remove tracks or delete a playlist interactively.</td></tr>
+  <tr><td><code>/play pl_...</code></td><td>Play a saved playlist (e.g. <code>/play pl_favorites</code> or ID; supports <code>/vplay</code>, <code>/fplay</code>, <code>/cplay</code>).</td></tr>
+  </table>
+  <footer>Use <code>/help &lt;command&gt;</code> for details on any command.</footer>
+
 help_owner: |
   <h3>{emoji:👑} Owner Commands</h3>
   <p><i>Restricted, bot-wide administration reserved for the owner.</i></p>
@@ -802,7 +882,7 @@ help_owner: |
   <tr><td><code>/restart</code></td><td>Restart the bot process.</td></tr>
   <tr><td><code>/sh</code></td><td>Run a shell command on the server.</td></tr>
   </table>
-  <footer>Use /help &lt;command&gt; for details on any command.</footer>
+  <footer>Use <code>/help &lt;command&gt;</code> for details on any command.</footer>
 
 help_sudo: |
   <h3>{emoji:⚡} Sudoer Commands</h3>
@@ -814,15 +894,18 @@ help_sudo: |
   <tr><td><code>/logs</code></td><td>Download the current log file.</td></tr>
   <tr><td><code>/json</code></td><td>Show the raw JSON of a replied message.</td></tr>
   <tr><td><code>/autoleave</code></td><td>Automatically leave inactive chats.</td></tr>
+  <tr><td><code>/autoend</code></td><td>Automatically stop playback after 120s when no one is listening.</td></tr>
+  <tr><td><code>/automute</code></td><td>Automatically stop playback if assistant stays muted for 5 minutes.</td></tr>
   <tr><td><code>/logger</code></td><td>Log bot activity to the logger channel.</td></tr>
   </table>
-  <footer>Use /help &lt;command&gt; for details on any command.</footer>
+  <footer>Use <code>/help &lt;command&gt;</code> for details on any command.</footer>
 
 help_admin: |
   <h3>{emoji:🛠} Admin Commands</h3>
   <p><i>Full playback and configuration control for chat admins and authorized users.</i></p>
 
-  <p><b>🎵 Playback</b></p>
+  <details open>
+  <summary><b>{emoji:🎵} Playback</b></summary>
   <table bordered striped compact>
   <tr><th>Command</th><th>Description</th></tr>
   <tr><td><code>/play</code></td><td>Play a song from a search query, a link or a replied-to file.</td></tr>
@@ -837,8 +920,10 @@ help_admin: |
   <tr><td><code>/mute</code></td><td>Mute the assistant in the voice chat.</td></tr>
   <tr><td><code>/unmute</code></td><td>Unmute the assistant in the voice chat.</td></tr>
   </table>
+  </details>
 
-  <p><b>📜 Queue</b></p>
+  <details>
+  <summary><b>{emoji:5321451272719572916|📜} Queue</b></summary>
   <table bordered striped compact>
   <tr><th>Command</th><th>Description</th></tr>
   <tr><td><code>/queue</code></td><td>Show every waiting track.</td></tr>
@@ -850,16 +935,20 @@ help_admin: |
   <tr><td><code>/loop</code></td><td>Repeat the current track 0–10 times.</td></tr>
   <tr><td><code>/jump</code></td><td>Skip straight to a chosen position in the track.</td></tr>
   </table>
+  </details>
 
-  <p><b>⏩ Seek &amp; Speed</b></p>
+  <details>
+  <summary><b>{emoji:▶️} Seek &amp; Speed</b></summary>
   <table bordered striped compact>
   <tr><th>Command</th><th>Description</th></tr>
   <tr><td><code>/seek</code></td><td>Jump forward by the given number of seconds.</td></tr>
   <tr><td><code>/seekback</code></td><td>Jump backward by the given number of seconds.</td></tr>
   <tr><td><code>/speed</code></td><td>Change playback speed (0.5x–4.0x).</td></tr>
   </table>
+  </details>
 
-  <p><b>⚙️ Settings &amp; Access</b></p>
+  <details>
+  <summary><b>{emoji:⚙️} Settings &amp; Access</b></summary>
   <table bordered striped compact>
   <tr><th>Command</th><th>Description</th></tr>
   <tr><td><code>/settings</code></td><td>Open the interactive settings panel.</td></tr>
@@ -874,7 +963,22 @@ help_admin: |
   <tr><td><code>/delauth</code></td><td>Remove a user's authorization.</td></tr>
   <tr><td><code>/reload</code></td><td>Refresh the admin cache and voice-chat state.</td></tr>
   </table>
-  <footer>Channel variants (e.g. /cpause, /cskip) act on the linked channel's voice chat.</footer>
+  </details>
+
+  <details>
+  <summary><b>{emoji:📢} Channel Play</b></summary>
+  <p><i>Link a channel to this group so admins can stream and control music in the channel's voice chat right from here.</i></p>
+  <table bordered striped compact>
+  <tr><th>Command</th><th>Description</th></tr>
+  <tr><td><code>/channelplay</code></td><td>Link a channel (pass <code>@username</code>, channel ID, or <code>disable</code> to unlink).</td></tr>
+  <tr><td><code>/cplay</code></td><td>Play a song or playlist in the linked channel's voice chat.</td></tr>
+  <tr><td><code>/cfplay</code></td><td>Force-play a track immediately in the linked channel.</td></tr>
+  <tr><td><code>/vcplay</code></td><td>Stream video with audio in the linked channel's voice chat.</td></tr>
+  </table>
+  <p><b>Controls:</b> Prefix any playback or queue command with <code>c</code> — e.g. <code>/cpause</code>, <code>/cresume</code>, <code>/cskip</code>, <code>/cstop</code>, <code>/cmute</code>, <code>/cunmute</code>, <code>/cqueue</code>, <code>/cseek</code>, <code>/cspeed</code>, <code>/cloop</code>.</p>
+  <p><i>Requirements: Both the bot and assistant must be admins in the target channel.</i></p>
+  </details>
+  <footer>Tap any command above for full usage details.</footer>
 
 help_public: |
   <h3>{emoji:🌍} Public Commands</h3>
@@ -893,7 +997,44 @@ help_public: |
   <tr><td><code>/help</code></td><td>Open this help menu.</td></tr>
   <tr><td><code>/start</code></td><td>Start the bot in a private chat.</td></tr>
   </table>
-  <footer>Use /help &lt;command&gt; for details on any command.</footer>
+  <footer>Use <code>/help &lt;command&gt;</code> for details on any command.</footer>
 
 cleanmode_title: "{emoji:🧹} Clean Mode"
 cleanmode_desc: "When enabled, bot service messages and command messages are auto-deleted after a short delay."
+
+# Playlist module
+inline_ready_to_play: "<h3>{emoji:🎵} Ready to Play</h3>\n<aside>Tap <b>Play Now</b> below to stream this track in the voice chat.</aside>"
+inline_play_owner_only: "⚠️ Only the user who shared this track can tap Play."
+inline_starting_playback: "▶️ Starting playback..."
+inline_close_denied: "⚠️ Only the sender or a chat admin can close this."
+playlist_not_found: "<h3>❌ Playlist Not Found</h3>\n<aside>Check the playlist ID with <code>/playlist</code>.</aside>"
+playlist_fetch_fail: "❌ Failed to fetch playlists."
+playlist_create_usage: "<b>Usage:</b> <code>/createplaylist &lt;name&gt;</code>"
+playlist_limit_reached: "⚠️ You can create at most <b>{max}</b> playlists."
+playlist_create_fail: "❌ Failed to create playlist."
+playlist_created: "<h3>🎵 Playlist Created</h3>\n<aside><b>{name}</b><br>ID: <code>{id}</code></aside>\n<footer>Use <code>/addplaylist {id} &lt;song&gt;</code> to add tracks.</footer>"
+playlist_add_usage: "<b>Usage:</b> <code>/addplaylist [pl_id] &lt;song or url&gt;</code>\n<i>Or run <code>/addplaylist</code> while a song is playing in VC.</i>"
+playlist_no_tracks_found: "❌ No playable tracks found for that query or URL."
+playlist_full: "⚠️ Playlist \"{name}\" is full (max {max} tracks)."
+playlist_unsupported_source: "⚠️ Telegram media and direct stream URLs cannot be saved to playlists."
+playlist_already_in: "ℹ️ Already in playlist \"{name}\"."
+playlist_add_fail: "❌ Could not add track(s) to playlist."
+playlist_limit_note: "\n<i>(Stopped at {max}-track playlist limit.)</i>"
+playlist_tracks_added: "<b>{count} tracks</b> added"
+playlist_saved: "<h3>✅ Saved to Playlist</h3>\n<aside>{item}<br>Playlist: <b>{name}</b> (<code>{id}</code>){note}</aside>"
+playlist_saved_cb: "✅ \"{title}\" added to \"{name}\"!"
+playlist_owner_only: "⚠️ Only the playlist owner can use this button."
+playlist_deleted_cb: "🗑️ Playlist deleted."
+playlist_delete_fail_cb: "❌ Failed to delete playlist."
+playlist_not_found_cb: "❌ Playlist not found."
+playlist_track_not_found_cb: "ℹ️ Track already removed."
+playlist_track_remove_fail_cb: "❌ Failed to remove track."
+playlist_track_removed_cb: "🗑️ Track removed."
+playlist_list: "<h3>🎵 Your Playlists</h3>\n<table bordered striped compact>\n<tr><th>Name</th><th>Tracks</th><th>ID</th></tr>\n{rows}</table>\n<footer>{count} / {max} playlists used</footer>"
+playlist_list_empty: "<h3>🎵 Your Playlists</h3>\n<aside>You haven't created any playlists yet.</aside>\n<footer>Use <code>/createplaylist &lt;name&gt;</code> or <code>/addplaylist &lt;song&gt;</code>.</footer>"
+playlist_view_tracks_hdr: "<summary><b>📜 Tracks</b></summary>"
+playlist_view_empty: "<footer>Empty playlist. Use <code>/addplaylist {id} &lt;song&gt;</code></footer>"
+playlist_btn_delete_all: "🗑️ Delete Whole Playlist"
+playlist_btn_confirm_delete: "✅ Confirm Delete"
+playlist_btn_cancel: "⬅️ Cancel"
+playlist_delete_confirm: "<h3>⚠️ Delete Playlist?</h3>\n<aside>Are you sure you want to delete <b>{name}</b> (<code>{id}</code>) with <b>{count}</b> tracks?</aside>"

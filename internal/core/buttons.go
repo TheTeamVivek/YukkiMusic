@@ -176,40 +176,56 @@ func GetStopConfirmMarkup(
 	))
 }
 
-func GetPlayMarkup(chatID int64, r *Room, queued bool) td.ReplyMarkup {
-	prefix := fmt.Sprintf("room:%d:", r.ChatID)
-	track := r.Track()
+func GetCloseKeyboard(chatID int64) td.ReplyMarkup {
+	return keyboard(row(dataBtn(F(chatID, "CLOSE_BTN"), "close")))
+}
+
+func GetQueuedTrackKeyboard(chatID, roomChatID int64, token string) td.ReplyMarkup {
+	if token == "" {
+		return GetCloseKeyboard(chatID)
+	}
+	return keyboard(row(
+		DataBtnT(chatID, "CLOSE_BTN", "close"),
+		DataBtnT(chatID, "PLAY_NOW_BTN", fmt.Sprintf("qplay:%d:%s", roomChatID, token)),
+	))
+}
+
+func GetPlayMarkup(chatID, roomChatID int64, snap RoomState, queued bool) td.ReplyMarkup {
+	if queued {
+		return GetCloseKeyboard(chatID)
+	}
+
+	prefix := fmt.Sprintf("room:%d:", roomChatID)
 	duration := 0
-	if track != nil {
-		duration = track.Duration
+	if snap.Track != nil {
+		duration = snap.Track.Duration
 	}
 
-	progress := utils.GetProgressBar(r.Position(), duration)
-	progress = utils.FormatTime(
-		r.Position(),
-	) + " " + progress + " " + utils.FormatTime(
-		duration,
-	)
+	bar := utils.GetProgressBar(snap.Position, duration)
+	progress := utils.FormatTime(snap.Position) + " " + bar + " " + utils.FormatTime(duration)
 
-	rows := make([][]td.InlineKeyboardButton, 0, 4)
-
-	if !queued {
-		rows = append(rows, []td.InlineKeyboardButton{
-			dataBtn(progress, "progress"),
-		})
-	}
+	rows := make([][]td.InlineKeyboardButton, 0, 3)
+	rows = append(rows, []td.InlineKeyboardButton{
+		dataBtn(progress, "progress"),
+	})
 	// Toggle: show play when paused, pause while playing.
 	toggle, toggleCB := "II", prefix+"pause"
-	if r.Paused() {
+	if snap.Playback == PlaybackPaused {
 		toggle, toggleCB = "▷", prefix+"resume"
 	}
 
-	rows = append(rows, []td.InlineKeyboardButton{
+	controls := []td.InlineKeyboardButton{
 		dataBtn(toggle, toggleCB),
 		dataBtn("⟳", prefix+"replay"),
+	}
+	if snap.Track != nil && snap.Track.Source != "Telegram" && snap.Track.Source != "DirectStream" {
+		controls = append(controls, dataBtn("+", fmt.Sprintf("pl:addcur:%d", roomChatID)))
+	}
+	controls = append(controls,
 		dataBtn("‣‣I", prefix+"skip"),
 		dataBtn("▢", prefix+"stop"),
-	})
+	)
+	rows = append(rows, controls)
 
 	rows = append(rows, []td.InlineKeyboardButton{
 		dataBtn(F(chatID, "CLOSE_BTN"), "close"),
@@ -218,8 +234,12 @@ func GetPlayMarkup(chatID int64, r *Room, queued bool) td.ReplyMarkup {
 	return &td.ReplyMarkupInlineKeyboard{Rows: rows}
 }
 
-func GetGroupHelpKeyboard(chatID int64) td.ReplyMarkup {
-	return keyboard(row(urlBtnT(chatID, "GC_HELP_BTN", "https://t.me/"+botUsername()+"?start=pm_help")))
+func GetGroupHelpKeyboard(chatID int64, deepLink ...string) td.ReplyMarkup {
+	target := "pm_help"
+	if len(deepLink) > 0 && deepLink[0] != "" {
+		target = deepLink[0]
+	}
+	return keyboard(row(urlBtnT(chatID, "GC_HELP_BTN", "https://t.me/"+botUsername()+"?start="+target)))
 }
 
 func GetStartMarkup(chatID int64) td.ReplyMarkup {
@@ -240,19 +260,27 @@ func GetStartMarkup(chatID int64) td.ReplyMarkup {
 func GetHelpKeyboard(chatID int64) td.ReplyMarkup {
 	return keyboard(
 		row(
-			DataBtnT(chatID, "HELP_ADMINS_BTN", "help:admins"),
+			DataBtnT(chatID, "HELP_ADMINS_BTN", "help:admin"),
 			DataBtnT(chatID, "HELP_PUBLIC_BTN", "help:public"),
 		),
 		row(
+			DataBtnT(chatID, "HELP_AUTOPLAY_BTN", "help:autoplay"),
+			DataBtnT(chatID, "HELP_PLAYLIST_BTN", "help:playlist"),
+		),
+		row(
 			DataBtnT(chatID, "HELP_OWNER_BTN", "help:owner"),
-			DataBtnT(chatID, "HELP_SUDOERS_BTN", "help:sudoers"),
+			DataBtnT(chatID, "HELP_SUDOERS_BTN", "help:sudo"),
 		),
 		row(styleBtnT(chatID, "BACK_BTN", "start", "")),
 	)
 }
 
-func GetBackKeyboard(chatID int64) td.ReplyMarkup {
-	return keyboard(row(styleBtnT(chatID, "BACK_BTN", "help:main", "blue")))
+func GetBackKeyboard(chatID int64, target ...string) td.ReplyMarkup {
+	cb := "help:main"
+	if len(target) > 0 && target[0] != "" {
+		cb = target[0]
+	}
+	return keyboard(row(styleBtnT(chatID, "BACK_BTN", cb, "blue")))
 }
 
 func GetRestartConfirmMarkup(chatID int64) td.ReplyMarkup {

@@ -28,6 +28,46 @@ import (
 	"yukkimusic/internal/utils"
 )
 
+func init() {
+	helpTexts["/blockuser"] = `<aside>Block a user from interacting with the bot across all chats.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/blockuser [reply]</code></td><td>Block the replied user</td></tr>
+<tr><td><code>/blockuser &lt;id / @user&gt;</code></td><td>Block a user by Telegram ID or username</td></tr>
+</table>
+<footer>Owner only.</footer>`
+
+	helpTexts["/unblockuser"] = `<aside>Restore bot access for a previously blocked user.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/unblockuser [reply]</code></td><td>Unblock the replied user</td></tr>
+<tr><td><code>/unblockuser &lt;id / @user&gt;</code></td><td>Unblock a user by Telegram ID or username</td></tr>
+</table>
+<footer>Owner only.</footer>`
+
+	helpTexts["/blockchat"] = `<aside>Blacklist a group or channel so the bot stops serving it.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/blockchat</code></td><td>Block the current chat</td></tr>
+<tr><td><code>/blockchat &lt;chat_id&gt;</code></td><td>Block a specific chat by ID</td></tr>
+</table>
+<footer>Owner only.</footer>`
+
+	helpTexts["/unblockchat"] = `<aside>Remove a chat from the blacklist and restore bot access.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/unblockchat &lt;chat_id&gt;</code></td><td>Unblock a chat by its Telegram ID</td></tr>
+</table>
+<footer>Owner only.</footer>`
+
+	helpTexts["/blacklisted"] = `<aside>List all currently blocked users and blacklisted chats.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/blacklisted</code></td><td>Show all blacklisted user IDs and chat IDs</td></tr>
+</table>
+<footer>Owner only.</footer>`
+}
+
 func handleBlockUser(c *td.Client, m *td.Message) error {
 	if !checkOwner(c, m) {
 		return nil

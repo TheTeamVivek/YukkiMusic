@@ -18,6 +18,8 @@
 package modules
 
 import (
+	"cmp"
+	"html"
 	"strconv"
 	"strings"
 
@@ -28,46 +30,68 @@ import (
 	"yukkimusic/internal/utils"
 )
 
-// setCPlayHandler handles /setcplay <chat_id | @username | username | linked | off>.
+// setCPlayHandler handles /setcplay <channel_id | @username | linked | off>.
 func setCPlayHandler(c *td.Client, m *td.Message) error {
 	if !isSuperGroup(c, m) || !filterAuthUsers(c, m) {
 		return nil
 	}
 
+	chatID := m.ChatID()
 	args := strings.Fields(m.Text())
 	if len(args) < 2 {
-		replyKey(c, m, "cplay_usage")
-		return nil
+		return showCPlayStatus(c, m, chatID)
 	}
 
-	chatID := m.ChatID()
-	var channelID int64 // 0 turns channel play off
-	doneKey := "cplay_disabled"
+	var (
+		channelID    int64
+		channelTitle string
+		doneKey      = "cplay_disabled"
+	)
 
 	if on, err := utils.ParseBool(args[1]); err != nil || on {
-		id, key := resolveChannel(c, chatID, args[1])
-		if key == "" {
-			key = checkBotRights(c, id)
+		id, title, errKey := resolveChannel(c, chatID, args[1])
+		if errKey == "" {
+			errKey = checkBotRights(c, id)
 		}
-		if key != "" {
-			replyKey(c, m, key)
-			return nil
+		if errKey != "" {
+			_, rerr := m.ReplyText(c, F(chatID, errKey), nil)
+			return rerr
 		}
-		channelID, doneKey = id, "cplay_enabled"
+		channelID, channelTitle, doneKey = id, title, "cplay_enabled"
 	}
 
 	if err := database.LinkChannel(chatID, channelID); err != nil {
 		utils.Log.Errorf("cplay: failed to save for chat %d: %v", chatID, err)
-		replyKey(c, m, "cplay_save_error")
-		return nil
+		_, rerr := m.ReplyText(c, F(chatID, "cplay_save_error"), nil)
+		return rerr
 	}
-	_, err := m.ReplyText(c, F(chatID, doneKey, locales.Arg{"channel_id": channelID}), nil)
+
+	_, err := m.ReplyText(c, F(chatID, doneKey, locales.Arg{
+		"channel":    html.EscapeString(cmp.Or(channelTitle, "Channel")),
+		"channel_id": channelID,
+	}), nil)
 	return err
 }
 
-// resolveChannel finds the channel named by arg. On failure it returns the
-// locale key explaining why.
-func resolveChannel(c *td.Client, chatID int64, arg string) (int64, string) {
+func showCPlayStatus(c *td.Client, m *td.Message, chatID int64) error {
+	chID, err := database.LinkedChannel(chatID)
+	if err == nil && chID != 0 {
+		title := "Channel"
+		if chat, cerr := c.GetChat(chID); cerr == nil && chat != nil && chat.Title != "" {
+			title = chat.Title
+		}
+		_, rerr := m.ReplyText(c, F(chatID, "cplay_status_linked", locales.Arg{
+			"channel":    html.EscapeString(title),
+			"channel_id": chID,
+		}), nil)
+		return rerr
+	}
+	_, rerr := m.ReplyRichMessageHTML(c, F(chatID, "cplay_usage"), nil)
+	return rerr
+}
+
+// resolveChannel finds the channel named by arg and returns its ID, title, or a locale error key.
+func resolveChannel(c *td.Client, chatID int64, arg string) (int64, string, string) {
 	var chat *td.Chat
 	var err error
 
@@ -82,29 +106,34 @@ func resolveChannel(c *td.Client, chatID int64, arg string) (int64, string) {
 
 	if err != nil || chat == nil {
 		utils.Log.Errorf("cplay: cannot resolve %q for chat %d: %v", arg, chatID, err)
-		return 0, "cplay_channel_not_accessible"
+		return 0, "", "cplay_channel_not_accessible"
 	}
 	if _, ok := chat.Type.(*td.ChatTypeSupergroup); !ok {
-		return 0, "cplay_invalid_target"
+		return 0, "", "cplay_invalid_target"
 	}
-	return chat.Id, ""
+	return chat.Id, chat.Title, ""
 }
 
-func linkedChannel(c *td.Client, chatID int64) (int64, string) {
+func linkedChannel(c *td.Client, chatID int64) (int64, string, string) {
 	chat, err := c.GetChat(chatID)
 	if err != nil {
-		return 0, "cplay_resolve_peer_fail"
+		return 0, "", "cplay_resolve_peer_fail"
 	}
 	sg, ok := chat.Type.(*td.ChatTypeSupergroup)
 	if !ok {
-		return 0, "cplay_resolve_peer_fail"
+		return 0, "", "cplay_resolve_peer_fail"
 	}
 
 	full, err := c.GetSupergroupFullInfo(sg.SupergroupId)
 	if err != nil || full == nil || full.LinkedChatId == 0 {
-		return 0, "cplay_channel_not_linked"
+		return 0, "", "cplay_channel_not_linked"
 	}
-	return full.LinkedChatId, ""
+
+	title := "Channel"
+	if ch, cerr := c.GetChat(full.LinkedChatId); cerr == nil && ch != nil && ch.Title != "" {
+		title = ch.Title
+	}
+	return full.LinkedChatId, title, ""
 }
 
 // checkBotRights returns the locale key of the problem if the bot is not an

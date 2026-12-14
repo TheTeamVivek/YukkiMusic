@@ -41,34 +41,26 @@ type dashboardDef struct {
 // command registers its own entry from its init (see autoleave.go, autoplay.go).
 var dashboards = map[string]dashboardDef{}
 
-// dashboardRich renders the shared dashboard card: the given title and
-// description followed by the current on/off state.
-func dashboardRich(
-	chatID int64,
-	title, description string,
-	enabled bool,
-) *td.InputRichMessage {
+// dashboardRich renders the shared dashboard card with the given title and
+// description.
+func dashboardRich(title, description string) *td.InputRichMessage {
 	var b strings.Builder
 
 	fmt.Fprintf(&b, "<h3>%s</h3>\n", title)
 	fmt.Fprintf(&b, "<aside><i>%s</i></aside>\n", description)
-	fmt.Fprintf(&b, "<p>%s</p>\n", F(chatID, "dashboard_status", locales.Arg{
-		"status": F(chatID, utils.IfElse(enabled, "dashboard_enabled", "dashboard_disabled")),
-	}))
 
 	return &td.InputRichMessage{
 		Source: &td.RichMessageSourceHtml{Text: b.String()},
 	}
 }
 
-// dashboardMarkup builds the toggle button and the close button for a dashboard.
+// dashboardMarkup builds the toggle button for a dashboard.
 func dashboardMarkup(chatID int64, name string, enabled bool) td.ReplyMarkup {
 	key := utils.IfElse(enabled, "dashboard_enabled", "dashboard_disabled")
 	toggle := core.DataBtnT(chatID, key, "dashboard:"+name)
-	closeBtn := cbBtn(F(chatID, "CLOSE_BTN"), "close")
 
 	return &td.ReplyMarkupInlineKeyboard{
-		Rows: [][]td.InlineKeyboardButton{{closeBtn, toggle}},
+		Rows: [][]td.InlineKeyboardButton{{toggle}},
 	}
 }
 
@@ -89,7 +81,7 @@ func sendDashboard(c *td.Client, m *td.Message, name string) error {
 
 	_, err = m.ReplyRichMessage(
 		c,
-		dashboardRich(chatID, def.title(chatID), def.description(chatID), enabled),
+		dashboardRich(def.title(chatID), def.description(chatID)),
 		&td.SendMessageOpts{ReplyMarkup: dashboardMarkup(chatID, name, enabled)},
 	)
 	return err
@@ -125,12 +117,7 @@ func dashboardCallback(c *td.Client, u *td.UpdateNewCallbackQuery) error {
 	}
 
 	if _, err := c.EditContent(u.ChatId, u.MessageId, &td.InputMessageRichMessage{
-		Message: dashboardRich(
-			chatID,
-			def.title(chatID),
-			def.description(chatID),
-			enabled,
-		),
+		Message: dashboardRich(def.title(chatID), def.description(chatID)),
 	}, &td.EditMessageMediaOpts{ReplyMarkup: dashboardMarkup(chatID, name, enabled)}); err != nil {
 		utils.Log.Errorf("Failed to refresh dashboard %q: %v", name, err)
 	}

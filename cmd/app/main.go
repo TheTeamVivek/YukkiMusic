@@ -36,6 +36,8 @@ import (
 	_ "net/http/pprof"
 	"os"
 
+	td "github.com/AshokShau/gotdbot"
+
 	"yukkimusic/config"
 	"yukkimusic/internal/core"
 	"yukkimusic/internal/database"
@@ -96,10 +98,26 @@ func run() error {
 
 	modules.Init(core.Bot, core.Assistants)
 
+	enableInlineMode(core.Bot)
+
 	startHTTPServer()
 
 	core.Bot.Idle()
 	return nil
+}
+
+func enableInlineMode(c *td.Client) {
+	if c == nil {
+		return
+	}
+	supportsInline := true
+	placeholder := "Search songs on YouTube..."
+	if err := c.SetMySettings(&td.SetMySettingsOpts{
+		SupportsInlineQueries:  &supportsInline,
+		InlineQueryPlaceholder: &placeholder,
+	}); err != nil {
+		utils.Log.Debugf("Failed to enable inline mode: %v", err)
+	}
 }
 
 func startHTTPServer() {

@@ -35,8 +35,10 @@ type BotState struct {
 	Sudoers       []int64    `bson:"sudoers"`
 	Blacklisted   UsersChats `bson:"blacklisted"`
 	AutoLeave     bool       `bson:"autoleave"`
+	AutoEnd       bool       `bson:"autoend"`
+	AutoMute      bool       `bson:"automute"`
 	LoggerEnabled bool       `bson:"logger"`
-	Maintenance   bool       `bson:"maintenance,omitempty"`
+	Maintenance   bool       `bson:"maintenance"`
 
 	// runtime indexes for fast lookup
 	servedUsersMap map[int64]struct{} `bson:"-"`

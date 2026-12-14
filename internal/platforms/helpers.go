@@ -55,15 +55,15 @@ func isDownloadCancelled(err error) bool {
 	return strings.Contains(msg, "cancel") || strings.Contains(msg, "killed")
 }
 
-func getPath(track *state.Track, ext string) string {
+func trackPath(track *state.Track, ext string) string {
+	kind := "audio"
+	if track.Video {
+		kind = "video"
+	}
 	if ext != "" && !strings.HasPrefix(ext, ".") {
 		ext = "." + ext
 	}
-	t := "audio"
-	if track.Video {
-		t = "video"
-	}
-	return filepath.Join("downloads", t+"_"+track.ID+ext)
+	return filepath.Join("downloads", kind+"_"+track.ID+ext)
 }
 
 func fileExists(path string) bool {
@@ -73,31 +73,6 @@ func fileExists(path string) bool {
 		return false
 	}
 	return info.Size() > 0
-}
-
-func findFile(track *state.Track) string {
-	t := "audio"
-	if track.Video {
-		t = "video"
-	}
-	files, _ := filepath.Glob(filepath.Join("downloads", t+"_"+track.ID+".*"))
-	for _, f := range files {
-		if !strings.HasSuffix(f, ".part") && fileExists(f) {
-			return f
-		}
-	}
-	return ""
-}
-
-func findAndRemove(track *state.Track) {
-	t := "audio"
-	if track.Video {
-		t = "video"
-	}
-	files, _ := filepath.Glob(filepath.Join("downloads", t+"_"+track.ID+".*"))
-	for _, f := range files {
-		_ = os.Remove(f)
-	}
 }
 
 func sanitizeAPIError(err error, apiKey string) error {

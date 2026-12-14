@@ -26,27 +26,12 @@ import (
 )
 
 func init() {
-	helpTexts["/shuffle"] = `<i>Toggle shuffle mode for the queue.</i>
-
-<u>Usage:</u>
-<b>/shuffle</b> — Show current shuffle state
-<b>/shuffle on</b> — Enable shuffle
-<b>/shuffle off</b> — Disable shuffle
-
-<b>⚙️ Behavior:</b>
-• Randomly reorders queue when enabled
-• Affects track selection order
-• Can be toggled at any time
-
-<b>🔒 Restrictions:</b>
-• Only <b>chat admins</b> or <b>authorized users</b> can use this
-
-<b>💡 Examples:</b>
-<code>/shuffle on</code> — Enable shuffle mode
-<code>/shuffle off</code> — Disable shuffle mode
-
-<b>⚠️ Note:</b>
-Shuffle only affects queue order, not currently playing track.`
+	helpTexts["/shuffle"] = `<aside>Toggle queue shuffle mode to randomize upcoming tracks.</aside>
+<table bordered striped compact>
+<tr><td><code>/shuffle</code></td><td>Show current shuffle state</td></tr>
+<tr><td><code>/shuffle on</code> / <code>off</code></td><td>Enable or disable shuffle</td></tr>
+<tr><td><code>/cshuffle</code></td><td>Linked channel variant</td></tr>
+</table>`
 }
 
 func shuffleHandler(c *td.Client, m *td.Message) error {

@@ -18,15 +18,15 @@
 package platforms
 
 import (
-	"context"
+	"cmp"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
-
-	td "github.com/AshokShau/gotdbot"
 
 	"yukkimusic/config"
 	state "yukkimusic/internal/core/models"
@@ -35,9 +35,10 @@ import (
 
 const (
 	PlatformYouTube        state.PlatformName = "YouTube"
-	innerTubeKey           string             = "AIzaSyBOti4mM-6x9WDnZIjIeyEU21OpBXqWBgw"
-	innerTubeClientVersion string             = "2.20250101.01.00"
-	innerTubeClientName    string             = "WEB"
+	innerTubeKey                              = "AIzaSyBOti4mM-6x9WDnZIjIeyEU21OpBXqWBgw"
+	innerTubeClientVersion                    = "2.20250101.01.00"
+	innerTubeClientName                       = "WEB"
+	innerTubeUserAgent                        = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Mobile Safari/537.36"
 )
 
 type YouTubePlatform struct {
@@ -45,23 +46,19 @@ type YouTubePlatform struct {
 }
 
 var (
-	youtubeLinkRe = regexp.MustCompile(
-		`(?i)^(?:https?:\/\/)?(?:www\.|m\.|music\.)?(?:youtube\.com|youtu\.be)\/\S+`,
-	)
-	videoIDRe1 = regexp.MustCompile(
-		`(?i)(?:youtube\.com/(?:watch\?v=|embed/|shorts/|live/)|youtu\.be/)([A-Za-z0-9_-]{11})`,
-	)
+	ytPlatform = &YouTubePlatform{
+		cache: utils.NewCache[string, []*state.Track](1 * time.Hour),
+	}
+
+	youtubeLinkRe = regexp.MustCompile(`(?i)^(?:https?:\/\/)?(?:www\.|m\.|music\.)?(?:youtube\.com|youtu\.be)\/\S+`)
+	videoIDRe1    = regexp.MustCompile(`(?i)(?:youtube\.com/(?:watch\?v=|embed/|shorts/|live/)|youtu\.be/)([A-Za-z0-9_-]{11})`)
 	videoIDRe2    = regexp.MustCompile(`(?:v=|\/)([0-9A-Za-z_-]{11})`)
-	playlistIDRe1 = regexp.MustCompile(
-		`(?i)(?:youtube\.com|music\.youtube\.com).*(?:\?|&)list=([A-Za-z0-9_-]+)`,
-	)
+	playlistIDRe1 = regexp.MustCompile(`(?i)(?:youtube\.com|music\.youtube\.com).*(?:\?|&)list=([A-Za-z0-9_-]+)`)
 	playlistIDRe2 = regexp.MustCompile(`list=([0-9A-Za-z_-]+)`)
 )
 
 func init() {
-	Register(&YouTubePlatform{
-		cache: utils.NewCache[string, []*state.Track](1 * time.Hour),
-	})
+	Register(ytPlatform)
 }
 
 func (p *YouTubePlatform) Name() state.PlatformName { return PlatformYouTube }
@@ -83,10 +80,10 @@ func (p *YouTubePlatform) Get(input string, video bool) ([]*state.Track, error) 
 	)
 
 	if !youtubeLinkRe.MatchString(query) {
-		tracks, err = p.VideoSearch(query)
+		tracks, err = p.search(query, 0)
 	} else {
-		playlistID := p.extractPlaylistID(query)
-		videoID := p.extractVideoID(query)
+		playlistID := extractFirstMatch(query, playlistIDRe1, playlistIDRe2)
+		videoID := ExtractYouTubeID(query)
 
 		switch {
 		case playlistID != "" && videoID != "":
@@ -104,14 +101,29 @@ func (p *YouTubePlatform) Get(input string, video bool) ([]*state.Track, error) 
 	if len(tracks) == 0 {
 		return nil, ErrNoTracks
 	}
-
 	return withVideo(tracks, video), nil
 }
 
-func (p *YouTubePlatform) CanDownload(_ state.PlatformName) bool { return false }
+// SearchYouTube resolves a YouTube query or URL into up to limit matching tracks.
+func SearchYouTube(query string, limit int) ([]*state.Track, error) {
+	if ytPlatform.CanGet(query) {
+		return ytPlatform.Get(query, false)
+	}
+	return ytPlatform.search(query, limit)
+}
 
-func (p *YouTubePlatform) Download(_ context.Context, _ *state.Track, _ *td.Message) (string, error) {
-	return "", errors.New("youtube platform does not support downloading")
+// ExtractYouTubeID extracts the YouTube video ID from a URL, or returns "".
+func ExtractYouTubeID(input string) string {
+	return extractFirstMatch(input, videoIDRe1, videoIDRe2)
+}
+
+func extractFirstMatch(input string, res ...*regexp.Regexp) string {
+	for _, re := range res {
+		if m := re.FindStringSubmatch(input); len(m) > 1 {
+			return m[1]
+		}
+	}
+	return ""
 }
 
 func withVideo(tracks []*state.Track, video bool) []*state.Track {
@@ -127,30 +139,37 @@ func withVideo(tracks []*state.Track, video bool) []*state.Track {
 	return out
 }
 
-func (p *YouTubePlatform) VideoSearch(query string) ([]*state.Track, error) {
-	cleanQuery := strings.TrimSpace(query)
-	if cleanQuery == "" {
+func (p *YouTubePlatform) search(query string, limit int) ([]*state.Track, error) {
+	clean := strings.TrimSpace(query)
+	if clean == "" {
 		return nil, errors.New("empty search query")
 	}
-
-	cacheKey := "search:" + strings.ToLower(cleanQuery)
-	if arr, ok := p.cache.Get(cacheKey); ok && len(arr) > 0 {
-		return arr, nil
-	}
-
-	limit := config.QueueLimit
 	if limit <= 0 {
-		limit = 10
+		limit = cmp.Or(config.QueueLimit, 10)
 	}
 
-	tracks, err := p.performSearch(cleanQuery, limit)
+	cacheKey := fmt.Sprintf("search:%d:%s", limit, strings.ToLower(clean))
+	if cached, ok := p.cache.Get(cacheKey); ok && len(cached) > 0 {
+		return cached, nil
+	}
+
+	utils.Log.Debugf("[YouTube] search: %s", clean)
+	var result map[string]any
+	err := p.innerTubePost("search", map[string]any{
+		"query":  clean,
+		"params": "CAASAhAB",
+		"hl":     "en-IN",
+		"gl":     "IN",
+	}, &result)
 	if err != nil {
 		return nil, fmt.Errorf("ytsearch failed: %w", err)
 	}
+
+	var tracks []*state.Track
+	p.walkRenderers(result, "videoRenderer", limit, &tracks)
 	if len(tracks) == 0 {
 		return nil, ErrNoTracks
 	}
-
 	p.cache.Set(cacheKey, tracks)
 	return tracks, nil
 }
@@ -161,31 +180,24 @@ func (p *YouTubePlatform) handlePlaylist(rawURL string) ([]*state.Track, error) 
 		return cached, nil
 	}
 
-	playlistID := p.extractPlaylistID(rawURL)
+	playlistID := extractFirstMatch(rawURL, playlistIDRe1, playlistIDRe2)
 	if playlistID == "" {
 		return nil, errors.New("invalid playlist url")
 	}
-
-	limit := config.QueueLimit
-	if limit <= 0 {
-		limit = 24
-	}
+	limit := cmp.Or(config.QueueLimit, 24)
 
 	var (
 		tracks []*state.Track
 		err    error
 	)
-
 	if strings.HasPrefix(playlistID, "RD") {
 		tracks, err = p.fetchMixPlaylist(playlistID, limit)
 	} else {
 		tracks, err = p.fetchPlaylist(playlistID, limit)
 	}
-
 	if err != nil {
 		return nil, fmt.Errorf("playlist fetch failed: %w", err)
 	}
-
 	if len(tracks) > 0 {
 		p.cache.Set(cacheKey, tracks)
 	}
@@ -217,7 +229,7 @@ func (p *YouTubePlatform) handleCombined(rawURL, videoID string) ([]*state.Track
 }
 
 func (p *YouTubePlatform) handleTrackURL(rawURL string) ([]*state.Track, error) {
-	videoID := p.extractVideoID(rawURL)
+	videoID := ExtractYouTubeID(rawURL)
 	if videoID == "" {
 		return nil, errors.New("invalid video url")
 	}
@@ -226,22 +238,15 @@ func (p *YouTubePlatform) handleTrackURL(rawURL string) ([]*state.Track, error) 
 		return cached, nil
 	}
 
-	track, err := p.fetchVideo(videoID)
-	if err == nil && track != nil {
+	if track, err := p.fetchVideo(videoID); err == nil && track != nil {
 		p.cache.Set("track:"+videoID, []*state.Track{track})
 		return []*state.Track{track}, nil
 	}
 
 	for _, q := range []string{videoID, rawURL} {
-		results, err := p.VideoSearch(q)
-		if err != nil {
-			continue
-		}
-		for _, t := range results {
-			if t.ID == videoID {
-				p.cache.Set("track:"+videoID, []*state.Track{t})
-				return []*state.Track{t}, nil
-			}
+		if t := p.searchExactID(q, videoID); t != nil {
+			p.cache.Set("track:"+videoID, []*state.Track{t})
+			return []*state.Track{t}, nil
 		}
 	}
 
@@ -253,239 +258,192 @@ func (p *YouTubePlatform) handleTrackURL(rawURL string) ([]*state.Track, error) 
 	return nil, errors.New("track not found")
 }
 
-func (p *YouTubePlatform) fetchTrackViaOEmbed(videoID string) (*state.Track, error) {
-	utils.Log.Debugf("[YouTube] oembed fallback: %s", videoID)
-	var result map[string]any
-
-	oembedURL := fmt.Sprintf(
-		"https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=%s&format=json",
-		videoID,
-	)
-	resp, err := rc.R().SetResult(&result).Get(oembedURL)
+func (p *YouTubePlatform) searchExactID(query, videoID string) *state.Track {
+	tracks, err := p.search(query, 0)
 	if err != nil {
-		utils.Log.Errorf("[YouTube] oembed request failed for %s: %v", videoID, err)
+		return nil
+	}
+	for _, t := range tracks {
+		if t.ID == videoID {
+			return t
+		}
+	}
+	return nil
+}
+
+func (p *YouTubePlatform) fetchTrackViaOEmbed(videoID string) (*state.Track, error) {
+	var res struct {
+		Title string `json:"title"`
+	}
+	oembedURL := fmt.Sprintf("https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=%s&format=json", videoID)
+	resp, err := rc.R().SetResult(&res).Get(oembedURL)
+	if err != nil {
 		return nil, fmt.Errorf("oembed request failed: %w", err)
 	}
 	if resp.IsStatusFailure() {
-		utils.Log.Errorf("[YouTube] oembed returned status %d for %s", resp.StatusCode(), videoID)
 		return nil, fmt.Errorf("oembed error: %d", resp.StatusCode())
 	}
-
-	title := safeStr(result["title"])
-	if title == "" {
-		utils.Log.Warnf("[YouTube] oembed: empty title for %s", videoID)
+	if res.Title == "" {
 		return nil, errors.New("oembed: title not found")
 	}
-	utils.Log.Debugf("[YouTube] oembed title for %s: %q", videoID, title)
 
-	queries := []string{title}
-	runes := []rune(title)
-	if len(runes) > 35 {
+	queries := []string{res.Title}
+	if runes := []rune(res.Title); len(runes) > 35 {
 		queries = append(queries, string(runes[:35]))
 	}
-
 	for _, q := range queries {
-		utils.Log.Debugf("[YouTube] oembed fallback search query: %q", q)
-		tracks, err := p.VideoSearch(q)
-		if err != nil {
-			utils.Log.Warnf("[YouTube] oembed fallback search failed for %q: %v", q, err)
-			continue
+		if t := p.searchExactID(q, videoID); t != nil {
+			return t, nil
 		}
-		for _, t := range tracks {
-			if t.ID == videoID {
-				utils.Log.Debugf("[YouTube] oembed fallback matched %s via query %q", videoID, q)
-				return t, nil
-			}
-		}
-		utils.Log.Debugf("[YouTube] oembed fallback: no id match for %s in query %q results", videoID, q)
 	}
-
-	utils.Log.Warnf("[YouTube] oembed fallback exhausted, no match for %s", videoID)
 	return nil, errors.New("no track found")
 }
 
-func (p *YouTubePlatform) extractPlaylistID(input string) string {
-	if m := playlistIDRe1.FindStringSubmatch(input); len(m) > 1 {
-		return m[1]
-	}
-	if m := playlistIDRe2.FindStringSubmatch(input); len(m) > 1 {
-		return m[1]
-	}
-	return ""
+type ytThumbs struct {
+	Thumbnails []struct {
+		URL string `json:"url"`
+	} `json:"thumbnails"`
 }
 
-func (p *YouTubePlatform) extractVideoID(u string) string {
-	if m := videoIDRe1.FindStringSubmatch(u); len(m) > 1 {
-		return m[1]
+func (t ytThumbs) best() string {
+	if len(t.Thumbnails) == 0 {
+		return ""
 	}
-	if m := videoIDRe2.FindStringSubmatch(u); len(m) > 1 {
-		return m[1]
-	}
-	return ""
+	return t.Thumbnails[len(t.Thumbnails)-1].URL
 }
 
-func (p *YouTubePlatform) performSearch(query string, limit int) ([]*state.Track, error) {
-	utils.Log.Debugf("[YouTube] search: %s", query)
-	var result map[string]any
+type ytText struct {
+	SimpleText string `json:"simpleText"`
+	Text       string `json:"text"`
+	Runs       []struct {
+		Text string `json:"text"`
+	} `json:"runs"`
+}
 
-	payload := map[string]any{
-		"context": map[string]any{
-			"client": map[string]any{
-				"clientName":    innerTubeClientName,
-				"clientVersion": innerTubeClientVersion,
-				"hl":            "en-IN",
-				"gl":            "IN",
-			},
-		},
-		"query":  query,
-		"params": "CAASAhAB",
+func (t ytText) String() string {
+	if t.SimpleText != "" {
+		return t.SimpleText
 	}
-
-	if err := p.callInnerTube("search", payload, &result); err != nil {
-		return nil, err
+	if t.Text != "" {
+		return t.Text
 	}
-
-	contents, ok := dig(
-		result,
-		"contents", "twoColumnSearchResultsRenderer",
-		"primaryContents", "sectionListRenderer", "contents",
-	).([]any)
-	if !ok {
-		return nil, errors.New("invalid search results structure")
+	var sb strings.Builder
+	for _, r := range t.Runs {
+		sb.WriteString(r.Text)
 	}
+	return sb.String()
+}
 
-	var tracks []*state.Track
-	p.parseNodes(contents, &tracks, limit, "videoRenderer")
-	return tracks, nil
+type ytRenderer struct {
+	VideoID       string   `json:"videoId"`
+	Title         ytText   `json:"title"`
+	LengthText    ytText   `json:"lengthText"`
+	Thumbnail     ytThumbs `json:"thumbnail"`
+	ViewCountText ytText   `json:"viewCountText"`
+	Badges        []struct {
+		MetadataBadgeRenderer struct {
+			Style string `json:"style"`
+		} `json:"metadataBadgeRenderer"`
+	} `json:"badges"`
 }
 
 func (p *YouTubePlatform) fetchVideo(videoID string) (*state.Track, error) {
 	utils.Log.Debugf("[YouTube] fetchVideo: %s", videoID)
-	var result map[string]any
-
-	payload := map[string]any{
-		"context": map[string]any{
-			"client": map[string]any{
-				"clientName":    innerTubeClientName,
-				"clientVersion": innerTubeClientVersion,
-			},
-		},
-		"videoId": videoID,
+	var res struct {
+		VideoDetails struct {
+			VideoID       string   `json:"videoId"`
+			Title         string   `json:"title"`
+			LengthSeconds string   `json:"lengthSeconds"`
+			Thumbnail     ytThumbs `json:"thumbnail"`
+		} `json:"videoDetails"`
 	}
-
-	if err := p.callInnerTube("player", payload, &result); err != nil {
+	if err := p.innerTubePost("player", map[string]any{"videoId": videoID}, &res); err != nil {
 		return nil, err
 	}
-
-	details, ok := dig(result, "videoDetails").(map[string]any)
-	if !ok {
+	d := res.VideoDetails
+	if d.VideoID == "" {
 		return nil, errors.New("videoDetails not found")
 	}
-
-	id := safeStr(details["videoId"])
+	dur, _ := strconv.Atoi(d.LengthSeconds)
 	return &state.Track{
-		URL:      "https://www.youtube.com/watch?v=" + id,
-		Title:    safeStr(details["title"]),
-		ID:       id,
-		Artwork:  getThumbnailURL(result),
-		Duration: atoi(safeStr(details["lengthSeconds"])),
+		URL:      "https://www.youtube.com/watch?v=" + d.VideoID,
+		Title:    d.Title,
+		ID:       d.VideoID,
+		Artwork:  d.Thumbnail.best(),
+		Duration: dur,
 		Source:   PlatformYouTube,
 	}, nil
 }
 
 func (p *YouTubePlatform) fetchPlaylist(playlistID string, limit int) ([]*state.Track, error) {
-	utils.Log.Debugf("[YouTube] fetchPlaylist: %s", playlistID)
-	var result map[string]any
-
 	browseID := playlistID
 	if !strings.HasPrefix(playlistID, "VL") {
 		browseID = "VL" + playlistID
 	}
-
-	payload := map[string]any{
-		"context": map[string]any{
-			"client": map[string]any{
-				"clientName":    innerTubeClientName,
-				"clientVersion": innerTubeClientVersion,
-			},
-		},
-		"browseId": browseID,
-	}
-
-	if err := p.callInnerTube("browse", payload, &result); err != nil {
+	var result map[string]any
+	if err := p.innerTubePost("browse", map[string]any{"browseId": browseID}, &result); err != nil {
 		return nil, err
 	}
-
 	var tracks []*state.Track
-	p.parseNodes(result, &tracks, limit, "playlistVideoRenderer")
+	p.walkRenderers(result, "playlistVideoRenderer", limit, &tracks)
 	return tracks, nil
 }
 
 func (p *YouTubePlatform) fetchMixPlaylist(playlistID string, limit int) ([]*state.Track, error) {
-	utils.Log.Debugf("[YouTube] fetchMix: %s", playlistID)
 	var result map[string]any
-
-	payload := map[string]any{
-		"context": map[string]any{
-			"client": map[string]any{
-				"clientName":    innerTubeClientName,
-				"clientVersion": innerTubeClientVersion,
-			},
-		},
-		"playlistId": playlistID,
-	}
-
-	if err := p.callInnerTube("next", payload, &result); err != nil {
+	if err := p.innerTubePost("next", map[string]any{"playlistId": playlistID}, &result); err != nil {
 		return nil, err
 	}
-
-	items, ok := dig(
-		result,
-		"contents", "twoColumnWatchNextResults",
-		"playlist", "playlist", "contents",
-	).([]any)
-	if !ok {
+	var tracks []*state.Track
+	p.walkRenderers(result, "playlistPanelVideoRenderer", limit, &tracks)
+	if len(tracks) == 0 {
 		return nil, errors.New("mix contents not found")
 	}
-
-	var tracks []*state.Track
-	for _, item := range items {
-		if limit > 0 && len(tracks) >= limit {
-			break
-		}
-		vid, ok := dig(item, "playlistPanelVideoRenderer").(map[string]any)
-		if !ok {
-			continue
-		}
-		id := safeStr(vid["videoId"])
-		if id == "" {
-			continue
-		}
-		t := &state.Track{
-			URL:      "https://www.youtube.com/watch?v=" + id,
-			Title:    extractText(dig(vid, "title")),
-			ID:       id,
-			Artwork:  getThumbnailURL(vid),
-			Duration: parseDuration(extractText(dig(vid, "lengthText"))),
-			Source:   PlatformYouTube,
-		}
-		tracks = append(tracks, t)
-		p.cache.Set("track:"+id, []*state.Track{t})
-	}
-
 	return tracks, nil
 }
 
-func (p *YouTubePlatform) callInnerTube(endpoint string, body, result any) error {
-	apiURL := fmt.Sprintf(
-		"https://m.youtube.com/youtubei/v1/%s?key=%s",
-		endpoint, innerTubeKey,
-	)
+func (p *YouTubePlatform) fetchRelatedTracks(videoID string, limit int) ([]*state.Track, error) {
+	var result map[string]any
+	if err := p.innerTubePost("next", map[string]any{"videoId": videoID}, &result); err != nil {
+		return nil, err
+	}
+	var tracks []*state.Track
+	p.walkRenderers(result, "compactVideoRenderer", limit, &tracks)
+	if len(tracks) == 0 {
+		return nil, errors.New("related contents not found")
+	}
+	return tracks, nil
+}
+
+func (p *YouTubePlatform) innerTubePost(endpoint string, extra map[string]any, result any) error {
+	hl, _ := extra["hl"].(string)
+	gl, _ := extra["gl"].(string)
+	client := map[string]any{
+		"clientName":    innerTubeClientName,
+		"clientVersion": innerTubeClientVersion,
+	}
+	if hl != "" {
+		client["hl"] = hl
+	}
+	if gl != "" {
+		client["gl"] = gl
+	}
+
+	payload := map[string]any{
+		"context": map[string]any{"client": client},
+	}
+	for k, v := range extra {
+		if k != "hl" && k != "gl" {
+			payload[k] = v
+		}
+	}
+
+	apiURL := fmt.Sprintf("https://m.youtube.com/youtubei/v1/%s?key=%s", endpoint, innerTubeKey)
 	resp, err := rc.R().
-		SetBody(body).
+		SetBody(payload).
 		SetResult(result).
 		SetHeader("Content-Type", "application/json").
-		SetHeader("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Mobile Safari/537.36").
+		SetHeader("User-Agent", innerTubeUserAgent).
 		Post(apiURL)
 	if err != nil {
 		return fmt.Errorf("innertube request failed: %w", err)
@@ -496,7 +454,7 @@ func (p *YouTubePlatform) callInnerTube(endpoint string, body, result any) error
 	return nil
 }
 
-func (p *YouTubePlatform) parseNodes(node any, tracks *[]*state.Track, limit int, rendererKey string) {
+func (p *YouTubePlatform) walkRenderers(node any, rendererKey string, limit int, tracks *[]*state.Track) {
 	if limit > 0 && len(*tracks) >= limit {
 		return
 	}
@@ -504,137 +462,62 @@ func (p *YouTubePlatform) parseNodes(node any, tracks *[]*state.Track, limit int
 	switch v := node.(type) {
 	case []any:
 		for _, item := range v {
-			p.parseNodes(item, tracks, limit, rendererKey)
+			p.walkRenderers(item, rendererKey, limit, tracks)
 		}
 	case map[string]any:
-		if vid, ok := v[rendererKey].(map[string]any); ok {
-			if rendererKey == "videoRenderer" && isLiveVideo(vid) {
-				return
-			}
-			id := safeStr(vid["videoId"])
-			if id == "" {
-				return
-			}
-			durationText := extractText(dig(vid, "lengthText"))
-			if durationText == "" {
-				return
-			}
-			title := extractText(dig(vid, "title"))
-			if title == "" {
-				title = "YouTube Track"
-			}
-			t := &state.Track{
-				URL:      "https://www.youtube.com/watch?v=" + id,
-				Title:    title,
-				ID:       id,
-				Artwork:  getThumbnailURL(vid),
-				Duration: parseDuration(durationText),
-				Source:   PlatformYouTube,
-			}
-			*tracks = append(*tracks, t)
-			p.cache.Set("track:"+id, []*state.Track{t})
-		} else {
+		raw, ok := v[rendererKey]
+		if !ok {
 			for _, val := range v {
-				p.parseNodes(val, tracks, limit, rendererKey)
+				p.walkRenderers(val, rendererKey, limit, tracks)
 			}
+			return
 		}
+
+		b, err := json.Marshal(raw)
+		if err != nil {
+			return
+		}
+		var r ytRenderer
+		if err := json.Unmarshal(b, &r); err != nil || r.VideoID == "" {
+			return
+		}
+		if rendererKey == "videoRenderer" && isLiveRenderer(&r) {
+			return
+		}
+		durText := r.LengthText.String()
+		if durText == "" && (rendererKey == "videoRenderer" || rendererKey == "playlistVideoRenderer") {
+			return
+		}
+		title := cmp.Or(r.Title.String(), "YouTube Track")
+		t := &state.Track{
+			URL:      "https://www.youtube.com/watch?v=" + r.VideoID,
+			Title:    title,
+			ID:       r.VideoID,
+			Artwork:  r.Thumbnail.best(),
+			Duration: parseDuration(durText),
+			Source:   PlatformYouTube,
+		}
+		*tracks = append(*tracks, t)
+		p.cache.Set("track:"+r.VideoID, []*state.Track{t})
 	}
 }
 
-func extractText(node any) string {
-	if node == nil {
-		return ""
-	}
-	switch v := node.(type) {
-	case string:
-		return v
-	case map[string]any:
-		if st := safeStr(v["simpleText"]); st != "" {
-			return st
-		}
-		if text := safeStr(v["text"]); text != "" {
-			return text
-		}
-		if runs, ok := v["runs"].([]any); ok {
-			var sb strings.Builder
-			for _, r := range runs {
-				if rm, ok := r.(map[string]any); ok {
-					sb.WriteString(safeStr(rm["text"]))
-				}
-			}
-			return sb.String()
+func isLiveRenderer(r *ytRenderer) bool {
+	for _, b := range r.Badges {
+		if b.MetadataBadgeRenderer.Style == "BADGE_STYLE_TYPE_LIVE_NOW" {
+			return true
 		}
 	}
-	return ""
-}
-
-func isLiveVideo(vid map[string]any) bool {
-	if badges, ok := dig(vid, "badges").([]any); ok {
-		for _, b := range badges {
-			if safeStr(dig(b, "metadataBadgeRenderer", "style")) == "BADGE_STYLE_TYPE_LIVE_NOW" {
-				return true
-			}
-		}
-	}
-	viewCount := strings.ToLower(extractText(dig(vid, "viewCountText")))
-	return strings.Contains(viewCount, "watching")
-}
-
-func getThumbnailURL(vid map[string]any) string {
-	thumbs, ok := dig(vid, "thumbnail", "thumbnails").([]any)
-	if !ok {
-		thumbs, ok = dig(vid, "videoDetails", "thumbnail", "thumbnails").([]any)
-	}
-	if ok && len(thumbs) > 0 {
-		if last, ok := thumbs[len(thumbs)-1].(map[string]any); ok {
-			return safeStr(last["url"])
-		}
-	}
-	return ""
-}
-
-func dig(m any, path ...any) any {
-	curr := m
-	for _, key := range path {
-		switch k := key.(type) {
-		case string:
-			mm, ok := curr.(map[string]any)
-			if !ok {
-				return nil
-			}
-			curr = mm[k]
-		case int:
-			arr, ok := curr.([]any)
-			if !ok || k >= len(arr) {
-				return nil
-			}
-			curr = arr[k]
-		}
-	}
-	return curr
-}
-
-func safeStr(v any) string {
-	s, _ := v.(string)
-	return s
+	return strings.Contains(strings.ToLower(r.ViewCountText.String()), "watching")
 }
 
 func parseDuration(s string) int {
 	parts := strings.Split(strings.TrimSpace(s), ":")
 	total, mult := 0, 1
 	for _, part := range slices.Backward(parts) {
-		total += atoi(part) * mult
+		n, _ := strconv.Atoi(strings.TrimSpace(part))
+		total += n * mult
 		mult *= 60
 	}
 	return total
-}
-
-func atoi(s string) int {
-	n := 0
-	for _, r := range s {
-		if r >= '0' && r <= '9' {
-			n = n*10 + int(r-'0')
-		}
-	}
-	return n
 }

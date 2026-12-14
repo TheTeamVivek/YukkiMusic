@@ -28,20 +28,20 @@ import (
 )
 
 func init() {
-	helpTexts["/maintenance"] = `<i>Toggle maintenance mode.</i>
-
-<u>Usage:</u>
-<b>/maintenance</b> — Open the maintenance panel
-<b>/maintenance enable</b> — Enable maintenance
-<b>/maintenance disable</b> — Disable maintenance
-
-<b>⚙️ Behavior When Active:</b>
-• Stops all active rooms
-• Blocks non-owner/sudo commands
-• Shows maintenance message to users
-
-<b>🔒 Restrictions:</b>
-• <b>Owner only</b> command`
+	helpTexts["/maintenance"] = `<aside>Put the bot into maintenance mode so you can safely update or restart without active streams getting interrupted mid-play.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/maintenance</code></td><td>Open the interactive maintenance control panel</td></tr>
+<tr><td><code>/maintenance enable</code></td><td>Enable maintenance mode immediately</td></tr>
+<tr><td><code>/maintenance disable</code></td><td>Disable maintenance mode and resume normal access</td></tr>
+</table>
+<h4>⚙️ What Happens When Enabled</h4>
+<ul>
+<li>All active voice chat rooms are stopped cleanly</li>
+<li>Regular users receive a maintenance notice instead of running commands</li>
+<li>Only the Bot Owner can continue using commands</li>
+</ul>
+<footer>Owner only. Alias: <code>/maint</code>.</footer>`
 	helpTexts["/maint"] = helpTexts["/maintenance"]
 
 	dashboards["maintenance"] = dashboardDef{

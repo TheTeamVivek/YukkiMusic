@@ -35,26 +35,25 @@ import (
 	"github.com/shirou/gopsutil/v3/process"
 
 	"yukkimusic/config"
+	"yukkimusic/internal/core"
 	"yukkimusic/internal/database"
 	"yukkimusic/internal/utils"
 	"yukkimusic/ntgcalls"
 )
 
 func init() {
-	helpTexts["/stats"] = `<i>View detailed bot statistics.</i>
-
-<u>Usage:</u>
-<b>/stats</b> — Show statistics
-
-<b>📊 Information Shown:</b>
-• System stats (OS, CPU, RAM, disk)
-• Go runtime stats (memory, GC)
-• Server resources
-• MongoDB stats
-• Served chats & users
-
-<b>🔒 Restrictions:</b>
-• <b>Sudo users</b> only`
+	helpTexts["/stats"] = `<aside>View a live diagnostic report covering bot usage, server hardware, Go runtime memory, and database health.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/stats</code></td><td>Display full bot, system, and database statistics</td></tr>
+</table>
+<h4>📊 Included Metrics</h4>
+<ul>
+<li><b>Bot &amp; Database:</b> Total served chats, DM users, sudoers, blacklisted chats/users, and MongoDB storage stats</li>
+<li><b>System:</b> CPU usage, RAM &amp; swap consumption, disk space, and host uptime</li>
+<li><b>Runtime:</b> Go version, TDLib/NTgCalls versions, goroutine count, and heap memory</li>
+</ul>
+<footer>Sudo users &amp; Owner only.</footer>`
 }
 
 func resolveTdVersion() string {
@@ -160,10 +159,22 @@ func buildStats() string {
 		}
 	}
 
+	var ntgCPU float64
+	if core.Assistants != nil {
+		core.Assistants.ForEach(func(a *core.Assistant) {
+			if a.Ntg != nil {
+				if u, err := a.Ntg.CpuUsage(); err == nil {
+					ntgCPU += u
+				}
+			}
+		})
+	}
+
 	ramPct := percent(ramUsed, ramTotal)
 	section(&b, "💻 Server",
 		statRow{"Load Avg", code(fmt.Sprintf("%.2f · %.2f · %.2f", load1, load5, load15))},
 		statRow{"CPU", emoji(cpuPct, 40, 70) + " " + code(fmt.Sprintf("%.2f%%", cpuPct))},
+		statRow{"NTgCalls CPU", emoji(ntgCPU, 40, 70) + " " + code(fmt.Sprintf("%.2f%%", ntgCPU))},
 		statRow{"RAM", emoji(ramPct, 50, 80) + " " + code(fmt.Sprintf("%s / %s GiB", gib(ramUsed), gib(ramTotal)))},
 		statRow{"Swap", code(fmt.Sprintf("%s / %s GiB", gib(swapUsed), gib(swapTotal)))},
 		statRow{"Process RAM", emoji(procPct, 20, 50) + " " + code(fmt.Sprintf("%s (%.1f%%)", utils.FormatBytes(int64(procRSS)), procPct))},
@@ -194,6 +205,8 @@ func buildStats() string {
 	blockedUsers, e4 := database.BlacklistedUsers()
 	blockedChats, e5 := database.BlacklistedChats()
 	autoLeave, _ := database.AutoLeave()
+	autoEnd, _ := database.AutoEnd()
+	autoMute, _ := database.AutoMute()
 	loggerEnabled, _ := database.IsLoggerEnabled()
 	maintenance, _ := database.GetMaintenance()
 
@@ -204,6 +217,8 @@ func buildStats() string {
 		statRow{"Blocked Users", code(count(len(blockedUsers), e4))},
 		statRow{"Blocked Chats", code(count(len(blockedChats), e5))},
 		statRow{"Auto Leave", boolEmoji(autoLeave)},
+		statRow{"Auto End", boolEmoji(autoEnd)},
+		statRow{"Auto Mute", boolEmoji(autoMute)},
 		statRow{"Logger", boolEmoji(loggerEnabled)},
 		statRow{"Maintenance", boolEmoji(maintenance)},
 	)

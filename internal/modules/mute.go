@@ -28,20 +28,13 @@ import (
 )
 
 func init() {
-	helpTexts["/mute"] = `<i>Mute the audio output in voice chat.</i>
-
-<u>Usage:</u>
-<b>/mute</b> — Mute indefinitely
-
-<b>⚙️ Features:</b>
-• Audio continues playing (progress tracked)
-
-<b>💡 Examples:</b>
-<code>/mute</code> — Mute until manual unmute
-
-<b>⚠️ Notes:</b>
-• Track continues playing in background
-• Use <code>/unmute</code> to restore audio`
+	helpTexts["/mute"] = `<aside>Mute the assistant's audio output in the voice chat while the track keeps playing.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/mute</code></td><td>Mute group voice chat audio</td></tr>
+<tr><td><code>/cmute</code></td><td>Mute linked channel voice chat audio</td></tr>
+</table>
+<footer>Playback progress continues in the background. Use <code>/unmute</code> to restore audio.</footer>`
 }
 
 func muteHandler(c *td.Client, m *td.Message) error {

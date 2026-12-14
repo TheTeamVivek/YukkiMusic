@@ -29,17 +29,60 @@ import (
 	"yukkimusic/internal/utils"
 )
 
+func init() {
+	helpTexts["/lang"] = `<aside>Change the bot's language for this chat or your DM.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/lang</code></td><td>Open language selector</td></tr>
+<tr><td><code>/lang &lt;code&gt;</code></td><td>Switch directly (<code>en</code>, <code>hi</code>, <code>ar</code>, <code>tr</code>)</td></tr>
+</table>`
+	helpTexts["/language"] = helpTexts["/lang"]
+}
+
 func langHandler(c *td.Client, m *td.Message) error {
 	if isChannel(c, m) {
 		return nil
 	}
 	if m.IsPrivate() {
-		return showLangMenu(c, m)
+		return handleLangCmd(c, m)
 	}
 	if !isSuperGroup(c, m) || !filterAuthUsers(c, m) {
 		return nil
 	}
-	return showLangMenu(c, m)
+	return handleLangCmd(c, m)
+}
+
+func handleLangCmd(c *td.Client, m *td.Message) error {
+	arg := strings.TrimSpace(m.Args())
+	if arg == "" {
+		return showLangMenu(c, m)
+	}
+
+	target := ""
+	for _, l := range locales.GetAvailableLanguages() {
+		if strings.EqualFold(l, arg) {
+			target = l
+			break
+		}
+	}
+	if target == "" {
+		return showLangMenu(c, m)
+	}
+
+	chatID := m.ChatID()
+	if cur, _ := database.Language(chatID); target == cur {
+		_, err := m.ReplyText(c, F(chatID, "lang_same"), nil)
+		return err
+	}
+	if err := database.SetLanguage(chatID, target); err != nil {
+		utils.Log.Errorf("SetChatLanguage error: %v", err)
+		_, rerr := m.ReplyText(c, F(chatID, "lang_fail"), nil)
+		return rerr
+	}
+
+	langName := locales.Get(target, "name", nil)
+	_, err := m.ReplyText(c, F(chatID, "lang_success", locales.Arg{"lang_name": langName}), nil)
+	return err
 }
 
 func showLangMenu(c *td.Client, m *td.Message) error {
@@ -88,6 +131,7 @@ func langCallbackHandler(c *td.Client, u *td.UpdateNewCallbackQuery) error {
 		if err != nil {
 			cur = config.DefaultLang
 		}
+		_ = u.Answer(c, "", nil)
 		markup := core.GetLangKeyboard(cur, "set:main")
 		_, _ = c.EditRichMessageHTML(chatID, u.MessageId, F(chatID, "lang_select"), &td.EditRichTextOpts{
 			ReplyMarkup: markup,
@@ -112,7 +156,9 @@ func langCallbackHandler(c *td.Client, u *td.UpdateNewCallbackQuery) error {
 
 	msg := F(chatID, "lang_success", locales.Arg{"lang_name": langName})
 	_ = u.Answer(c, msg, &td.CallbackAnswerOpts{ShowAlert: true})
-	_, _ = c.EditRichMessageHTML(chatID, u.MessageId, msg, nil)
+	_, _ = c.EditRichMessageHTML(chatID, u.MessageId, F(chatID, "lang_select"), &td.EditRichTextOpts{
+		ReplyMarkup: core.GetLangKeyboard(lang, "set:main"),
+	})
 	return nil
 }
 
@@ -124,6 +170,7 @@ func privateLangCallback(c *td.Client, u *td.UpdateNewCallbackQuery, lang string
 		if err != nil {
 			cur = config.DefaultLang
 		}
+		_ = u.Answer(c, "", nil)
 		markup := core.GetLangKeyboard(cur, "start")
 		_, _ = c.EditRichMessageHTML(chatID, u.MessageId, F(chatID, "lang_select"), &td.EditRichTextOpts{
 			ReplyMarkup: markup,

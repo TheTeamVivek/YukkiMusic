@@ -45,6 +45,10 @@ var AllCommands = BotCommands{
 		cmd("help", "📖 Show the help menu"),
 		cmd("language", "🌐 Change the bot language"),
 		cmd("ping", "🏓 Check if the bot is alive"),
+		cmd("playlist", "🎵 View your saved playlists"),
+		cmd("createplaylist", "➕ Create a new playlist"),
+		cmd("addplaylist", "💾 Add a song to your playlist"),
+		cmd("delplaylist", "🗑️ Manage or delete playlists"),
 	},
 
 	PrivateSudoCommands: []td.BotCommand{
@@ -52,6 +56,8 @@ var AllCommands = BotCommands{
 		cmd("stats", "📊 Show bot stats"),
 		cmd("logger", "📝 Enable/disable logger channel"),
 		cmd("autoleave", "⏳ Enable/disable auto leave"),
+		cmd("autoend", "⏹️ Enable/disable auto end on empty VC"),
+		cmd("automute", "🔇 Enable/disable auto pause/stop on VC mute"),
 	},
 
 	PrivateOwnerCommands: []td.BotCommand{
@@ -71,6 +77,7 @@ var AllCommands = BotCommands{
 		cmd("position", "⏱️ Show the current position of the song"),
 		cmd("reload", "🔄 Reload the admin cache"),
 		cmd("authlist", "👥 List authorized users"),
+		cmd("playlist", "🎵 View your saved playlists"),
 	},
 
 	GroupAdminCommands: []td.BotCommand{
@@ -139,6 +146,7 @@ var AllCommands = BotCommands{
 		cmd("adminmode", "🛡️ Control who can use admin music commands"),
 		cmd("cmddelete", "🧽 Toggle automatic deletion of bot commands"),
 		cmd("autoplay", "🔁 Toggle autoplay recommendations"),
+		cmd("cautoplay", "🔁 Toggle autoplay in the linked channel"),
 		cmd("settings", "⚙️ Configure chat settings"),
 		cmd("addauth", "➕ Add a user to the authorized list"),
 		cmd("delauth", "➖ Remove a user from the authorized list"),

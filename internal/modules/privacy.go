@@ -27,7 +27,11 @@ import (
 )
 
 func init() {
-	helpTexts["/privacy"] = `<i>Show the bot's privacy policy and data handling.</i>`
+	helpTexts["/privacy"] = `<aside>Read the bot's privacy policy and learn what chat/user data is stored.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/privacy</code></td><td>Display the privacy policy and support contact</td></tr>
+</table>`
 }
 
 // privacySupport resolves the best support link to show in the policy.

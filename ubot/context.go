@@ -44,10 +44,23 @@ type Context struct {
 	waitConnectMutex sync.RWMutex
 	waitConnect      map[int64]chan error
 
+	rejoiningMutex sync.Mutex
+	rejoining      map[int64]bool
+
+	reconnectingMutex sync.Mutex
+	reconnecting      map[int64]bool
+
 	callbacksMutex        sync.RWMutex
 	incomingCallCallbacks []func(client *Context, chatID int64)
 	streamEndCallbacks    []ntgcalls.StreamEndCallback
 	frameCallbacks        []ntgcalls.FrameCallback
+	emojisCallbacks       []ntgcalls.EmojisCallback
+	callMessageCallbacks  []CallMessageCallback
+	callDropCallbacks     []func(chatID int64)
+	adminMuteCallbacks    []func(chatID int64, muted bool)
+
+	messagesMutex sync.Mutex
+	callMessages  map[int64]*CallMessagesCache
 }
 
 func NewContext(app *tg.Client) (*Context, error) {
@@ -63,6 +76,9 @@ func NewContext(app *tg.Client) (*Context, error) {
 		callParticipants:    make(map[int64]*CallParticipantsCache),
 		callSources:         make(map[int64]*CallSources),
 		waitConnect:         make(map[int64]chan error),
+		rejoining:           make(map[int64]bool),
+		reconnecting:        make(map[int64]bool),
+		callMessages:        make(map[int64]*CallMessagesCache),
 	}
 	if app.IsConnected() {
 		me := app.Me()
@@ -100,6 +116,73 @@ func (ctx *Context) OnFrame(callback ntgcalls.FrameCallback) {
 	ctx.callbacksMutex.Lock()
 	defer ctx.callbacksMutex.Unlock()
 	ctx.frameCallbacks = append(ctx.frameCallbacks, callback)
+}
+
+func (ctx *Context) OnUpdateEmojis(callback ntgcalls.EmojisCallback) {
+	ctx.callbacksMutex.Lock()
+	defer ctx.callbacksMutex.Unlock()
+	ctx.emojisCallbacks = append(ctx.emojisCallbacks, callback)
+}
+
+func (ctx *Context) OnCallMessage(callback CallMessageCallback) {
+	ctx.callbacksMutex.Lock()
+	defer ctx.callbacksMutex.Unlock()
+	ctx.callMessageCallbacks = append(ctx.callMessageCallbacks, callback)
+}
+
+func (ctx *Context) OnCallDrop(callback func(chatID int64)) {
+	ctx.callbacksMutex.Lock()
+	defer ctx.callbacksMutex.Unlock()
+	ctx.callDropCallbacks = append(ctx.callDropCallbacks, callback)
+}
+
+func (ctx *Context) notifyCallDrop(chatID int64) {
+	ctx.callbacksMutex.RLock()
+	cbs := append([]func(int64){}, ctx.callDropCallbacks...)
+	ctx.callbacksMutex.RUnlock()
+
+	for _, cb := range cbs {
+		go cb(chatID)
+	}
+}
+
+func (ctx *Context) OnAdminMute(callback func(chatID int64, muted bool)) {
+	ctx.callbacksMutex.Lock()
+	defer ctx.callbacksMutex.Unlock()
+	ctx.adminMuteCallbacks = append(ctx.adminMuteCallbacks, callback)
+}
+
+func (ctx *Context) notifyAdminMute(chatID int64, muted bool) {
+	ctx.callbacksMutex.RLock()
+	cbs := append([]func(int64, bool){}, ctx.adminMuteCallbacks...)
+	ctx.callbacksMutex.RUnlock()
+
+	for _, cb := range cbs {
+		go cb(chatID, muted)
+	}
+}
+
+func (ctx *Context) getSelf() *tg.UserObj {
+	if ctx.me != nil && ctx.me.ID != 0 {
+		return ctx.me
+	}
+	if ctx.app != nil && ctx.app.IsConnected() {
+		if me := ctx.app.Me(); me != nil && me.ID != 0 {
+			ctx.me = me
+			return me
+		}
+	}
+	return nil
+}
+
+func (ctx *Context) selfInputPeer() tg.InputPeer {
+	if me := ctx.getSelf(); me != nil {
+		return &tg.InputPeerUser{
+			UserID:     me.ID,
+			AccessHash: me.AccessHash,
+		}
+	}
+	return &tg.InputPeerUser{}
 }
 
 func (ctx *Context) Close() {
@@ -140,6 +223,10 @@ func (ctx *Context) Close() {
 	ctx.waitConnectMutex.Lock()
 	ctx.waitConnect = nil
 	ctx.waitConnectMutex.Unlock()
+
+	ctx.messagesMutex.Lock()
+	ctx.callMessages = nil
+	ctx.messagesMutex.Unlock()
 
 	ctx.binding.Free()
 	ctx.binding = nil

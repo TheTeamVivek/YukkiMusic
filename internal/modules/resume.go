@@ -28,19 +28,17 @@ import (
 )
 
 func init() {
-	helpTexts["/resume"] = `<i>Resume the paused playback.</i>
-
-<u>Usage:</u>
-<b>/resume</b> — Resume playback from pause
-
-<b>⚙️ Behavior:</b>
-• Continues from last paused position
-• Now playing card updates instantly
-
-<b>⚠️ Notes:</b>
-• Can only resume if currently paused
-• Position is preserved during pause
-• Speed settings remain active after resume`
+	helpTexts["/resume"] = `<aside>Resume a paused track from the exact position where it was paused.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/resume</code></td><td>Resume group playback</td></tr>
+<tr><td><code>/cresume</code></td><td>Resume linked channel playback</td></tr>
+</table>
+<h4>⚙️ Behavior</h4>
+<ul>
+<li>Preserves your current timestamp and playback speed</li>
+<li>Updates the Now Playing card immediately</li>
+</ul>`
 }
 
 func resumeHandler(c *td.Client, m *td.Message) error {

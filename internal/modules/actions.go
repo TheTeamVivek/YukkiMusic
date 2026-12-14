@@ -82,16 +82,16 @@ func isOwnerBlacklisted(c *td.Client, chatID int64) bool {
 }
 
 func handleVoiceChatAction(c *td.Client, chatID int64, isActive bool, duration int32) error {
-	if maintenance, _ := database.GetMaintenance(); maintenance {
-		return nil
-	}
-
 	s, err := core.ChatStateFor(chatID)
 	if err != nil {
 		utils.Log.Errorf("Failed to get chat state for %d: %v", chatID, err)
 		return nil
 	}
 	s.SetVoice(utils.IfElse(isActive, core.VoiceActive, core.VoiceInactive))
+
+	if maintenance, _ := database.GetMaintenance(); maintenance {
+		return nil
+	}
 
 	msgKey := utils.IfElse(isActive, "voicechat_started", "voicechat_ended")
 	text := F(chatID, msgKey, locales.Arg{"duration": utils.FormatDuration(int(duration))})
@@ -101,10 +101,13 @@ func handleVoiceChatAction(c *td.Client, chatID int64, isActive bool, duration i
 	utils.Log.Debugf("Voice chat %s in %d", msgKey, chatID)
 
 	if !isActive {
-		time.AfterFunc(500*time.Millisecond, func() {
-			core.Rooms.Delete(chatID)
-			utils.Log.Debugf("Room destroyed for ended voice chat in %d", chatID)
-		})
+		if room, ok := core.Rooms.Get(chatID); ok {
+			time.AfterFunc(500*time.Millisecond, func() {
+				if core.Rooms.DeleteIf(chatID, room) {
+					utils.Log.Debugf("Room destroyed for ended voice chat in %d", chatID)
+				}
+			})
+		}
 	}
 	return nil
 }
@@ -161,10 +164,6 @@ func memberStatus(m *td.ChatMember) status {
 }
 
 func handleParticipantUpdate(c *td.Client, u *td.UpdateChatMember) error {
-	if !canBypassMaintenance(u.ActorUserId) {
-		return nil
-	}
-
 	chatID := u.ChatId
 	userID := cmp.Or(memberID(u.NewChatMember), memberID(u.OldChatMember))
 	if chatID == 0 || userID == 0 {
@@ -181,6 +180,10 @@ func handleParticipantUpdate(c *td.Client, u *td.UpdateChatMember) error {
 			return nil
 		}
 		handleBotRemoved(c, u, chatID)
+		return nil
+	}
+
+	if !canBypassMaintenance(u.ActorUserId) {
 		return nil
 	}
 
@@ -218,6 +221,15 @@ func handleParticipantUpdate(c *td.Client, u *td.UpdateChatMember) error {
 }
 
 func handleBotRemoved(c *td.Client, u *td.UpdateChatMember, chatID int64) {
+	if chatID < 0 && chatID != config.LoggerID && u.ActorUserId != c.Me().Id {
+		core.Assistants.WithAssistant(chatID, func(ass *core.Assistant) {
+			go func() {
+				if err := ass.Client.LeaveChannel(chatID); err != nil {
+					utils.Log.Debugf("assistant failed to leave chat %d: %v", chatID, err)
+				}
+			}()
+		})
+	}
 	dropChat(chatID)
 	database.RemoveServedChat(chatID)
 
@@ -234,9 +246,14 @@ func handleBotRemoved(c *td.Client, u *td.UpdateChatMember, chatID int64) {
 func handleAssistantBanned(c *td.Client, cs *core.ChatState, chatID int64) {
 	utils.Log.Debug("Assistant banned in " + utils.IntToStr(chatID))
 	cs.SetPresence(core.PresenceBanned)
+
+	disturbed := false
+	if r, ok := core.Rooms.Get(chatID); ok && r.Active() {
+		disturbed = true
+	}
 	core.Rooms.Delete(chatID)
 
-	if cs.Unban() == nil {
+	if cs.Unban() == nil && !disturbed {
 		return
 	}
 

@@ -1,0 +1,407 @@
+/*
+ * ● YukkiMusic
+ * ○ A high-performance engine for streaming music in Telegram voicechats.
+ *
+ * Copyright (C) 2026 TheTeamVivek
+ *
+ * This program is free software: you can redistribute it and/or modify it under the
+ * terms of the GNU General Public License as published by the Free Software Foundation,
+ * either version 3 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT ANY
+ * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+ * PARTICULAR PURPOSE. See the GNU General Public License for more details.
+ *
+ * Repository: https://github.com/TheTeamVivek/YukkiMusic
+ */
+
+package modules
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+	"sync/atomic"
+	"time"
+
+	td "github.com/AshokShau/gotdbot"
+
+	"yukkimusic/config"
+	"yukkimusic/internal/core"
+	state "yukkimusic/internal/core/models"
+	"yukkimusic/internal/database"
+	"yukkimusic/internal/platforms"
+	"yukkimusic/internal/utils"
+)
+
+const (
+	maxInlineResults       = 30
+	inlineCacheTTL         = 30 * time.Minute
+	inlineVidBotID   int64 = 90832338
+)
+
+var (
+	inlineURLs   = utils.NewCache[string, string](inlineCacheTTL)
+	inlineURLSeq atomic.Uint64
+)
+
+func storeInlineURL(rawURL string) string {
+	token := strconv.FormatUint(inlineURLSeq.Add(1), 36)
+	inlineURLs.Set(token, rawURL)
+	return token
+}
+
+func lookupInlineURL(token string) (string, bool) {
+	return inlineURLs.Get(token)
+}
+
+func isHTTPURL(s string) bool {
+	return strings.HasPrefix(s, "http://") || strings.HasPrefix(s, "https://")
+}
+
+func inlineQueryHandler(c *td.Client, u *td.UpdateNewInlineQuery) error {
+	query := strings.TrimSpace(u.Query)
+	if query == "" {
+		return answerInlineIntro(c, u)
+	}
+
+	if isHTTPURL(query) {
+		return answerInlineURL(c, u, query)
+	}
+
+	tracks, err := platforms.SearchYouTube(query, maxInlineResults)
+	if err != nil || len(tracks) == 0 {
+		return answerInlineNotFound(c, u, "No matching YouTube tracks found.")
+	}
+
+	results := buildInlineTrackResults(tracks, maxInlineResults)
+	if err := u.Answer(c, results, &td.AnswerInlineQueryOpts{
+		CacheTime: 60,
+	}); err != nil {
+		utils.Log.Debugf("[inline] AnswerInlineQuery failed: %v", err)
+	}
+	return nil
+}
+
+func answerInlineURL(c *td.Client, u *td.UpdateNewInlineQuery, rawURL string) error {
+	tracks, err := platforms.ResolveURL(rawURL)
+	if err != nil || len(tracks) == 0 {
+		return answerInlineNotFound(c, u, "Nothing found for this URL.")
+	}
+
+	results := buildInlineTrackResults(tracks, maxInlineResults)
+	if len(results) == 0 {
+		return answerInlineNotFound(c, u, "Nothing found for this URL.")
+	}
+
+	if err := u.Answer(c, results, &td.AnswerInlineQueryOpts{
+		CacheTime: 60,
+	}); err != nil {
+		utils.Log.Debugf("[inline] AnswerInlineQuery URL failed: %v", err)
+	}
+	return nil
+}
+
+func answerInlineNotFound(c *td.Client, u *td.UpdateNewInlineQuery, desc string) error {
+	results := []td.InputInlineQueryResult{
+		&td.InputInlineQueryResultArticle{
+			Id:          "notfound",
+			Title:       desc,
+			Description: desc,
+			InputMessageContent: &td.InputMessageText{
+				Text: &td.FormattedText{Text: desc},
+			},
+		},
+	}
+	if err := u.Answer(c, results, &td.AnswerInlineQueryOpts{
+		CacheTime: 10,
+	}); err != nil {
+		utils.Log.Debugf("[inline] AnswerInlineQuery notfound failed: %v", err)
+	}
+	return nil
+}
+
+func buildInlineTrackResults(tracks []*state.Track, limit int) []td.InputInlineQueryResult {
+	n := min(len(tracks), limit)
+	results := make([]td.InputInlineQueryResult, 0, n)
+	for i := range n {
+		t := tracks[i]
+		if t == nil || t.URL == "" {
+			continue
+		}
+
+		id := strconv.Itoa(i)
+		if t.ID != "" {
+			id = fmt.Sprintf("%d:%s", i, t.ID)
+		}
+
+		title := t.Title
+		if title == "" {
+			title = "Untitled Track"
+		}
+
+		desc := formatInlineDuration(t.Duration)
+
+		results = append(results, &td.InputInlineQueryResultArticle{
+			Id:              id,
+			Title:           title,
+			Description:     desc,
+			ThumbnailUrl:    utils.CleanURL(t.Artwork),
+			ThumbnailWidth:  480,
+			ThumbnailHeight: 360,
+			InputMessageContent: &td.InputMessageText{
+				Text: &td.FormattedText{Text: t.URL},
+			},
+		})
+	}
+	return results
+}
+
+func formatInlineDuration(sec int) string {
+	if sec <= 0 {
+		return "Live"
+	}
+	unit := "Minutes"
+	switch {
+	case sec < 60:
+		unit = "Seconds"
+	case sec >= 3600:
+		unit = "Hours"
+	}
+	return utils.FormatTime(sec) + " " + unit
+}
+
+func answerInlineIntro(c *td.Client, u *td.UpdateNewInlineQuery) error {
+	me := c.Me()
+	botName := "YukkiMusic"
+	username := ""
+	if me != nil {
+		if me.FirstName != "" {
+			botName = me.FirstName
+		}
+		if me.Usernames != nil && len(me.Usernames.ActiveUsernames) > 0 {
+			username = me.Usernames.ActiveUsernames[0]
+		}
+	}
+
+	handle := "@" + username
+	if username == "" {
+		handle = botName
+	}
+
+	introHTML := fmt.Sprintf(
+		"<h3>🎵 %s</h3>\n"+
+			"<aside><i>High-performance music &amp; video streaming bot for Telegram voice chats.</i></aside>\n"+
+			"<table bordered striped compact>\n"+
+			"<tr><td><b>🔎 Inline Search</b></td><td><code>%s &lt;song or URL&gt;</code></td></tr>\n"+
+			"<tr><td><b>▶️ Voice Chat</b></td><td><code>/play &lt;song or URL&gt;</code></td></tr>\n"+
+			"<tr><td><b>📜 Playlists</b></td><td>YouTube, Spotify &amp; more</td></tr>\n"+
+			"</table>\n"+
+			"<footer>Add me to a group, start a voice chat, and enjoy!</footer>",
+		utils.EscapeHTML(botName),
+		utils.EscapeHTML(handle),
+	)
+
+	var thumb string
+	if startImg := config.StartImage(); strings.HasPrefix(startImg, "http://") || strings.HasPrefix(startImg, "https://") {
+		thumb = startImg
+	}
+
+	var kb *td.ReplyMarkupInlineKeyboard
+	if username != "" {
+		kb = &td.ReplyMarkupInlineKeyboard{
+			Rows: [][]td.InlineKeyboardButton{
+				{
+					{
+						Text: "➕ Add Me to Group",
+						Type: &td.InlineKeyboardButtonTypeUrl{
+							Url: "https://t.me/" + username + "?startgroup=true",
+						},
+					},
+					{
+						Text: "🔎 Search Song",
+						Type: &td.InlineKeyboardButtonTypeSwitchInline{
+							Query:      "",
+							TargetChat: &td.TargetChatCurrent{},
+						},
+					},
+				},
+			},
+		}
+	}
+
+	results := []td.InputInlineQueryResult{
+		&td.InputInlineQueryResultArticle{
+			Id:           "intro",
+			Title:        botName + " — Music & Video Streamer",
+			Description:  "Type a song name or URL, or tap to introduce the bot.",
+			ThumbnailUrl: thumb,
+			ReplyMarkup:  kb,
+			InputMessageContent: &td.InputMessageRichMessage{
+				Message: &td.InputRichMessage{
+					Source: &td.RichMessageSourceHtml{Text: introHTML},
+				},
+			},
+		},
+	}
+
+	if err := u.Answer(c, results, &td.AnswerInlineQueryOpts{
+		CacheTime: 300,
+	}); err != nil {
+		utils.Log.Debugf("[inline] AnswerInlineQuery intro failed: %v", err)
+	}
+	return nil
+}
+
+func inlineViaBotMessageHandler(c *td.Client, u *td.UpdateNewMessage) error {
+	m := u.Message
+	if m == nil || m.ChatId >= 0 || m.SendingState != nil {
+		return td.ContinueGroups
+	}
+
+	me := c.Me()
+	if me == nil || (m.ViaBotUserId != me.Id && m.ViaBotUserId != inlineVidBotID) {
+		return td.ContinueGroups
+	}
+
+	senderID := m.SenderID()
+	if senderID <= 0 {
+		return td.ContinueGroups
+	}
+
+	rawURL := strings.TrimSpace(m.Text())
+	if !isHTTPURL(rawURL) {
+		if urls, _ := utils.ExtractURLs(c, m); len(urls) > 0 {
+			rawURL = urls[0]
+		}
+	}
+	if !isHTTPURL(rawURL) || !platforms.IsSupportedURL(rawURL) {
+		return td.ContinueGroups
+	}
+
+	if blocked, _ := database.IsBlacklistedChat(m.ChatId); blocked {
+		return td.ContinueGroups
+	}
+	if blocked, _ := database.IsBlacklistedUser(senderID); blocked {
+		return td.ContinueGroups
+	}
+	if !canPlayInChat(c, m.ChatId, senderID) {
+		return td.ContinueGroups
+	}
+
+	var target string
+	if videoID := platforms.ExtractYouTubeID(rawURL); videoID != "" {
+		target = "yt:" + videoID
+	} else {
+		target = "u:" + storeInlineURL(rawURL)
+	}
+
+	markup := &td.ReplyMarkupInlineKeyboard{
+		Rows: [][]td.InlineKeyboardButton{
+			{
+				core.DataBtnT(m.ChatId, "CLOSE_BTN", fmt.Sprintf("icls:%d", senderID)),
+				core.DataBtnT(m.ChatId, "PLAY_NOW_BTN", fmt.Sprintf("iplay:%d:%s", senderID, target)),
+			},
+		},
+	}
+
+	if _, err := m.ReplyRichMessageHTML(
+		c,
+		F(m.ChatId, "inline_ready_to_play"),
+		&td.SendRichTextOpts{
+			SendMessageOpts: td.SendMessageOpts{ReplyMarkup: markup},
+		},
+	); err != nil {
+		utils.Log.Errorf("[inline] Failed to reply with Play button in chat %d: %v", m.ChatId, err)
+	}
+	return td.ContinueGroups
+}
+
+func inlinePlayCallbackHandler(c *td.Client, u *td.UpdateNewCallbackQuery) error {
+	parts := strings.SplitN(u.DataString(), ":", 4)
+	if len(parts) != 4 {
+		return nil
+	}
+
+	ownerID, err := strconv.ParseInt(parts[1], 10, 64)
+	if err != nil || ownerID <= 0 {
+		return nil
+	}
+
+	if u.SenderUserId != ownerID {
+		_ = u.Answer(c, F(u.ChatId, "inline_play_owner_only"), &td.CallbackAnswerOpts{ShowAlert: true})
+		return nil
+	}
+
+	var targetURL string
+	switch parts[2] {
+	case "yt":
+		if parts[3] != "" {
+			targetURL = "https://www.youtube.com/watch?v=" + parts[3]
+		}
+	case "u":
+		targetURL, _ = lookupInlineURL(parts[3])
+	}
+	if targetURL == "" {
+		_ = u.Answer(c, "⚠️ This inline track link has expired. Please share it again.", &td.CallbackAnswerOpts{ShowAlert: true})
+		return nil
+	}
+
+	_ = u.Answer(c, F(u.ChatId, "inline_starting_playback"), nil)
+
+	chatID := u.ChatId
+	statusMsg, _ := u.GetMessage(c)
+
+	var replyToID int64
+	if statusMsg != nil {
+		replyToID = statusMsg.ReplyToMessageID()
+	}
+
+	synthetic := &td.Message{
+		Id:       replyToID,
+		ChatId:   chatID,
+		SenderId: &td.MessageSenderUser{UserId: u.SenderUserId},
+		Content: &td.MessageText{
+			Text: &td.FormattedText{Text: "/play " + targetURL},
+		},
+	}
+
+	p := &playReq{
+		c:      c,
+		m:      synthetic,
+		chatID: chatID,
+		status: statusMsg,
+	}
+	for _, step := range []func() error{p.allow, p.prepare, p.fetch, p.admit, p.start} {
+		if err := step(); err != nil {
+			p.fail(err)
+			return p.cause
+		}
+	}
+	return nil
+}
+
+func inlineCloseCallbackHandler(c *td.Client, u *td.UpdateNewCallbackQuery) error {
+	parts := strings.SplitN(u.DataString(), ":", 2)
+	if len(parts) != 2 {
+		return nil
+	}
+
+	ownerID, err := strconv.ParseInt(parts[1], 10, 64)
+	if err != nil {
+		return nil
+	}
+
+	if u.SenderUserId != ownerID {
+		if isAdmin, _ := utils.IsChatAdmin(c, u.ChatId, u.SenderUserId); !isAdmin {
+			_ = u.Answer(c, F(u.ChatId, "inline_close_denied"), &td.CallbackAnswerOpts{ShowAlert: true})
+			return nil
+		}
+	}
+
+	_ = u.Answer(c, "", nil)
+	if msg, err := u.GetMessage(c); err == nil && msg != nil {
+		_ = msg.Delete(c, &td.DeleteMessagesOpts{Revoke: true})
+	}
+	return nil
+}

@@ -19,6 +19,7 @@ package modules
 
 import (
 	"html"
+	"strings"
 
 	td "github.com/AshokShau/gotdbot"
 
@@ -27,6 +28,19 @@ import (
 	"yukkimusic/internal/database"
 	"yukkimusic/internal/locales"
 )
+
+func init() {
+	helpTexts["/start"] = `<aside>Start the bot in DM to access the main dashboard, support links, and interactive help menu.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/start</code></td><td>Open the bot welcome screen in DM or check bot status in a group</td></tr>
+</table>
+<h4>✨ Features</h4>
+<ul>
+<li>Quick access to add the bot to your group</li>
+<li>Direct links to support chat, updates channel, and command guide</li>
+</ul>`
+}
 
 func startHandler(c *td.Client, m *td.Message) error {
 	if isChannel(c, m) {
@@ -47,11 +61,18 @@ func startHandler(c *td.Client, m *td.Message) error {
 	database.AddServedUser(m.ChatID())
 	sender, _ := m.GetUser(c)
 
-	if m.Args() == "pm_help" {
+	arg := strings.TrimSpace(m.Args())
+	switch {
+	case arg == "pm_help":
 		if err := helpHandler(c, m); err != nil {
 			return err
 		}
-	} else {
+	case strings.HasPrefix(arg, "help_"):
+		cmd := "/" + strings.ToLower(strings.TrimLeft(strings.TrimPrefix(arg, "help_"), "/"))
+		if err := showHelpFor(c, m, cmd); err != nil {
+			return err
+		}
+	default:
 		chatID := m.ChatID()
 		if _, err := c.SendRichMessage(chatID, startRich(c, chatID, sender, m.SenderID()), &td.SendMessageOpts{
 			ReplyMarkup: core.GetStartMarkup(chatID),

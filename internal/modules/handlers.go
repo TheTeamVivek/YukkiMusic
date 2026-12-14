@@ -98,11 +98,14 @@ func Init(bot *td.Client, assistants *core.ClientManager) {
 	bot.OnCommand("unblockchat", WithBlacklistMessage(handleUnblockChat)).AddAliases("unblacklistchat", "unblackchat", "whitechat", "unblchat")
 	bot.OnCommand("unblockuser", WithBlacklistMessage(handleUnblockUser)).AddAliases("unblacklistuser", "unbluser", "whitelistuser")
 	bot.OnCommand("autoleave", WithBlacklistMessage(autoLeaveHandler))
+	bot.OnCommand("autoend", WithBlacklistMessage(autoendHandler))
+	bot.OnCommand("automute", WithBlacklistMessage(automuteHandler))
 	bot.OnCommand("adminmode", WithBlacklistMessage(adminModeHandler))
 	bot.OnCommand("cleanmode", WithBlacklistMessage(cleanModeHandler))
 	bot.OnCommand("logger", WithBlacklistMessage(handleLogger))
 	bot.OnCommand("playmode", WithBlacklistMessage(playmodeHandler))
 	bot.OnCommand("autoplay", WithBlacklistMessage(autoplayHandler))
+	bot.OnCommand("cautoplay", WithBlacklistMessage(cautoplayHandler))
 	bot.OnCommand("reload", WithBlacklistMessage(reloadHandler))
 	bot.OnCommand("restart", WithBlacklistMessage(handleRestart))
 	bot.OnCommand("settings", WithBlacklistMessage(settingsHandler)).AddAliases("setting")
@@ -113,6 +116,10 @@ func Init(bot *td.Client, assistants *core.ClientManager) {
 	bot.OnCommand("privacy", WithBlacklistMessage(privacyHandler))
 	bot.OnCommand("cmddelete", WithBlacklistMessage(cmdDeleteHandler)).AddAliases("commanddelete")
 	bot.OnCommand("creload", WithBlacklistMessage(creloadHandler))
+	bot.OnCommand("playlist", WithBlacklistMessage(playlistHandler)).AddAliases("myplaylist", "myplaylists", "playlists")
+	bot.OnCommand("createplaylist", WithBlacklistMessage(createPlaylistHandler)).AddAliases("newplaylist")
+	bot.OnCommand("addplaylist", WithBlacklistMessage(addPlaylistHandler))
+	bot.OnCommand("delplaylist", WithBlacklistMessage(delPlaylistHandler)).AddAliases("deleteplaylist")
 	bot.OnUpdateNewCallbackQuery(WithBlacklistCallback(broadcastCancelCB), callbackquery.Regex("^bcast_cancel$"))
 	bot.OnUpdateNewCallbackQuery(WithBlacklistCallback(langCallbackHandler), callbackquery.Regex("^lang:(select|[a-z]{2})$"))
 	bot.OnUpdateNewCallbackQuery(WithBlacklistCallback(restartConfirmHandler), callbackquery.Regex("^restart:(bot|replay)$"))
@@ -130,6 +137,12 @@ func Init(bot *td.Client, assistants *core.ClientManager) {
 		}
 		return td.ContinueGroups
 	}, nil)
+	bot.AddUpdateNewMessageHandlerGroup(func(_ *td.Client, u *td.UpdateNewMessage) error {
+		if m := u.Message; m != nil && m.IsOutgoing && m.SendingState == nil {
+			cleaner.Add(m.ChatId, m.Id)
+		}
+		return td.ContinueGroups
+	}, nil, -1)
 	bot.OnUpdateDeleteMessages(func(_ *td.Client, u *td.UpdateDeleteMessages) error {
 		if !u.FromCache && u.IsPermanent {
 			cleaner.Forget(u.ChatId, u.MessageIds)
@@ -142,17 +155,28 @@ func Init(bot *td.Client, assistants *core.ClientManager) {
 	bot.OnUpdateNewCallbackQuery(WithBlacklistCallback(roomHandle), callbackquery.Regex("^room:-?\\d+:\\w+$"))
 	bot.OnUpdateNewCallbackQuery(WithBlacklistCallback(queueDeleteHandler), callbackquery.Regex("^qdel:-?\\d+:[^:]+:\\d+$"))
 	bot.OnUpdateNewCallbackQuery(WithBlacklistCallback(queueMoreHandler), callbackquery.Regex("^qmore:-?\\d+$"))
+	bot.OnUpdateNewCallbackQuery(WithBlacklistCallback(queuePlayNowHandler), callbackquery.Regex("^qplay:-?\\d+:[^:]+$"))
 	bot.OnUpdateNewCallbackQuery(WithBlacklistCallback(authDeleteHandler), callbackquery.Regex("^authdel:-?\\d+:-?\\d+$"))
+	bot.OnUpdateNewCallbackQuery(WithBlacklistCallback(sudoDeleteHandler), callbackquery.Regex("^sudodel:\\d+$"))
 	bot.OnUpdateNewCallbackQuery(WithBlacklistCallback(dashboardCallback), callbackquery.Regex("^dashboard:[a-z]+$"))
 	bot.OnUpdateNewCallbackQuery(WithBlacklistCallback(emptyCBHandler), callbackquery.Regex("progress"))
+	bot.OnUpdateNewCallbackQuery(WithBlacklistCallback(inlinePlayCallbackHandler), callbackquery.Regex("^iplay:\\d+:(yt|u):[A-Za-z0-9_-]+$"))
+	bot.OnUpdateNewCallbackQuery(WithBlacklistCallback(inlineCloseCallbackHandler), callbackquery.Regex("^icls:\\d+$"))
+	bot.OnUpdateNewCallbackQuery(WithBlacklistCallback(playlistCallbackHandler), callbackquery.Regex("^pl:(cls|list|view|delconfirm|delall|rm|addcur):"))
+	bot.OnUpdateNewInlineQuery(inlineQueryHandler, nil)
+	bot.AddUpdateNewMessageHandlerGroup(inlineViaBotMessageHandler, nil, 1)
 
 	assistants.ForEach(func(a *core.Assistant) {
 		a.Ntg.OnStreamEnd(streamEndHandler)
+		a.Ntg.OnCallDrop(callDropHandler)
+		a.Ntg.OnAdminMute(adminMuteHandler)
 	})
 
 	go MonitorRooms()
 
 	autoLeaveSvc.Start()
+	autoEndSvc.Start()
+	autoMuteSvc.Start()
 	go cleaner.Run(context.Background())
 
 	if config.SetCmds && config.OwnerID != 0 {

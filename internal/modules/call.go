@@ -20,6 +20,8 @@ package modules
 import (
 	"context"
 
+	td "github.com/AshokShau/gotdbot"
+
 	"yukkimusic/internal/core"
 	state "yukkimusic/internal/core/models"
 	"yukkimusic/internal/locales"
@@ -47,57 +49,72 @@ func streamEndHandler(
 	c := core.Bot
 	cid := r.ControlChatID
 
-	var t *state.Track
-	var wasLooping bool
+	var (
+		t                  *state.Track
+		wasLooping         bool
+		autoplayCandidates []*state.Track
+	)
 	if r.QueueLen() == 0 && r.Loop() == 0 {
-		if autoplay := pickAutoplayTrack(r, r.Track()); autoplay != nil {
-			r.AddTracks(autoplay)
-		}
-
-		if r.QueueLen() == 0 {
+		autoplayCandidates = pickAutoplayTracks(r, r.Track())
+		if len(autoplayCandidates) == 0 {
 			core.Rooms.Delete(chatID)
 			if _, err := c.SendMessage(cid, F(cid, "stream_queue_finished"), nil); err != nil {
 				utils.Log.Error(err.Error())
 			}
 			return
 		}
+	} else {
+		wasLooping = r.Loop() > 0
+		t = r.NextTrack()
 	}
 
-	wasLooping = r.Loop() > 0
-	t = r.NextTrack()
-
-	statusText := F(cid, "stream_downloading_next")
-	if wasLooping && t != nil && r.FilePath() != "" {
-		statusText = F(cid, "cb_replaying")
-	} else if t != nil && t.Requester == F(cid, "autoplay_requester") {
-		statusText = F(cid, "stream_autoplay_next", locales.Arg{
-			"title": utils.EscapeHTML(utils.ShortTitle(t.Title, 25)),
-		})
-	}
-
-	statusMsg, err := c.SendMessage(cid, statusText, nil)
-	if err != nil {
-		utils.Log.Errorf("[call.go] Failed to send msg: %v", err)
-	}
-
-	var filePath string
-	if wasLooping && t != nil && r.FilePath() != "" {
+	var (
+		statusMsg *td.Message
+		filePath  string
+		err       error
+	)
+	if len(autoplayCandidates) > 0 {
+		statusMsg, err = c.SendMessage(cid, autoplayStatusText(cid, autoplayCandidates[0]), nil)
+		if err != nil {
+			utils.Log.Errorf("[call.go] Failed to send msg: %v", err)
+		}
+		t, filePath, err = downloadAutoplayTrack(context.Background(), r, autoplayCandidates, statusMsg)
+	} else if wasLooping && t != nil && r.FilePath() != "" {
+		statusMsg, err = c.SendMessage(cid, F(cid, "cb_replaying"), nil)
+		if err != nil {
+			utils.Log.Errorf("[call.go] Failed to send msg: %v", err)
+		}
 		filePath = r.FilePath()
 	} else {
-		filePath, err = platforms.Download(context.Background(), t, statusMsg)
+		for t != nil {
+			var msg *td.Message
+			filePath, msg, err = downloadQueuedTrack(r, t, func() *td.Message {
+				if statusMsg != nil {
+					return statusMsg
+				}
+				m, sendErr := c.SendMessage(cid, F(cid, "stream_downloading_next"), nil)
+				if sendErr != nil {
+					utils.Log.Errorf("[call.go] Failed to send msg: %v", sendErr)
+				}
+				return m
+			})
+			if msg != nil {
+				statusMsg = msg
+			}
+			if err == nil || r.QueueLen() == 0 {
+				break
+			}
+			utils.Log.Warnf("[onStreamEndHandler] Download failed for %s, switching to next: %v", t.URL, err)
+			t = r.NextTrack()
+		}
 	}
 
 	if err != nil {
-		utils.Log.Errorf(
-			"[onStreamEndHandler] Download failed for %s: %v",
-			t.URL,
-			err,
-		)
+		utils.Log.Errorf("[onStreamEndHandler] Download failed: %v", err)
 		utils.EOR(c, statusMsg, F(cid, "stream_download_fail", locales.Arg{
 			"error": err.Error(),
 		}), nil)
 		core.Rooms.Delete(chatID)
-
 		return
 	}
 
@@ -115,4 +132,31 @@ func streamEndHandler(
 
 	statusMsg = sendNowPlaying(c, statusMsg, cid, r, t)
 	r.SetStatusMsg(statusMsg)
+}
+
+func callDropHandler(chatID int64) {
+	if _, ok := core.Rooms.Get(chatID); !ok {
+		return
+	}
+	utils.Log.Errorf("[callDropHandler] Call dropped in chat %d; cleaning up room", chatID)
+	core.Rooms.Delete(chatID)
+}
+
+func downloadQueuedTrack(
+	r *core.Room,
+	t *state.Track,
+	sendStatus func() *td.Message,
+) (string, *td.Message, error) {
+	if r.HasReadyPreDownload(t) {
+		if path, ok := r.TakePreDownload(t); ok {
+			return path, nil, nil
+		}
+	}
+
+	statusMsg := sendStatus()
+	if path, ok := r.TakePreDownload(t); ok {
+		return path, statusMsg, nil
+	}
+	path, err := platforms.Download(context.Background(), t, statusMsg)
+	return path, statusMsg, err
 }

@@ -18,14 +18,17 @@ START_HELP_BTN: "{emoji:❓} المساعدة والأوامر"
 
 UPDATES_BTN: "{emoji:📢} التحديثات"
 SUPPORT_BTN: "{emoji:💬} الدعم"
-SOURCE_BTN: "{emoji:🔗} الكود المصدري"
+SOURCE_BTN: "{emoji:5280942781861208168|🔗} الكود المصدري"
 
 HELP_ADMINS_BTN: "{emoji:🛠} المشرفون"
 HELP_PUBLIC_BTN: "{emoji:🌍} عام"
 HELP_OWNER_BTN: "{emoji:👑} المالك"
 HELP_SUDOERS_BTN: "{emoji:⚡} المساعدون"
+HELP_AUTOPLAY_BTN: "{emoji:6208240742352031210|🔁} التشغيل التلقائي"
+HELP_PLAYLIST_BTN: "{emoji:🎵} قوائم التشغيل"
 
 BACK_BTN: "{emoji:⬅️} عودة"
+PLAY_NOW_BTN: "{emoji:▶️} تشغيل الآن"
 
 # basically this string used in /command [bool]
 
@@ -42,12 +45,11 @@ adminmode_invalid: "{emoji:⚠️} وضع غير صالح. استخدم: <code>a
 
 # 🚫 Assistant Restricted / Banned
 assistant_restricted_warning: |
-  {emoji:⚠️} <b>الحساب المساعد مقيد</b>
+  <b>{emoji:🚫} المساعد مقيد</b>
 
-  المساعد {assistant} (المعرف: <code>{id}</code>) <b>محظور</b> أو مقيد في هذه المحادثة.
-  لا يمكنني تشغيل الموسيقى، أو إدارة قائمة الانتظار، أو تنظيف المسارات طالما استمر هذا الوضع.
+  تم <b>حظر</b> {assistant} (المعرف: <code>{id}</code>) أو <b>إزالته</b> من هذه المحادثة، لذا لا يمكن تشغيل الموسيقى.
 
-  <i>قم بإلغاء حظر المساعد لاستعادة كافة ميزات الموسيقى {emoji:🎵}</i>
+  <i>{emoji:✅} قم بإلغاء حظر المساعد أو استخدم /reload لاستعادة التشغيل.</i>
 
 # 🧩 Common auth messages
 auth_no_user: "{emoji:⚠️} يرجى تحديد مستخدم — استخدم:\n{cmd} [user_id] أو قم بالرد على رسالة المستخدم."
@@ -116,16 +118,26 @@ blacklist_list_users: "{emoji:👤} <b>المستخدمون:</b>"
 
 # 🎧 CPlay (Channel Play)
 
-cplay_id_not_set: "{emoji:⚠️} لم يتم تعيين معرف cplay.\nاستخدم <code>/setcplay &lt;chat_id&gt;</code> لتعيينه."
-cplay_usage: "<b>الاستخدام:</b> <code>/setcplay &lt;channel_id | @username | linked | off&gt;</code>"
-cplay_resolve_peer_fail: "<b>فشل جلب الأطراف:</b> تعذر جلب تفاصيل القناة. تأكد من أنني أملك صلاحية الوصول إلى هذه القناة."
-cplay_invalid_target: "<b>هدف غير صالح:</b> المعرف المقدم ليس قناة صالحة."
-cplay_channel_not_accessible: "<b>لا يمكن الوصول إلى القناة:</b> تعذر استرداد معلومات القناة. يرجى التأكد من أنني مشرف في القناة المستهدفة."
-cplay_bot_invite_permission_missing: "{emoji:⚠️} <b>صلاحية مفقودة:</b> أنا مشرف في القناة المستهدفة لكن صلاحية <code>دعوة المستخدمين</code> معطلة. يرجى تفعيلها ثم المحاولة مرة أخرى."
-cplay_channel_not_linked: "{emoji:⚠️} <b>لم يتم العثور على قناة مرتبطة:</b> هذه الدردشة غير مرتبطة بأي قناة/مجموعة."
-cplay_save_error: "<b>خطأ:</b> فشل حفظ إعدادات CPlay."
-cplay_disabled: "{emoji:✅} <b>تم تعطيل تشغيل القناة.</b> أوامر تشغيل القناة (مثل <code>/cplay</code> و<code>/cskip</code>) متوقفة الآن لهذه الدردشة."
-cplay_enabled: "{emoji:✅} <b>تم تفعيل تشغيل القناة.</b> جميع أوامر تشغيل القناة (مثل <code>/cplay</code> و<code>/cskip</code>) ستعمل الآن في القناة <code>{channel_id}</code>."
+cplay_id_not_set: "{emoji:⚠️} <b>لم يتم تعيين تشغيل القناة.</b>\n\nاستخدم <code>/setcplay &lt;channel_id | @username | linked&gt;</code> لربط قناة."
+cplay_usage: |
+  <h3>{emoji:📢} تشغيل القناة</h3>
+  <aside>اربط قناة لبث الموسيقى والتحكم فيها داخل محادثتها الصوتية مباشرة من هذه المجموعة.</aside>
+  <table bordered striped compact>
+  <tr><td><code>/setcplay @username</code></td><td>الربط عبر اسم المستخدم العام للقناة</td></tr>
+  <tr><td><code>/setcplay &lt;id&gt;</code></td><td>الربط عبر معرّف القناة (<code>-100...</code>)</td></tr>
+  <tr><td><code>/setcplay linked</code></td><td>ربط القناة المرتبطة بهذه المجموعة تلقائياً</td></tr>
+  <tr><td><code>/setcplay off</code></td><td>إلغاء الربط وتعطيل تشغيل القناة</td></tr>
+  </table>
+  <footer>يجب أن يكون البوت مشرفاً في القناة المستهدفة.</footer>
+cplay_status_linked: "{emoji:📢} <b>تشغيل القناة نشط</b>\n\n<i>مرتبط حالياً بالقناة <b>{channel}</b> (<code>{channel_id}</code>).</i>\n\n• <code>/cplay &lt;أغنية&gt;</code> — التشغيل في القناة المرتبطة\n• <code>/setcplay off</code> — إلغاء ربط هذه القناة"
+cplay_resolve_peer_fail: "{emoji:❌} <b>فشل جلب القناة</b>\n\n<i>تعذر جلب تفاصيل القناة. تأكد من أنني أملك صلاحية الوصول إلى هذه الدردشة.</i>"
+cplay_invalid_target: "{emoji:⚠️} <b>هدف غير صالح</b>\n\n<i>الهدف المحدد ليس قناة أو مجموعة خارقة صالحة.</i>"
+cplay_channel_not_accessible: "{emoji:🚫} <b>تعذر الوصول للقناة</b>\n\n<i>تعذر استرداد معلومات القناة. تأكد من أنني <b>مشرف</b> في القناة المستهدفة.</i>"
+cplay_bot_invite_permission_missing: "{emoji:⚠️} <b>صلاحية مفقودة</b>\n\n<i>أنا مشرف في القناة المستهدفة لكن صلاحية <b>دعوة المستخدمين</b> معطلة.</i>\n\nفعّل <code>دعوة المستخدمين</code> وحاول مرة أخرى."
+cplay_channel_not_linked: "{emoji:⚠️} <b>لا توجد قناة مرتبطة</b>\n\n<i>هذه المجموعة غير مرتبطة بأي قناة في إعدادات تيليجرام.</i>\n\nاستخدم <code>/setcplay @username</code> أو مرّر معرّف القناة مباشرة."
+cplay_save_error: "{emoji:❌} <b>فشل الحفظ</b>\n\n<i>تعذر حفظ إعدادات تشغيل القناة. حاول مرة أخرى.</i>"
+cplay_disabled: "{emoji:⏹️} <b>تم تعطيل تشغيل القناة</b>\n\n<i>تم إلغاء ربط القناة بهذه المجموعة.</i>\n\nاستخدم <code>/setcplay &lt;target&gt;</code> في أي وقت لإعادة ربط قناة."
+cplay_enabled: "{emoji:✅} <b>تم ربط تشغيل القناة</b>\n\n<i>متصل الآن بالقناة <b>{channel}</b> (<code>{channel_id}</code>).</i>\n\nاستخدم <code>/cplay &lt;أغنية&gt;</code> للبث أو <code>/cskip</code> / <code>/cstop</code> للتحكم."
 
 # Callback handler messages
 invalid_request: "⚠️ طلب غير صالح."
@@ -142,17 +154,19 @@ cb_pause_message: |
   <b>▫ المدة :</b> {position} / {duration}
   <b>▫ أوقف بواسطة:</b> {user}
 
+cb_pause_message_rich: |
+  <h3>{emoji:⏸️} تم إيقاف المقطع مؤقتاً</h3>
+  <aside><b><a href="{url}">{title}</a></b></aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:⏱️} المدة</b></td><td><code>{position} / {duration}</code></td></tr>
+  <tr><td><b>{emoji:👤} أوقف بواسطة</b></td><td>{user}</td></tr>
+  </table>
+
 # Resume callback
 cb_already_playing: "ℹ️ المقطع قيد التشغيل بالفعل."
 cb_resume_failed: "❌ فشل استئناف التشغيل."
 cb_pause_failed: "❌ فشل إيقاف التشغيل مؤقتاً."
 cb_resume_success: "▶️ تم الاستئناف عند {position}."
-cb_resume_message: |
-  <b>{emoji:🎵} جاري التشغيل الآن:</b>
-
-  <b>▫ العنوان :</b> <a href="{url}">{title}</a>
-  <b>▫ المدة:</b> {duration}
-  <b>▫ استؤنف بواسطة:</b> {user}
 
 # Replay status (loop replay)
 cb_replaying: "{emoji:🔁} <b>جاري إعادة تشغيل المقطع الحالي...</b>"
@@ -165,7 +179,6 @@ cb_skip_queue_empty: "⏹️ توقف التشغيل — قائمة الانتظ
 cb_skip_download_failed: "❌ فشل تنزيل المقطع التالي."
 cb_skip_play_failed: "❌ فشل تشغيل المقطع التالي."
 cb_skip_success: "⏭️ تم تخطي المقطع."
-cb_skip_edited: "{emoji:⏭️} تخطى بواسطة {user}."
 
 # Stop callback
 cb_stop_success: "⏹️ • تـم إيقـاف البث "
@@ -178,12 +191,14 @@ cb_mute_message: |
   <b>▫ المقطع:</b> <a href="{url}">{title}</a>
   <b>▫ كُتم بواسطة:</b> {user}
 
-cb_unmute_success: "🔊 تم إلغاء الكتم."
-cb_unmute_message: |
-  <b>{emoji:🔊} تم إلغاء كتم التشغيل</b>
+cb_mute_message_rich: |
+  <h3>{emoji:🔇} تم كتم التشغيل</h3>
+  <aside><b><a href="{url}">{title}</a></b></aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:👤} كُتم بواسطة</b></td><td>{user}</td></tr>
+  </table>
 
-  <b>▫ المقطع:</b> <a href="{url}">{title}</a>
-  <b>▫ إلغاء الكتم بواسطة:</b> {user}
+cb_unmute_success: "🔊 تم إلغاء الكتم."
 
 cb_already_muted: "🔇 المسار مكتوم بالفعل."
 cb_already_unmuted: "🔊 المسار غير مكتوم."
@@ -210,8 +225,17 @@ autoleave_fetch_fail: "{emoji:⚠️} <b>فشل جلب حالة المغادرة
 autoleave_title: "{emoji:🏃‍♂️} التحكم بالمغادرة التلقائية"
 autoleave_desc: "عند التفعيل، يغادر المساعد تلقائياً المحادثات غير النشطة أو غير الضرورية كل 10 دقائق."
 autoleave_update_fail: "{emoji:⚠️} <b>فشل تحديث حالة المغادرة التلقائية.</b>"
+autoend_fetch_fail: "{emoji:⚠️} <b>فشل جلب حالة الإنهاء التلقائي.</b>"
+autoend_title: "{emoji:⏹️} التحكم بالإنهاء التلقائي"
+autoend_desc: "عند التفعيل، يتوقف التشغيل تلقائياً بعد 120 ثانية إذا لم يكن هناك مستمعون في المحادثة الصوتية."
+autoend_update_fail: "{emoji:⚠️} <b>فشل تحديث حالة الإنهاء التلقائي.</b>"
+autoend_stopped: "{emoji:⏹️} <b>تم إيقاف التشغيل</b>\n\n<i>لم يكن هناك مستمعون في المحادثة الصوتية لمدة دقيقتين، لذا تم إيقاف التشغيل ومسح قائمة الانتظار.</i>\n\nاستخدم <code>/play &lt;أغنية&gt;</code> في أي وقت لبدء جلسة جديدة."
+automute_fetch_fail: "{emoji:⚠️} <b>فشل جلب حالة الكتم التلقائي.</b>"
+automute_title: "{emoji:🔇} حماية الكتم التلقائي"
+automute_desc: "عند التفعيل، يتوقف التشغيل مؤقتاً إذا تم كتم المساعد في المحادثة الصوتية، ويُستأنف عند إلغاء الكتم، ويتوقف نهائياً بعد 5 دقائق إذا بقي مكتوماً."
+automute_update_fail: "{emoji:⚠️} <b>فشل تحديث حالة الكتم التلقائي.</b>"
+automute_stopped: "{emoji:⏹️} <b>تم إيقاف التشغيل</b> — بقي المساعد مكتوماً في المحادثة الصوتية لأكثر من 5 دقائق."
 
-dashboard_status: "{emoji:ℹ️} الحالة: <b>{status}</b>"
 dashboard_enabled: "مفعلة {emoji:✅}"
 dashboard_disabled: "معطلة {emoji:❌}"
 dashboard_toggled_cb: "✅ تم تحديث الإعداد إلى {status}."
@@ -224,9 +248,9 @@ clear_no_active: "{emoji:⚠️} <b>لا يوجد تشغيل نشط أو قائ�
 clear_success: "{emoji:✅} تم تنظيف قائمة الانتظار بواسطة {user}."
 
 err_assistant_banned: |
-  <b>{emoji:🚫} المساعد الآلي مقيد</b>
+  <b>{emoji:🚫} المساعد محظور</b>
 
-  لا يمكنني تشغيل الموسيقى لأن {user} (المعرف: <code>{id}</code>) <b>محظور</b> أو <b>تمت إزالته</b> من هذه المحادثة.
+  لا يمكنني تشغيل الموسيقى لأن {user} (المعرف: <code>{id}</code>) <b>محظور</b> في هذه المحادثة.
 
   <i>{emoji:✅} هل قمت بإلغاء حظره بالفعل؟ استخدم /reload للتحديث.</i>
 
@@ -310,8 +334,8 @@ lang_success: "{emoji:✅} تم تحديث اللغة بنجاح إلى {lang_na
 
 logger_title: "{emoji:📝} السجل"
 logger_desc: "عند التفعيل، يسجّل البوت نشاط التشغيل والأحداث في قناة السجل."
-logger_playback_started: "بدأ التشغيل"
-logger_playback_queued: "أُضيف للانتظار"
+logger_playback_started: "{emoji:▶️} بدأ التشغيل"
+logger_playback_queued: "{emoji:📥} أُضيف للانتظار"
 
 logger_bot_added: |
   {emoji:🤖} <b>تمت إضافة المساعد لمجموعة جديدة</b>
@@ -351,7 +375,19 @@ logger_bot_started: |
   <b>المعرف:</b> {user_id}
   
 
-logger_playback_template: "<b>{emoji:🎧} المقطع:</b> <a href=\"{track_url}\">{track}</a>\n<b>{emoji:🔗} المصدر:</b> {source}\n<b>{emoji:📌} المجموعة:</b> {group} ({group_id})\n<b>{emoji:👤} طلب بواسطة:</b> {requested_by} (<code>{requested_by_id}</code>)"
+logger_playback_template: |
+  <h3>{header}</h3>
+  <aside>
+  <b>{emoji:🎧} <a href="{track_url}">{track}</a></b><br>
+  <i>{source} · {duration} · {media_type}</i>
+  </aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:📌} المجموعة</b></td><td>{group}</td></tr>
+  <tr><td><b>{emoji:🆔} معرف المجموعة</b></td><td><code>{group_id}</code></td></tr>
+  <tr><td><b>{emoji:🎧} بواسطة</b></td><td>{requested_by}</td></tr>
+  <tr><td><b>{emoji:🪪} معرف المستخدم</b></td><td><code>{requested_by_id}</code></td></tr>
+  </table>
+  <footer>{time}</footer>
 
 loop_usage: "{emoji:🔁} <b>التحكم في التكرار</b>\n\nالاستخدام: {cmd} [العدد]\n• 0 - تعطيل التكرار\n• 1-10 - عدد مرات التكرار\n\n<i>{count_line}</i>"
 loop_invalid: "{emoji:⚠️} <b>عدد تكرار غير صالح.</b>\nاستخدم 0 للتعطيل أو 1-10 لتحديد عدد مرات التكرار."
@@ -411,9 +447,9 @@ nothumb_desc: "عند التفعيل، لن تعرض رسائل التشغيل �
 cmddelete_title: "{emoji:🗑️} حذف الأوامر"
 cmddelete_desc: "عند التفعيل، سأقوم بحذف رسائل الأوامر تلقائياً بعد معالجتها."
 
-only_admin: "<h4>{emoji:🚫} تم رفض الوصول</h4>\n<aside>{emoji:🔒} هذا الإجراء مخصص لـ <b>مسؤولي الدردشة</b> فقط.</aside>\n<p>لا يزال بإمكانك تشغيل <code>/play</code> والاستمتاع بالموسيقى.</p>\n<footer><i>{emoji:💡} أنت مسؤول؟ شغّل <code>/reload</code> لتحديث صلاحياتك.</i></footer>"
+only_admin: "{emoji:⚠️} يمكن لمسؤولي الدردشة فقط تنفيذ هذا الإجراء. شغّل <code>/reload</code> إذا كنت مسؤولاً."
 only_admin_cb: "⚠️ فقط المشرفون يمكنهم القيام بهذه الإجراءات."
-only_admin_or_auth: "<h4>{emoji:🚫} تم رفض الوصول</h4>\n<aside>{emoji:🔒} يتطلب هذا الإجراء صلاحيات <b>مسؤول</b> أو <b>مستخدم مصرح له</b>.</aside>\n<p>لا يزال بإمكانك تشغيل <code>/play</code> والاستمتاع بالموسيقى.</p>"
+only_admin_or_auth: "{emoji:⚠️} يمكن للمسؤولين أو المستخدمين المصرح لهم فقط تنفيذ هذا الإجراء."
 only_admin_or_auth_cb: "⚠️ فقط المشرفون أو المصرح لهم يمكنهم القيام بهذه الإجراءات."
 only_supergroup: |
   <h2>⚠️ مطلوب سوبرمجموعة</h2>
@@ -450,11 +486,15 @@ play_single_track_too_long: |
 play_download_failed: "{emoji:❌} فشل التنزيل. حاول مرة أخرى."
 
 play_added_to_queue_single: |
-  <b>{emoji:🎵} تمت الإضافة لقائمة الانتظار:</b> #{index}
-
-  <b>▫ المقطع:</b> <a href="{url}">{title}</a>
-  <b>▫ المدة:</b> {duration}
-  <b>▫ طلب بواسطة:</b> {by}
+  <h3>{emoji:📥} تمت الإضافة لقائمة الانتظار · #{index}</h3>
+  <aside>
+  <b><a href="{url}">{title}</a></b>
+  </aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:⏱️} المدة</b></td><td><code>{duration}</code></td></tr>
+  <tr><td><b>{emoji:5321186573885119857|🎧} بواسطة</b></td><td>{by}</td></tr>
+  </table>
+  <footer>استخدم <code>/queue</code> لعرض القائمة الكاملة.</footer>
 
 play_multiple_tracks_too_long_header: "<b>{emoji:⚠️} تم تخطي {count} مقاطع (المدة القصوى {limit_mins} دقيقة):</b>"
 play_multiple_tracks_too_long_item: "— <i>{title}</i>"
@@ -463,13 +503,20 @@ play_all_tracks_skipped: "{emoji:❌} تم تخطي جميع المقاطع ال
 play_failed: "{emoji:❌} فشل التشغيل\nالخطأ: {error}"
 play_unable: "<b> {emoji:❌} تعذر التشغيل </b>\n\n<i>يرجى <b>إعادة بدء</b> المحادثة الصوتية.</i>"
 rtmp_play_unsupported: "{emoji:⚠️} <b>لا يمكن التشغيل في محادثة صوتية RTMP / بث مباشر.</b>\n\n<i>تم إيقاف التشغيل.</i>"
-play_downloading_song: "{emoji:📥} جاري تنزيل الأغنية \"{title}\""
+play_downloading_song: "{emoji:4967477144973214631|📥} جاري تنزيل الأغنية \"{title}\""
 play_download_canceled: "{emoji:⚠️} تم إلغاء التنزيل بواسطة {user}."
 play_already_in_queue: "{emoji:✅} <b>المقطع مضاف بالفعل!</b>\n\n<i>{title}</i> قيد التشغيل بالفعل أو في قائمة الانتظار."
 play_already_playing: "{emoji:⚠️} <b>هناك مقطع قيد التشغيل بالفعل.</b>\n\nيرجى الانتظار حتى ينتهي أو استخدم <code>/stop</code> لإيقافه أولاً."
-play_added_multiple_header: "{emoji:➕} <b>تمت إضافة {count} مقاطع</b> بواسطة {user}"
+play_added_multiple: |
+  <h3>{emoji:➕} <b>تمت إضافة {count} مقاطع</b></h3>
+  {queue_hint}
+  <table bordered striped compact>
+  <tr><td><b>{emoji:➕} المضافة</b></td><td><code>{count}</code></td></tr>
+  <tr><td><b>{emoji:📜} حجم القائمة</b></td><td><code>{queue_size}</code></td></tr>
+  <tr><td><b>{emoji:5321186573885119857|🎧} بواسطة</b></td><td>{user}</td></tr>
+  </table>
+  <footer><i>استخدم <code>/queue</code> لعرض القائمة الكاملة.</i></footer>
 play_queue_limit_hint: "{emoji:⚠️} <i>وصلت قائمة الانتظار للحد الأقصى — تم تخطي بعض المقاطع.</i>"
-play_queue_view_hint: "<i>استخدم /queue لعرض القائمة الكاملة.</i>"
 
 playmode_title: "{emoji:🎵} وضع التشغيل"
 playmode_desc: "عند التفعيل، يمكن للمشرفين والمستخدمين المصرح لهم فقط استخدام /play."
@@ -486,7 +533,8 @@ ping_result: |
   <blockquote>{emoji:⏱️} <b>مدة التشغيل:</b> <code>{uptime}</code>
   {emoji:💾} <b>الرام:</b> <code>{ram_info}</code>
   {emoji:🖥️} <b>المعالج:</b> <code>{cpu_usage}</code>
-  {emoji:💽} <b>القرص:</b> <code>{disk_usage}</code></blockquote>
+  {emoji:💽} <b>القرص:</b> <code>{disk_usage}</code>
+  {emoji:📡} <b>زمن استجابة NTgCalls:</b> <code>{ntg_latency}</code></blockquote>
 
 position_now: |
   <h3>{emoji:⏱️} موضع التشغيل</h3>
@@ -497,7 +545,7 @@ position_now: |
   {emoji:⏱️} <b>الموضع:</b> <code>{position} / {duration}</code><br>
   {emoji:⏳} <b>المتبقي:</b> <code>{remaining}</code><br>
   {emoji:⚡} <b>السرعة:</b> <code>{speed}x</code><br>
-  {emoji:👤} <b>طلب بواسطة:</b> {requester}
+  {emoji:👤} <b>بواسطة:</b> {requester}
   </blockquote>
 
 queue_limit_reached: "{emoji:⚠️} وصلت قائمة الانتظار للحد الأقصى ({limit} مقاطع كحد أقصى). استخدم /clear لتفريغ القائمة."
@@ -508,6 +556,8 @@ queue_up_next: "{emoji:⏭️} التالي • {count} مقطع"
 queue_more_button: "{emoji:➕} عرض {count} أخرى"
 queue_empty_tail: "{emoji:📭} <i>لا توجد أغاني أخرى في قائمة الانتظار.</i>"
 queue_empty: "{emoji:⚠️} <b>قائمة الانتظار فارغة بالفعل.</b>"
+queue_already_playing: "ℹ️ هذا المقطع قيد التشغيل بالفعل."
+queue_track_not_found: "ℹ️ المقطع لم يعد في قائمة الانتظار."
 
 # 🔄 Reload
 reload_start: "{emoji:⚙️} جاري إعادة تحميل ذاكرة المشرفين، وحالة المحادثة الصوتية، وحالة المساعد..."
@@ -518,7 +568,7 @@ remove_usage: "{emoji:⚠️} <b>استخدام غير صالح.</b>\nالاست
 remove_invalid_index: "{emoji:⚠️} <b>مركز غير صالح.</b> يجب أن يكون <b>رقماً</b>."
 remove_index_too_small: "{emoji:⚠️} <b>يجب أن يكون المركز أكبر من 0.</b>"
 remove_index_too_big: "{emoji:⚠️} مركز غير صالح. قائمة الانتظار تحتوي على <b>{total}</b> مقاطع فقط."
-remove_success: "{emoji:✅} تمت إزالة المقطع من المركز <b>{index}</b> في قائمة الانتظار.\n{emoji:👤} بواسطة: {user}"
+remove_success: "{emoji:✅} تمت إزالة المقطع من المركز <b>{index}</b> في قائمة الانتظار.\n{emoji:🎧} بواسطة: {user}"
 queue_delete_success: "🗑️ تمت الإزالة من قائمة الانتظار."
 
 # 🔁 Replay
@@ -611,9 +661,12 @@ settings_info_playmode: |
   يتحكم في من يمكنه استخدام أمر /play. عند التفعيل، يمكن للمشرفين والمستخدمين المصرح لهم فقط بدء التشغيل.
 
 settings_main: |
-  <h2>{emoji:⚙️} إعدادات الدردشة</h2>
-  <p><b>العنوان:</b> {title}<br/><b>ChatID:</b> <code>{id}</code></p>
-  <p>قم بتخصيص سلوك البوت في هذه المجموعة باستخدام الأزرار أدناه.</p>
+  <h3>{emoji:⚙️} إعدادات الدردشة</h3>
+  <aside>
+  <b>{title}</b><br>
+  <code>{id}</code>
+  </aside>
+  <footer>اضغط على اسم الإعداد للتفاصيل، أو على قيمته للتبديل.</footer>
 
 settings_updated: "✅ تم تحديث الإعدادات!"
 
@@ -643,11 +696,9 @@ sudo_not_exists: "{emoji:⚠️} المستخدم {user} (<code>{id}</code>) ل�
 sudo_remove_fail: "{emoji:❌} فشل إزالة المساعد: <i>{error}</i>"
 sudo_remove_success: "{emoji:🗑️} تمت إزالة {user} (المعرف: <code>{id}</code>) من المساعدين."
 
-sudo_list_fetching: "{emoji:⏳} جاري جلب قائمة المساعدين..."
 sudo_list_fetch_fail: "{emoji:❌} فشل جلب المساعدين: <code>{error}</code>"
-sudo_list_header: "{emoji:👑} <b>المساعدون الحاليون:</b>"
-sudo_list_owner: "{index}. {user} — <b>المالك</b>"
-sudo_list_entry: "{index}. {user}"
+sudo_list_owner_hdr: "{emoji:👑} المالك"
+sudo_list_header: "{emoji:⚡} المستخدمون المساعدون"
 sudo_list_no_extra: "{emoji:⚠️} لم يتم العثور على مساعدين إضافيين."
 
 seek_no_active: "{emoji:⚠️} <b>لا يوجد مقطع قيد التشغيل حالياً.</b>"
@@ -719,11 +770,11 @@ start_group: |
   </tg-button-row>
 
 stream_queue_finished: "{emoji:🎵} <b>انتهت قائمة الانتظار!</b>\n\nلا توجد أغاني أخرى للتشغيل. استخدم /play لإضافة المزيد! {emoji:🎶}"
-stream_downloading_next: "{emoji:📥} جاري تنزيل المقطع التالي..."
+stream_downloading_next: "{emoji:4967477144973214631|📥} جاري تنزيل المقطع التالي..."
 stream_autoplay_next: "{emoji:🔁} التشغيل التلقائي: <b>{title}</b>"
 stream_download_fail: "{emoji:❌} فشل التنزيل.\nالخطأ: <code>{error}</code>"
 download_progress: |
-  {emoji:📥} جاري تنزيل أغنيتك...
+  {emoji:4967477144973214631|📥} جاري تنزيل أغنيتك...
 
   <b>التقدم:</b> {percentage}%
   <b>السرعة:</b> {speed}
@@ -735,7 +786,15 @@ stream_now_playing: |
 
   <b>▫ المقطع:</b> <a href="{url}">{title}</a>
   <b>▫ المدة:</b> {duration}
-  <b>▫ طلب بواسطة:</b> {by}
+  <b>▫ بواسطة:</b> {by}
+
+stream_now_playing_rich: |
+  <h3>{emoji:🎵} جاري التشغيل الآن</h3>
+  <aside><b><a href="{url}">{title}</a></b></aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:⏱️} المدة</b></td><td><code>{duration}</code></td></tr>
+  <tr><td><b>{emoji:5321186573885119857|🎧} بواسطة</b></td><td>{by}</td></tr>
+  </table>
 
 # 👑 Sudo / Owner Join Messages
 
@@ -771,6 +830,29 @@ voicechat_ended: "<b>{emoji:⚠️} انتهت مكالمة الفيديو</b>\n
 voicechat_started: "<b>{emoji:♻️} بدأت المحادثة الصوتية!</b>\n\n<i>استخدم /play [اسم الأغنية] لتشغيل الموسيقى.</i>"
 
 # Commands help
+help_autoplay: |
+  <h3>{emoji:🔁} التشغيل التلقائي</h3>
+  <p><i>استمر في تشغيل المقاطع المقترحة تلقائياً عند انتهاء قائمة الانتظار.</i></p>
+  <table bordered striped compact>
+  <tr><th>الأمر</th><th>الوصف</th></tr>
+  <tr><td><code>/autoplay</code></td><td>افتح لوحة التشغيل التلقائي لتفعيل أو تعطيل الاقتراحات للجلسة الحالية.</td></tr>
+  <tr><td><code>/cautoplay</code></td><td>تبديل التشغيل التلقائي للمحادثة الصوتية في القناة المرتبطة.</td></tr>
+  </table>
+  <footer>استخدم <code>/help autoplay</code> للحصول على التفاصيل الكاملة.</footer>
+
+help_playlist: |
+  <h3>{emoji:🎵} أوامر قوائم التشغيل</h3>
+  <p><i>أنشئ وأدر حتى 5 قوائم تشغيل شخصية (35 مقطعاً لكل قائمة).</i></p>
+  <table bordered striped compact>
+  <tr><th>الأمر</th><th>الوصف</th></tr>
+  <tr><td><code>/playlist</code></td><td>اعرض قوائم التشغيل الخاصة بك أو تفاصيل قائمة محددة.</td></tr>
+  <tr><td><code>/createplaylist</code></td><td>أنشئ قائمة تشغيل جديدة باسم محدد.</td></tr>
+  <tr><td><code>/addplaylist</code></td><td>أضف أغنية/رابطاً أو احفظ المقطع الحالي.</td></tr>
+  <tr><td><code>/delplaylist</code></td><td>أزل مقاطع أو احذف قائمة تشغيل بشكل تفاعلي.</td></tr>
+  <tr><td><code>/play pl_...</code></td><td>شغّل قائمة محفوظة (مثل <code>/play pl_favorites</code> أو المعرّف؛ يدعم <code>/vplay</code> و<code>/fplay</code> و<code>/cplay</code>).</td></tr>
+  </table>
+  <footer>استخدم <code>/help &lt;command&gt;</code> للحصول على تفاصيل حول أي أمر.</footer>
+
 help_owner: |
   <h3>{emoji:👑} أوامر المالك</h3>
   <p><i>إدارة عامة للبوت مخصصة للمالك فقط.</i></p>
@@ -788,7 +870,7 @@ help_owner: |
   <tr><td><code>/restart</code></td><td>أعد تشغيل البوت.</td></tr>
   <tr><td><code>/sh</code></td><td>نفّذ أمر قشرة (Shell) على الخادم.</td></tr>
   </table>
-  <footer>استخدم /help &lt;command&gt; للحصول على تفاصيل حول أي أمر.</footer>
+  <footer>استخدم <code>/help &lt;command&gt;</code> للحصول على تفاصيل حول أي أمر.</footer>
 
 help_sudo: |
   <h3>{emoji:⚡} أوامر المساعدين</h3>
@@ -800,15 +882,18 @@ help_sudo: |
   <tr><td><code>/logs</code></td><td>نزّل ملف السجل الحالي.</td></tr>
   <tr><td><code>/json</code></td><td>اعرض بنية JSON الخام لرسالة تم الرد عليها.</td></tr>
   <tr><td><code>/autoleave</code></td><td>غادر الدردشات غير النشطة تلقائياً.</td></tr>
+  <tr><td><code>/autoend</code></td><td>أوقف التشغيل تلقائياً بعد 120 ثانية عند عدم وجود مستمعين.</td></tr>
+  <tr><td><code>/automute</code></td><td>أوقف التشغيل تلقائياً إذا بقي المساعد مكتوماً لمدة 5 دقائق.</td></tr>
   <tr><td><code>/logger</code></td><td>سجّل نشاط البوت في قناة السجل.</td></tr>
   </table>
-  <footer>استخدم /help &lt;command&gt; للحصول على تفاصيل حول أي أمر.</footer>
+  <footer>استخدم <code>/help &lt;command&gt;</code> للحصول على تفاصيل حول أي أمر.</footer>
 
 help_admin: |
   <h3>{emoji:🛠} أوامر المشرفين</h3>
   <p><i>تحكم كامل في التشغيل والإعدادات لمشرفي الدردشة والمستخدمين المصرّح لهم.</i></p>
 
-  <p><b>🎵 التشغيل</b></p>
+  <details open>
+  <summary><b>{emoji:🎵} التشغيل</b></summary>
   <table bordered striped compact>
   <tr><th>الأمر</th><th>الوصف</th></tr>
   <tr><td><code>/play</code></td><td>شغّل أغنية من بحث أو رابط أو ملف تم الرد عليه.</td></tr>
@@ -823,8 +908,10 @@ help_admin: |
   <tr><td><code>/mute</code></td><td>اكتم صوت المساعد في المحادثة الصوتية.</td></tr>
   <tr><td><code>/unmute</code></td><td>ألغِ كتم صوت المساعد في المحادثة الصوتية.</td></tr>
   </table>
+  </details>
 
-  <p><b>📜 قائمة الانتظار</b></p>
+  <details>
+  <summary><b>{emoji:5321451272719572916|📜} قائمة الانتظار</b></summary>
   <table bordered striped compact>
   <tr><th>الأمر</th><th>الوصف</th></tr>
   <tr><td><code>/queue</code></td><td>اعرض جميع المقاطع المنتظرة.</td></tr>
@@ -836,16 +923,20 @@ help_admin: |
   <tr><td><code>/loop</code></td><td>كرّر المقطع الحالي من 0 إلى 10 مرات.</td></tr>
   <tr><td><code>/jump</code></td><td>انتقل مباشرة إلى موضع مختار في المقطع.</td></tr>
   </table>
+  </details>
 
-  <p><b>⏩ التقديم والإرجاع والسرعة</b></p>
+  <details>
+  <summary><b>{emoji:▶️} التقديم والإرجاع والسرعة</b></summary>
   <table bordered striped compact>
   <tr><th>الأمر</th><th>الوصف</th></tr>
   <tr><td><code>/seek</code></td><td>تقدّم بعدد الثواني المحدد.</td></tr>
   <tr><td><code>/seekback</code></td><td>أرجع للخلف بعدد الثواني المحدد.</td></tr>
   <tr><td><code>/speed</code></td><td>غيّر سرعة التشغيل (0.5x–4.0x).</td></tr>
   </table>
+  </details>
 
-  <p><b>⚙️ الإعدادات والوصول</b></p>
+  <details>
+  <summary><b>{emoji:⚙️} الإعدادات والوصول</b></summary>
   <table bordered striped compact>
   <tr><th>الأمر</th><th>الوصف</th></tr>
   <tr><td><code>/settings</code></td><td>افتح لوحة الإعدادات التفاعلية.</td></tr>
@@ -860,7 +951,22 @@ help_admin: |
   <tr><td><code>/delauth</code></td><td>أزل تصريح مستخدم.</td></tr>
   <tr><td><code>/reload</code></td><td>حدّث ذاكرة المشرفين وحالة المحادثة الصوتية.</td></tr>
   </table>
-  <footer>صيغ القناة (مثل /cpause و/cskip) تعمل على المحادثة الصوتية للقناة المرتبطة.</footer>
+  </details>
+
+  <details>
+  <summary><b>{emoji:📢} تشغيل القناة</b></summary>
+  <p><i>اربط قناة بهذه المجموعة ليتمكن المشرفون من تشغيل وإدارة الموسيقى في المحادثة الصوتية للقناة مباشرة من هنا.</i></p>
+  <table bordered striped compact>
+  <tr><th>الأمر</th><th>الوصف</th></tr>
+  <tr><td><code>/channelplay</code></td><td>اربط قناة (مرّر <code>@username</code> أو معرّف القناة أو <code>disable</code> لإلغاء الربط).</td></tr>
+  <tr><td><code>/cplay</code></td><td>شغّل أغنية أو قائمة تشغيل في المحادثة الصوتية للقناة المرتبطة.</td></tr>
+  <tr><td><code>/cfplay</code></td><td>فرض تشغيل مقطع فوراً في القناة المرتبطة.</td></tr>
+  <tr><td><code>/vcplay</code></td><td>تشغيل فيديو بالصوت في المحادثة الصوتية للقناة المرتبطة.</td></tr>
+  </table>
+  <p><b>التحكم:</b> أضف حرف <code>c</code> قبل أي أمر تشغيل أو انتظار — مثل <code>/cpause</code> و<code>/cresume</code> و<code>/cskip</code> و<code>/cstop</code> و<code>/cmute</code> و<code>/cunmute</code> و<code>/cqueue</code> و<code>/cseek</code> و<code>/cspeed</code> و<code>/cloop</code>.</p>
+  <p><i>المتطلبات: يجب أن يكون البوت والمساعد مشرفين في القناة المستهدفة.</i></p>
+  </details>
+  <footer>اضغط على أي أمر أعلاه لعرض تفاصيل الاستخدام الكاملة.</footer>
 
 help_public: |
   <h3>{emoji:🌍} الأوامر العامة</h3>
@@ -879,6 +985,43 @@ help_public: |
   <tr><td><code>/help</code></td><td>افتح قائمة المساعدة هذه.</td></tr>
   <tr><td><code>/start</code></td><td>ابدأ البوت في محادثة خاصة.</td></tr>
   </table>
-  <footer>استخدم /help &lt;command&gt; للحصول على تفاصيل حول أي أمر.</footer>
+  <footer>استخدم <code>/help &lt;command&gt;</code> للحصول على تفاصيل حول أي أمر.</footer>
 cleanmode_title: "{emoji:🧹} وضع التنظيف"
 cleanmode_desc: "عند التفعيل، يتم حذف رسائل الخدمة وأوامر البوت تلقائياً بعد تأخير قصير."
+
+# Playlist module
+inline_ready_to_play: "<h3>{emoji:🎵} جاهز للتشغيل</h3>\n<aside>اضغط على <b>تشغيل الآن</b> أدناه لبث هذا المقطع في المحادثة الصوتية.</aside>"
+inline_play_owner_only: "⚠️ المستخدم الذي شارك هذا المقطع فقط يمكنه الضغط على تشغيل."
+inline_starting_playback: "▶️ جاري بدء التشغيل..."
+inline_close_denied: "⚠️ المرسل أو مشرف الدردشة فقط يمكنه إغلاق هذا."
+playlist_not_found: "<h3>❌ لم يتم العثور على قائمة التشغيل</h3>\n<aside>تحقق من معرّف القائمة عبر <code>/playlist</code>.</aside>"
+playlist_fetch_fail: "❌ فشل جلب قوائم التشغيل."
+playlist_create_usage: "<b>الاستخدام:</b> <code>/createplaylist &lt;الاسم&gt;</code>"
+playlist_limit_reached: "⚠️ يمكنك إنشاء <b>{max}</b> قوائم تشغيل كحد أقصى."
+playlist_create_fail: "❌ فشل إنشاء قائمة التشغيل."
+playlist_created: "<h3>🎵 تم إنشاء قائمة التشغيل</h3>\n<aside><b>{name}</b><br>المعرّف: <code>{id}</code></aside>\n<footer>استخدم <code>/addplaylist {id} &lt;أغنية&gt;</code> لإضافة مقاطع.</footer>"
+playlist_add_usage: "<b>الاستخدام:</b> <code>/addplaylist [pl_id] &lt;أغنية أو رابط&gt;</code>\n<i>أو استخدم <code>/addplaylist</code> أثناء تشغيل مقطع في المحادثة الصوتية.</i>"
+playlist_no_tracks_found: "❌ لم يتم العثور على مقاطع قابلة للتشغيل لهذا البحث أو الرابط."
+playlist_full: "⚠️ قائمة التشغيل \"{name}\" ممتلئة (الحد الأقصى {max} مقاطع)."
+playlist_unsupported_source: "⚠️ لا يمكن حفظ وسائط تيليجرام أو روابط البث المباشر في قوائم التشغيل."
+playlist_already_in: "ℹ️ موجود بالفعل في قائمة التشغيل \"{name}\"."
+playlist_add_fail: "❌ تعذر إضافة المقاطع إلى قائمة التشغيل."
+playlist_limit_note: "\n<i>(توقفت الإضافة عند حد {max} مقطعاً.)</i>"
+playlist_tracks_added: "تمت إضافة <b>{count} مقاطع</b>"
+playlist_saved: "<h3>✅ تم الحفظ في قائمة التشغيل</h3>\n<aside>{item}<br>القائمة: <b>{name}</b> (<code>{id}</code>){note}</aside>"
+playlist_saved_cb: "✅ تمت إضافة \"{title}\" إلى \"{name}\"!"
+playlist_owner_only: "⚠️ مالك قائمة التشغيل فقط يمكنه استخدام هذا الزر."
+playlist_deleted_cb: "🗑️ تم حذف قائمة التشغيل."
+playlist_delete_fail_cb: "❌ فشل حذف قائمة التشغيل."
+playlist_not_found_cb: "❌ لم يتم العثور على قائمة التشغيل."
+playlist_track_not_found_cb: "ℹ️ تمت إزالة المقطع بالفعل."
+playlist_track_remove_fail_cb: "❌ فشل إزالة المقطع."
+playlist_track_removed_cb: "🗑️ تمت إزالة المقطع."
+playlist_list: "<h3>🎵 قوائم التشغيل الخاصة بك</h3>\n<table bordered striped compact>\n<tr><th>الاسم</th><th>المقاطع</th><th>المعرّف</th></tr>\n{rows}</table>\n<footer>{count} / {max} قوائم تشغيل مستخدمة</footer>"
+playlist_list_empty: "<h3>🎵 قوائم التشغيل الخاصة بك</h3>\n<aside>لم تقم بإنشاء أي قوائم تشغيل بعد.</aside>\n<footer>استخدم <code>/createplaylist &lt;الاسم&gt;</code> أو <code>/addplaylist &lt;أغنية&gt;</code>.</footer>"
+playlist_view_tracks_hdr: "<summary><b>📜 المقاطع</b></summary>"
+playlist_view_empty: "<footer>قائمة فارغة. استخدم <code>/addplaylist {id} &lt;أغنية&gt;</code></footer>"
+playlist_btn_delete_all: "🗑️ حذف القائمة بالكامل"
+playlist_btn_confirm_delete: "✅ تأكيد الحذف"
+playlist_btn_cancel: "⬅️ إلغاء"
+playlist_delete_confirm: "<h3>⚠️ حذف قائمة التشغيل؟</h3>\n<aside>هل أنت متأكد من حذف <b>{name}</b> (<code>{id}</code>) التي تحتوي على <b>{count}</b> مقاطع؟</aside>"

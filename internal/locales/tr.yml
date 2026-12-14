@@ -18,15 +18,18 @@ START_HELP_BTN: "{emoji:❓} Yardım ve Komutlar"
 
 UPDATES_BTN: "{emoji:📢} Güncellemeler"
 SUPPORT_BTN: "{emoji:💬} Destek"
-SOURCE_BTN: "{emoji:🔗} Kaynak Kodu"
+SOURCE_BTN: "{emoji:5280942781861208168|🔗} Kaynak Kodu"
 
 HELP_ADMINS_BTN: "{emoji:🛠} Yöneticiler"
 HELP_PUBLIC_BTN: "{emoji:🌍} Genel"
 HELP_OWNER_BTN: "{emoji:👑} Sahip"
 
 HELP_SUDOERS_BTN: "{emoji:⚡} Sudo Kullanıcılar"
+HELP_AUTOPLAY_BTN: "{emoji:6208240742352031210|🔁} Otomatik Oynatma"
+HELP_PLAYLIST_BTN: "{emoji:🎵} Çalma Listeleri"
 
 BACK_BTN: "{emoji:⬅️} Geri"
+PLAY_NOW_BTN: "{emoji:▶️} Şimdi Oynat"
 
 # basically this string used in /command [bool]
 
@@ -43,12 +46,11 @@ adminmode_invalid: "{emoji:⚠️} Geçersiz mod. Şunları kullan: <code>admin<
 
 # 🚫 Assistant Restricted / Banned
 assistant_restricted_warning: |
-  {emoji:⚠️} <b>Asistan Kısıtlandı</b>
+  <b>{emoji:🚫} Asistan Kısıtlandı</b>
 
-  {assistant} asistanı (ID: <code>{id}</code>) bu sohbette <b>yasaklandı</b> veya kısıtlandı.
-  Bu durum devam ederken müzik çalamam, sırayı yönetemem veya parçaları temizleyemem.
+  {assistant} (ID: <code>{id}</code>) bu sohbetten <b>yasaklandı</b> veya <b>çıkarıldı</b>, bu yüzden müzik oynatılamıyor.
 
-  <i>Tüm müzik özelliklerini geri yüklemek için asistanın yasağını kaldır {emoji:🎵}</i>
+  <i>{emoji:✅} Oynatmayı geri yüklemek için asistanın yasağını kaldırın veya /reload kullanın.</i>
 
 # 🧩 Common auth messages
 auth_no_user: "{emoji:⚠️} Lütfen bir kullanıcı belirt — şunu kullan:\n{cmd} [kullanıcı_id] veya bir kullanıcının mesajını yanıtla."
@@ -117,16 +119,26 @@ blacklist_list_users: "{emoji:👤} <b>Kullanıcılar:</b>"
 
 # 🎧 CPlay (Channel Play)
 
-cplay_id_not_set: "{emoji:⚠️} Kanal oynatma (cplay) ID'si ayarlanmamış.\nAyarlamak için <code>/setcplay &lt;sohbet_id&gt;</code> komutunu kullan."
-cplay_usage: "<b>Kullanım:</b> <code>/setcplay &lt;kanal_id | @kullanıcı_adı | linked | off&gt;</code>"
-cplay_resolve_peer_fail: "<b>Kanal çözülemedi:</b> Kanal detayları alınamadı. Bu kanala erişimim olduğundan emin ol."
-cplay_invalid_target: "<b>Geçersiz Hedef:</b> Sağlanan ID geçerli bir kanal değil."
-cplay_channel_not_accessible: "<b>Kanala Erişilemiyor:</b> Kanal bilgileri alınamadı. Lütfen hedef kanalda yönetici olduğumdan emin ol."
-cplay_bot_invite_permission_missing: "{emoji:⚠️} <b>Eksik İzin:</b> Hedef kanalda yöneticiyim ancak <code>Kullanıcı Davet Et</code> izni kapalı. Lütfen açıp tekrar deneyin."
-cplay_channel_not_linked: "{emoji:⚠️} <b>Bağlı kanal bulunamadı:</b> Bu sohbet herhangi bir kanal/gruba bağlı değil."
-cplay_save_error: "<b>Hata:</b> Kanal oynatma ayarları kaydedilemedi."
-cplay_disabled: "{emoji:✅} <b>Kanal Oynatma devre dışı bırakıldı.</b> Bu sohbet için kanal oynatma komutları (örn. <code>/cplay</code>, <code>/cskip</code>) artık kapalı."
-cplay_enabled: "{emoji:✅} <b>Kanal Oynatma etkinleştirildi.</b> Tüm kanal oynatma komutları (örn. <code>/cplay</code>, <code>/cskip</code>) artık <code>{channel_id}</code> kanalında çalışacak."
+cplay_id_not_set: "{emoji:⚠️} <b>Kanal Oynatma ayarlı değil.</b>\n\nBir kanal bağlamak için <code>/setcplay &lt;channel_id | @username | linked&gt;</code> kullanın."
+cplay_usage: |
+  <h3>{emoji:📢} Kanal Oynatma</h3>
+  <aside>Doğrudan bu gruptan bir kanalın sesli sohbetinde müzik çalmak ve kontrol etmek için kanal bağlayın.</aside>
+  <table bordered striped compact>
+  <tr><td><code>/setcplay @username</code></td><td>Herkese açık kanal kullanıcı adıyla bağla</td></tr>
+  <tr><td><code>/setcplay &lt;id&gt;</code></td><td>Kanal ID'si (<code>-100...</code>) ile bağla</td></tr>
+  <tr><td><code>/setcplay linked</code></td><td>Bu grubun bağlı kanalını otomatik seç</td></tr>
+  <tr><td><code>/setcplay off</code></td><td>Bağlantıyı kes ve devre dışı bırak</td></tr>
+  </table>
+  <footer>Bot hedef kanalda yönetici olmalıdır.</footer>
+cplay_status_linked: "{emoji:📢} <b>Kanal Oynatma Etkin</b>\n\n<i>Şu anda <b>{channel}</b> (<code>{channel_id}</code>) kanalına bağlı.</i>\n\n• <code>/cplay &lt;şarkı&gt;</code> — Bağlı kanalda çal\n• <code>/setcplay off</code> — Kanal bağlantısını kes"
+cplay_resolve_peer_fail: "{emoji:❌} <b>Kanal Çözülemedi</b>\n\n<i>Kanal detayları alınamadı. Bu sohbete erişimim olduğundan emin olun.</i>"
+cplay_invalid_target: "{emoji:⚠️} <b>Geçersiz Hedef</b>\n\n<i>Sağlanan hedef geçerli bir kanal veya süpergrup değil.</i>"
+cplay_channel_not_accessible: "{emoji:🚫} <b>Kanala Erişilemiyor</b>\n\n<i>Kanal bilgileri alınamadı. Hedef kanalda <b>yönetici</b> olduğumdan emin olun.</i>"
+cplay_bot_invite_permission_missing: "{emoji:⚠️} <b>Eksik İzin</b>\n\n<i>Hedef kanalda yöneticiyim ancak <b>Kullanıcı Davet Et</b> izni kapalı.</i>\n\n<code>Kullanıcı Davet Et</code> iznini açıp tekrar deneyin."
+cplay_channel_not_linked: "{emoji:⚠️} <b>Bağlı Kanal Bulunamadı</b>\n\n<i>Bu grubun Telegram ayarlarında bağlı bir kanalı yok.</i>\n\n<code>/setcplay @username</code> kullanın veya kanal ID'sini doğrudan girin."
+cplay_save_error: "{emoji:❌} <b>Kaydetme Başarısız</b>\n\n<i>Kanal oynatma ayarları kaydedilemedi. Lütfen tekrar deneyin.</i>"
+cplay_disabled: "{emoji:⏹️} <b>Kanal Oynatma Devre Dışı</b>\n\n<i>Bağlı kanalın bu grupla bağlantısı kesildi.</i>\n\nİstediğiniz zaman yeniden bağlamak için <code>/setcplay &lt;hedef&gt;</code> kullanın."
+cplay_enabled: "{emoji:✅} <b>Kanal Oynatma Bağlandı</b>\n\n<i><b>{channel}</b> (<code>{channel_id}</code>) kanalına bağlanıldı.</i>\n\nYayın için <code>/cplay &lt;şarkı&gt;</code>, kontrol için <code>/cskip</code> / <code>/cstop</code> kullanın."
 
 # Callback handler messages
 invalid_request: "⚠️ Geçersiz istek."
@@ -143,17 +155,19 @@ cb_pause_message: |
   <b>▫ Konum:</b> {position} / {duration}
   <b>▫ Duraklatan:</b> {user}
 
+cb_pause_message_rich: |
+  <h3>{emoji:⏸️} Parça Duraklatıldı</h3>
+  <aside><b><a href="{url}">{title}</a></b></aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:⏱️} Konum</b></td><td><code>{position} / {duration}</code></td></tr>
+  <tr><td><b>{emoji:👤} Duraklatan</b></td><td>{user}</td></tr>
+  </table>
+
 # Resume callback
 cb_already_playing: "ℹ️ Parça zaten çalıyor."
 cb_resume_failed: "❌ Oynatma devam ettirilemedi."
 cb_pause_failed: "❌ Oynatma duraklatılamadı."
 cb_resume_success: "▶️ {position} konumunda devam ediliyor."
-cb_resume_message: |
-  <b>{emoji:🎵} Şimdi Çalıyor:</b>
-
-  <b>▫ Parça:</b> <a href="{url}">{title}</a>
-  <b>▫ Süre:</b> {duration}
-  <b>▫ Devam Ettiren:</b> {user}
 
 # Replay status (loop replay)
 cb_replaying: "{emoji:🔁} <b>Mevcut parça yeniden oynatılıyor...</b>"
@@ -166,7 +180,6 @@ cb_skip_queue_empty: "⏹️ Oynatma durduruldu — sıra boş."
 cb_skip_download_failed: "❌ Sonraki parça indirilemedi."
 cb_skip_play_failed: "❌ Sonraki parça oynatılamadı."
 cb_skip_success: "⏭️ Parça atlandı."
-cb_skip_edited: "{emoji:⏭️} {user} tarafından atlandı."
 
 # Stop callback
 cb_stop_success: "⏹️ Oynatma durduruldu."
@@ -179,12 +192,14 @@ cb_mute_message: |
   <b>▫ Parça:</b> <a href="{url}">{title}</a>
   <b>▫ Sessize Alan:</b> {user}
 
-cb_unmute_success: "🔊 Ses açıldı."
-cb_unmute_message: |
-  <b>{emoji:🔊} Oynatmanın Sesi Açıldı</b>
+cb_mute_message_rich: |
+  <h3>{emoji:🔇} Oynatma Sessize Alındı</h3>
+  <aside><b><a href="{url}">{title}</a></b></aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:👤} Sessize Alan</b></td><td>{user}</td></tr>
+  </table>
 
-  <b>▫ Parça:</b> <a href="{url}">{title}</a>
-  <b>▫ Sesi Açan:</b> {user}
+cb_unmute_success: "🔊 Ses açıldı."
 
 cb_already_muted: "🔇 Parça zaten sessize alınmış."
 cb_already_unmuted: "🔊 Parçanın sesi açık."
@@ -211,8 +226,17 @@ autoleave_fetch_fail: "{emoji:⚠️} <b>Otomatik Ayrılma (AutoLeave) durumu al
 autoleave_title: "{emoji:🏃‍♂️} Otomatik Ayrılma Kontrolü"
 autoleave_desc: "Etkinleştirildiğinde asistan, her 10 dakikada bir etkin olmayan veya gereksiz sohbetlerden otomatik olarak ayrılır."
 autoleave_update_fail: "{emoji:⚠️} <b>Otomatik Ayrılma durumu güncellenemedi.</b>"
+autoend_fetch_fail: "{emoji:⚠️} <b>Otomatik Bitirme (AutoEnd) durumu alınamadı.</b>"
+autoend_title: "{emoji:⏹️} Otomatik Bitirme Kontrolü"
+autoend_desc: "Etkinleştirildiğinde, sesli sohbette kimse dinlemiyorsa oynatma 120 saniye sonra otomatik olarak durur."
+autoend_update_fail: "{emoji:⚠️} <b>Otomatik Bitirme durumu güncellenemedi.</b>"
+autoend_stopped: "{emoji:⏹️} <b>Oynatma Durduruldu</b>\n\n<i>Sesli sohbette 2 dakika boyunca kimse dinlemediği için oynatma durduruldu ve sıra temizlendi.</i>\n\nYeniden dinlemek için istediğiniz zaman <code>/play &lt;şarkı&gt;</code> kullanın."
+automute_fetch_fail: "{emoji:⚠️} <b>Otomatik Susturma (AutoMute) durumu alınamadı.</b>"
+automute_title: "{emoji:🔇} Otomatik Susturma Koruması"
+automute_desc: "Etkinleştirildiğinde, asistan sesli sohbette susturulursa oynatma duraklatılır, susturma kaldırılınca devam eder ve 5 dakikadan uzun sürerse durdurulur."
+automute_update_fail: "{emoji:⚠️} <b>Otomatik Susturma durumu güncellenemedi.</b>"
+automute_stopped: "{emoji:⏹️} <b>Oynatma durduruldu</b> — asistan sesli sohbette 5 dakikadan uzun süre susturuldu."
 
-dashboard_status: "{emoji:ℹ️} Durum: <b>{status}</b>"
 dashboard_enabled: "Etkin {emoji:✅}"
 dashboard_disabled: "Devre Dışı {emoji:❌}"
 dashboard_toggled_cb: "✅ Ayar {status} olarak güncellendi."
@@ -225,9 +249,9 @@ clear_no_active: "{emoji:⚠️} <b>Temizlenecek aktif bir oynatma veya sıra yo
 clear_success: "{emoji:✅} Sıra {user} tarafından temizlendi."
 
 err_assistant_banned: |
-  <b>{emoji:🚫} Asistan Kısıtlandı</b>
+  <b>{emoji:🚫} Asistan Yasaklandı</b>
 
-  Müzik çalamıyorum çünkü {user} (Kullanıcı ID: <code>{id}</code>) bu sohbetten <b>yasaklanmış</b> veya <b>çıkarılmış</b>.
+  Müzik çalamıyorum çünkü {user} (Kullanıcı ID: <code>{id}</code>) bu sohbette <b>yasaklı</b>.
 
   <i>{emoji:✅} Zaten yasağını kaldırdın mı? Yenilemek için /reload kullan.</i>
 
@@ -311,8 +335,8 @@ lang_success: "{emoji:✅} Dil başarıyla {lang_name} olarak güncellendi."
 
 logger_title: "{emoji:📝} Kayıt Tutucu"
 logger_desc: "Etkinleştirildiğinde, bot oynatma etkinliğini ve olayları kayıt kanalına kaydeder."
-logger_playback_started: "Oynatma Başlatıldı"
-logger_playback_queued: "Oynatma Sıraya Alındı"
+logger_playback_started: "{emoji:▶️} Oynatma Başlatıldı"
+logger_playback_queued: "{emoji:📥} Oynatma Sıraya Alındı"
 
 logger_bot_added: |
   {emoji:🤖} <b>Bot Yeni Gruba Eklendi</b>
@@ -352,7 +376,19 @@ logger_bot_started: |
   <b>ID:</b> {user_id}
   
 
-logger_playback_template: "<b>{emoji:🎧} Parça:</b> <a href=\"{track_url}\">{track}</a>\n<b>{emoji:🔗} Kaynak:</b> {source}\n<b>{emoji:📌} Grup:</b> {group} ({group_id})\n<b>{emoji:👤} İsteyen:</b> {requested_by} (<code>{requested_by_id}</code>)"
+logger_playback_template: |
+  <h3>{header}</h3>
+  <aside>
+  <b>{emoji:🎧} <a href="{track_url}">{track}</a></b><br>
+  <i>{source} · {duration} · {media_type}</i>
+  </aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:📌} Grup</b></td><td>{group}</td></tr>
+  <tr><td><b>{emoji:🆔} Grup Kimliği</b></td><td><code>{group_id}</code></td></tr>
+  <tr><td><b>{emoji:🎧} Oynatan</b></td><td>{requested_by}</td></tr>
+  <tr><td><b>{emoji:🪪} Kullanıcı Kimliği</b></td><td><code>{requested_by_id}</code></td></tr>
+  </table>
+  <footer>{time}</footer>
 
 loop_usage: "{emoji:🔁} <b>Döngü Kontrolü</b>\n\nKullanım: {cmd} [sayı]\n• 0 - Döngüyü devre dışı bırak\n• 1-10 - Döngü sayısı\n\n<i>{count_line}</i>"
 loop_invalid: "{emoji:⚠️} <b>Geçersiz döngü sayısı.</b>\nDevre dışı bırakmak için 0, döngü sayısını ayarlamak için 1-10 arası bir değer kullan."
@@ -412,9 +448,9 @@ nothumb_desc: "Etkinleştirildiğinde, oynatma mesajlarında kapak görseli/kü�
 cmddelete_title: "{emoji:🗑️} Komut Silme"
 cmddelete_desc: "Etkinleştirildiğinde, komut mesajlarını işledikten sonra otomatik olarak sileceğim."
 
-only_admin: "<h4>{emoji:🚫} Erişim Reddedildi</h4>\n<aside>{emoji:🔒} Bu eylem yalnızca <b>sohbet yöneticileri</b> içindir.</aside>\n<p>Yine de <code>/play</code> ile şarkı çalabilir ve müziğin tadını çıkarabilirsin.</p>\n<footer><i>{emoji:💡} Yönetici misin? İzinlerini yenilemek için <code>/reload</code> çalıştır.</i></footer>"
+only_admin: "{emoji:⚠️} Bu işlemi yalnızca sohbet yöneticileri yapabilir. Yöneticiysen <code>/reload</code> çalıştır."
 only_admin_cb: "⚠️ Bu eylemi yalnızca yöneticiler yapabilir."
-only_admin_or_auth: "<h4>{emoji:🚫} Erişim Reddedildi</h4>\n<aside>{emoji:🔒} Bu eylem <b>yönetici</b> veya <b>yetkili kullanıcı</b> hakları gerektirir.</aside>\n<p>Yine de <code>/play</code> ile şarkı çalabilir ve müziğin tadını çıkarabilirsin.</p>"
+only_admin_or_auth: "{emoji:⚠️} Bu işlemi yalnızca yöneticiler veya yetkili kullanıcılar yapabilir."
 only_admin_or_auth_cb: "⚠️ Bu eylemi yalnızca yöneticiler veya yetkili kullanıcılar yapabilir."
 only_supergroup: |
   <h2>⚠️ Süpergrup Gerekli</h2>
@@ -451,11 +487,15 @@ play_single_track_too_long: |
 play_download_failed: "{emoji:❌} İndirme başarısız. Lütfen tekrar deneyin."
 
 play_added_to_queue_single: |
-  <b>{emoji:🎵} Sıraya Eklendi:</b> #{index}
-
-  <b>▫ Parça:</b> <a href="{url}">{title}</a>
-  <b>▫ Süre:</b> {duration}
-  <b>▫ İsteyen:</b> {by}
+  <h3>{emoji:📥} Sıraya Eklendi · #{index}</h3>
+  <aside>
+  <b><a href="{url}">{title}</a></b>
+  </aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:⏱️} Süre</b></td><td><code>{duration}</code></td></tr>
+  <tr><td><b>{emoji:5321186573885119857|🎧} Oynatan</b></td><td>{by}</td></tr>
+  </table>
+  <footer>Listenin tamamını görmek için <code>/queue</code> kullan.</footer>
 
 play_multiple_tracks_too_long_header: "<b>{emoji:⚠️} {count} parça atlandı (maksimum süre {limit_mins} dk):</b>"
 play_multiple_tracks_too_long_item: "— <i>{title}</i>"
@@ -464,13 +504,20 @@ play_all_tracks_skipped: "{emoji:❌} Bulunan tüm parçalar süre sınırı ned
 play_failed: "{emoji:❌} Oynatılamadı\nHata: {error}"
 play_unable: "<b> {emoji:❌} Oynatılamıyor </b>\n\n<i>Lütfen <b>sesli sohbeti yeniden başlat</b>.</i>"
 rtmp_play_unsupported: "{emoji:⚠️} <b>RTMP/canlı yayın sesli sohbetinde çalınamıyor.</b>\n\n<i>Oynatma durduruldu.</i>"
-play_downloading_song: "{emoji:📥} \"{title}\" şarkısı indiriliyor"
+play_downloading_song: "{emoji:4967477144973214631|📥} \"{title}\" şarkısı indiriliyor"
 play_download_canceled: "{emoji:⚠️} İndirme {user} tarafından iptal edildi."
 play_already_in_queue: "{emoji:✅} <b>Parça zaten ekli!</b>\n\n<i>{title}</i> zaten çalıyor veya sırada bekliyor."
 play_already_playing: "{emoji:⚠️} <b>Şu anda bir parça çalıyor.</b>\n\nLütfen bitmesini bekleyin veya önce durdurmak için <code>/stop</code> kullanın."
-play_added_multiple_header: "{emoji:➕} {user} tarafından <b>{count} parça eklendi</b>"
+play_added_multiple: |
+  <h3>{emoji:➕} <b>{count} parça eklendi</b></h3>
+  {queue_hint}
+  <table bordered striped compact>
+  <tr><td><b>{emoji:➕} Eklenen</b></td><td><code>{count}</code></td></tr>
+  <tr><td><b>{emoji:📜} Sıra Boyutu</b></td><td><code>{queue_size}</code></td></tr>
+  <tr><td><b>{emoji:5321186573885119857|🎧} Oynatan</b></td><td>{user}</td></tr>
+  </table>
+  <footer><i>Listenin tamamını görmek için <code>/queue</code> kullan.</i></footer>
 play_queue_limit_hint: "{emoji:⚠️} <i>Sıra sınırına ulaşıldı — bazı parçalar atlandı.</i>"
-play_queue_view_hint: "<i>Listenin tamamını görmek için /queue kullan.</i>"
 
 playmode_title: "{emoji:🎵} Oynatma Modu"
 playmode_desc: "Etkinleştirildiğinde, yalnızca yöneticiler ve yetkili kullanıcılar /play komutunu kullanabilir."
@@ -487,7 +534,8 @@ ping_result: |
   <blockquote>{emoji:⏱️} <b>Çalışma Süresi:</b> <code>{uptime}</code>
   {emoji:💾} <b>RAM:</b> <code>{ram_info}</code>
   {emoji:🖥️} <b>CPU:</b> <code>{cpu_usage}</code>
-  {emoji:💽} <b>Disk:</b> <code>{disk_usage}</code></blockquote>
+  {emoji:💽} <b>Disk:</b> <code>{disk_usage}</code>
+  {emoji:📡} <b>NTgCalls Gecikmesi:</b> <code>{ntg_latency}</code></blockquote>
 
 position_now: |
   <h3>{emoji:⏱️} Oynatma Konumu</h3>
@@ -498,7 +546,7 @@ position_now: |
   {emoji:⏱️} <b>Konum:</b> <code>{position} / {duration}</code><br>
   {emoji:⏳} <b>Kalan:</b> <code>{remaining}</code><br>
   {emoji:⚡} <b>Hız:</b> <code>{speed}x</code><br>
-  {emoji:👤} <b>İsteyen:</b> {requester}
+  {emoji:👤} <b>Oynatan:</b> {requester}
   </blockquote>
 
 queue_limit_reached: "{emoji:⚠️} Sıra sınırına ulaşıldı (maksimum {limit} parça). Sırayı temizlemek için /clear kullan."
@@ -509,6 +557,8 @@ queue_up_next: "{emoji:⏭️} Sıradaki • {count} parça"
 queue_more_button: "{emoji:➕} {count} tane daha göster"
 queue_empty_tail: "{emoji:📭} <i>Sırada başka şarkı yok.</i>"
 queue_empty: "{emoji:⚠️} <b>Sıra zaten boş.</b>"
+queue_already_playing: "ℹ️ Bu parça zaten çalıyor."
+queue_track_not_found: "ℹ️ Parça artık sırada değil."
 
 # 🔄 Reload
 reload_start: "{emoji:⚙️} Yönetici önbelleği, sesli sohbet durumu ve asistan durumu yenileniyor..."
@@ -612,9 +662,12 @@ settings_info_playmode: |
   /play komutunu kimlerin kullanabileceğini kontrol eder. Etkinleştirilirse yalnızca yöneticiler ve yetkili kullanıcılar oynatmayı başlatabilir.
 
 settings_main: |
-  <h2>{emoji:⚙️} Sohbet Ayarları</h2>
-  <p><b>Başlık:</b> {title}<br/><b>ChatID:</b> <code>{id}</code></p>
-  <p>Aşağıdaki butonları kullanarak bot ayarlarını yapılandırın.</p>
+  <h3>{emoji:⚙️} Sohbet Ayarları</h3>
+  <aside>
+  <b>{title}</b><br>
+  <code>{id}</code>
+  </aside>
+  <footer>Ayrıntılar için ayar adına, değiştirmek için değerine dokunun.</footer>
 
 settings_updated: "✅ Ayarlar güncellendi!"
 
@@ -644,11 +697,9 @@ sudo_not_exists: "{emoji:⚠️} {user} kullanıcısı (<code>{id}</code>) bir s
 sudo_remove_fail: "{emoji:❌} Sudo kaldırılamadı: <i>{error}</i>"
 sudo_remove_success: "{emoji:🗑️} {user} (ID: <code>{id}</code>) sudo listesinden çıkarıldı."
 
-sudo_list_fetching: "{emoji:⏳} Sudo listesi getiriliyor..."
 sudo_list_fetch_fail: "{emoji:❌} Sudo kullanıcıları alınamadı: <code>{error}</code>"
-sudo_list_header: "{emoji:👑} <b>Mevcut Sudo Kullanıcıları:</b>"
-sudo_list_owner: "{index}. {user} — <b>Sahip</b>"
-sudo_list_entry: "{index}. {user}"
+sudo_list_owner_hdr: "{emoji:👑} Sahip"
+sudo_list_header: "{emoji:⚡} Sudo Kullanıcıları"
 sudo_list_no_extra: "{emoji:⚠️} Ek sudo kullanıcısı bulunamadı."
 
 seek_no_active: "{emoji:⚠️} <b>Şu anda çalan bir parça yok.</b>"
@@ -720,11 +771,11 @@ start_group: |
   </tg-button-row>
 
 stream_queue_finished: "{emoji:🎵} <b>Sıra Bitti!</b>\n\nÇalacak başka şarkı kalmadı. Daha fazla parça eklemek için /play kullan! {emoji:🎶}"
-stream_downloading_next: "{emoji:📥} Sonraki parçan indiriliyor..."
+stream_downloading_next: "{emoji:4967477144973214631|📥} Sonraki parçan indiriliyor..."
 stream_autoplay_next: "{emoji:🔁} Otomatik Çalma: <b>{title}</b>"
 stream_download_fail: "{emoji:❌} İndirme başarısız.\nHata: <code>{error}</code>"
 download_progress: |
-  {emoji:📥} Parcan indiriliyor...
+  {emoji:4967477144973214631|📥} Parcan indiriliyor...
 
   <b>İlerleme:</b> {percentage}%
   <b>Hız:</b> {speed}
@@ -736,7 +787,15 @@ stream_now_playing: |
 
   <b>▫ Parça:</b> <a href="{url}">{title}</a>
   <b>▫ Süre:</b> {duration}
-  <b>▫ İsteyen:</b> {by}
+  <b>▫ Oynatan:</b> {by}
+
+stream_now_playing_rich: |
+  <h3>{emoji:🎵} Şimdi Çalıyor</h3>
+  <aside><b><a href="{url}">{title}</a></b></aside>
+  <table bordered striped compact>
+  <tr><td><b>{emoji:⏱️} Süre</b></td><td><code>{duration}</code></td></tr>
+  <tr><td><b>{emoji:5321186573885119857|🎧} Oynatan</b></td><td>{by}</td></tr>
+  </table>
 
 # 👑 Sudo / Owner Join Messages
 
@@ -772,6 +831,29 @@ voicechat_ended: "<b>{emoji:⚠️} Görüntülü sohbet sona erdi</b>\n\n<i>{em
 voicechat_started: "<b>{emoji:♻️} Sesli sohbet başladı!</b>\n\n<i>Müzik çalmak için /play [şarkı adı] kullan.</i>"
 
 # Commands help
+help_autoplay: |
+  <h3>{emoji:🔁} Otomatik Oynatma</h3>
+  <p><i>Sıra bittiğinde önerilen parçaları otomatik olarak çalmaya devam edin.</i></p>
+  <table bordered striped compact>
+  <tr><th>Komut</th><th>Açıklama</th></tr>
+  <tr><td><code>/autoplay</code></td><td>Geçerli oturum için önerileri açıp kapatmak üzere kontrol panelini açar.</td></tr>
+  <tr><td><code>/cautoplay</code></td><td>Bağlı kanalın sesli sohbeti için otomatik oynatmayı açıp kapatır.</td></tr>
+  </table>
+  <footer>Ayrıntılı kullanım için <code>/help autoplay</code> kullanın.</footer>
+
+help_playlist: |
+  <h3>{emoji:🎵} Çalma Listesi Komutları</h3>
+  <p><i>En fazla 5 kişisel çalma listesi oluşturun ve yönetin (her biri 35 parça).</i></p>
+  <table bordered striped compact>
+  <tr><th>Komut</th><th>Açıklama</th></tr>
+  <tr><td><code>/playlist</code></td><td>Çalma listelerini listele veya belirli bir listeyi görüntüle.</td></tr>
+  <tr><td><code>/createplaylist</code></td><td>Yeni bir çalma listesi oluştur.</td></tr>
+  <tr><td><code>/addplaylist</code></td><td>Şarkı/URL ekle veya çalan parçayı kaydet.</td></tr>
+  <tr><td><code>/delplaylist</code></td><td>Parça çıkar veya çalma listesini etkileşimli olarak sil.</td></tr>
+  <tr><td><code>/play pl_...</code></td><td>Kayıtlı listeyi oynat (ör. <code>/play pl_favorites</code> veya ID; <code>/vplay</code>, <code>/fplay</code>, <code>/cplay</code> destekler).</td></tr>
+  </table>
+  <footer>Herhangi bir komut hakkında bilgi için <code>/help &lt;command&gt;</code> kullan.</footer>
+
 help_owner: |
   <h3>{emoji:👑} Sahip Komutları</h3>
   <p><i>Yalnızca sahibe ayrılmış, bot geneli yönetim komutları.</i></p>
@@ -789,7 +871,7 @@ help_owner: |
   <tr><td><code>/restart</code></td><td>Bot sürecini yeniden başlat.</td></tr>
   <tr><td><code>/sh</code></td><td>Sunucuda bir kabuk komutu çalıştır.</td></tr>
   </table>
-  <footer>Herhangi bir komut hakkında bilgi için /help &lt;command&gt; kullan.</footer>
+  <footer>Herhangi bir komut hakkında bilgi için <code>/help &lt;command&gt;</code> kullan.</footer>
 
 help_sudo: |
   <h3>{emoji:⚡} Sudo Komutları</h3>
@@ -801,15 +883,18 @@ help_sudo: |
   <tr><td><code>/logs</code></td><td>Geçerli günlük dosyasını indir.</td></tr>
   <tr><td><code>/json</code></td><td>Yanıtlanan bir mesajın ham JSON'unu göster.</td></tr>
   <tr><td><code>/autoleave</code></td><td>Etkin olmayan sohbetlerden otomatik ayrıl.</td></tr>
+  <tr><td><code>/autoend</code></td><td>Kimse dinlemiyorsa oynatmayı 120 saniye sonra otomatik durdur.</td></tr>
+  <tr><td><code>/automute</code></td><td>Asistan 5 dakika susturulursa oynatmayı otomatik durdur.</td></tr>
   <tr><td><code>/logger</code></td><td>Bot etkinliğini günlük kanalına kaydet.</td></tr>
   </table>
-  <footer>Herhangi bir komut hakkında bilgi için /help &lt;command&gt; kullan.</footer>
+  <footer>Herhangi bir komut hakkında bilgi için <code>/help &lt;command&gt;</code> kullan.</footer>
 
 help_admin: |
   <h3>{emoji:🛠} Yönetici Komutları</h3>
   <p><i>Sohbet yöneticileri ve yetkili kullanıcılar için tam oynatma ve yapılandırma kontrolü.</i></p>
 
-  <p><b>🎵 Oynatma</b></p>
+  <details open>
+  <summary><b>{emoji:🎵} Oynatma</b></summary>
   <table bordered striped compact>
   <tr><th>Komut</th><th>Açıklama</th></tr>
   <tr><td><code>/play</code></td><td>Arama, bağlantı veya yanıtlanan dosyadan şarkı çal.</td></tr>
@@ -824,8 +909,10 @@ help_admin: |
   <tr><td><code>/mute</code></td><td>Sesli sohbette asistanı sessize al.</td></tr>
   <tr><td><code>/unmute</code></td><td>Sesli sohbette asistanın sesini aç.</td></tr>
   </table>
+  </details>
 
-  <p><b>📜 Sıra</b></p>
+  <details>
+  <summary><b>{emoji:5321451272719572916|📜} Sıra</b></summary>
   <table bordered striped compact>
   <tr><th>Komut</th><th>Açıklama</th></tr>
   <tr><td><code>/queue</code></td><td>Bekleyen tüm parçaları göster.</td></tr>
@@ -837,16 +924,20 @@ help_admin: |
   <tr><td><code>/loop</code></td><td>Mevcut parçayı 0–10 kez tekrarla.</td></tr>
   <tr><td><code>/jump</code></td><td>Parçada seçilen konuma doğrudan atla.</td></tr>
   </table>
+  </details>
 
-  <p><b>⏩ Sarma ve Hız</b></p>
+  <details>
+  <summary><b>{emoji:▶️} Sarma ve Hız</b></summary>
   <table bordered striped compact>
   <tr><th>Komut</th><th>Açıklama</th></tr>
   <tr><td><code>/seek</code></td><td>Verilen saniye kadar ileri sar.</td></tr>
   <tr><td><code>/seekback</code></td><td>Verilen saniye kadar geri sar.</td></tr>
   <tr><td><code>/speed</code></td><td>Oynatma hızını değiştir (0.5x–4.0x).</td></tr>
   </table>
+  </details>
 
-  <p><b>⚙️ Ayarlar ve Erişim</b></p>
+  <details>
+  <summary><b>{emoji:⚙️} Ayarlar ve Erişim</b></summary>
   <table bordered striped compact>
   <tr><th>Komut</th><th>Açıklama</th></tr>
   <tr><td><code>/settings</code></td><td>Etkileşimli ayarlar panelini aç.</td></tr>
@@ -861,7 +952,22 @@ help_admin: |
   <tr><td><code>/delauth</code></td><td>Bir kullanıcının yetkisini kaldır.</td></tr>
   <tr><td><code>/reload</code></td><td>Yönetici önbelleğini ve sesli sohbet durumunu yenile.</td></tr>
   </table>
-  <footer>Kanal varyantları (ör. /cpause, /cskip) bağlı kanalın sesli sohbetinde çalışır.</footer>
+  </details>
+
+  <details>
+  <summary><b>{emoji:📢} Kanal Oynatma</b></summary>
+  <p><i>Yöneticilerin bağlı kanalın sesli sohbetinde doğrudan bu gruptan müzik çalıp yönetebilmesi için bir kanal bağlayın.</i></p>
+  <table bordered striped compact>
+  <tr><th>Komut</th><th>Açıklama</th></tr>
+  <tr><td><code>/channelplay</code></td><td>Kanal bağla (<code>@username</code>, kanal ID'si veya bağlantıyı kesmek için <code>disable</code> yaz).</td></tr>
+  <tr><td><code>/cplay</code></td><td>Bağlı kanalın sesli sohbetinde şarkı veya çalma listesi çal.</td></tr>
+  <tr><td><code>/cfplay</code></td><td>Bağlı kanalda bir parçayı sırayı atlayarak hemen çal.</td></tr>
+  <tr><td><code>/vcplay</code></td><td>Bağlı kanalın sesli sohbetinde sesli video oynat.</td></tr>
+  </table>
+  <p><b>Kontroller:</b> Herhangi bir oynatma veya sıra komutunun başına <code>c</code> ekle — örn. <code>/cpause</code>, <code>/cresume</code>, <code>/cskip</code>, <code>/cstop</code>, <code>/cmute</code>, <code>/cunmute</code>, <code>/cqueue</code>, <code>/cseek</code>, <code>/cspeed</code>, <code>/cloop</code>.</p>
+  <p><i>Gereksinim: Hem bot hem de asistan hedef kanalda yönetici olmalıdır.</i></p>
+  </details>
+  <footer>Tam kullanım ayrıntıları için yukarıdaki herhangi bir komuta dokunun.</footer>
 
 help_public: |
   <h3>{emoji:🌍} Genel Komutlar</h3>
@@ -880,6 +986,43 @@ help_public: |
   <tr><td><code>/help</code></td><td>Bu yardım menüsünü aç.</td></tr>
   <tr><td><code>/start</code></td><td>Botu özel sohbette başlat.</td></tr>
   </table>
-  <footer>Herhangi bir komut hakkında bilgi için /help &lt;command&gt; kullan.</footer>
+  <footer>Herhangi bir komut hakkında bilgi için <code>/help &lt;command&gt;</code> kullan.</footer>
 cleanmode_title: "{emoji:🧹} Temiz Mod"
 cleanmode_desc: "Etkinleştirildiğinde, bot hizmet mesajları ve komut mesajları kısa bir gecikmeden sonra otomatik olarak silinir."
+
+# Playlist module
+inline_ready_to_play: "<h3>{emoji:🎵} Oynatmaya Hazır</h3>\n<aside>Bu parçayı sesli sohbette çalmak için aşağıdan <b>Şimdi Oynat</b>'a dokunun.</aside>"
+inline_play_owner_only: "⚠️ Yalnızca bu parçayı paylaşan kullanıcı Oynat'a dokunabilir."
+inline_starting_playback: "▶️ Oynatma başlatılıyor..."
+inline_close_denied: "⚠️ Yalnızca gönderen veya sohbet yöneticisi bunu kapatabilir."
+playlist_not_found: "<h3>❌ Çalma Listesi Bulunamadı</h3>\n<aside>Liste kimliğini <code>/playlist</code> ile kontrol edin.</aside>"
+playlist_fetch_fail: "❌ Çalma listeleri alınamadı."
+playlist_create_usage: "<b>Kullanım:</b> <code>/createplaylist &lt;ad&gt;</code>"
+playlist_limit_reached: "⚠️ En fazla <b>{max}</b> çalma listesi oluşturabilirsiniz."
+playlist_create_fail: "❌ Çalma listesi oluşturulamadı."
+playlist_created: "<h3>🎵 Çalma Listesi Oluşturuldu</h3>\n<aside><b>{name}</b><br>Kimlik: <code>{id}</code></aside>\n<footer>Parça eklemek için <code>/addplaylist {id} &lt;şarkı&gt;</code> kullanın.</footer>"
+playlist_add_usage: "<b>Kullanım:</b> <code>/addplaylist [pl_id] &lt;şarkı veya url&gt;</code>\n<i>Veya sesli sohbette şarkı çalarken <code>/addplaylist</code> yazın.</i>"
+playlist_no_tracks_found: "❌ Bu arama veya bağlantı için oynatılabilir parça bulunamadı."
+playlist_full: "⚠️ \"{name}\" çalma listesi dolu (en fazla {max} parça)."
+playlist_unsupported_source: "⚠️ Telegram medyası ve doğrudan yayın bağlantıları çalma listelerine kaydedilemez."
+playlist_already_in: "ℹ️ \"{name}\" çalma listesinde zaten var."
+playlist_add_fail: "❌ Parça(lar) çalma listesine eklenemedi."
+playlist_limit_note: "\n<i>({max} parça sınırında durduruldu.)</i>"
+playlist_tracks_added: "<b>{count} parça</b> eklendi"
+playlist_saved: "<h3>✅ Çalma Listesine Kaydedildi</h3>\n<aside>{item}<br>Liste: <b>{name}</b> (<code>{id}</code>){note}</aside>"
+playlist_saved_cb: "✅ \"{title}\" \"{name}\" listesine eklendi!"
+playlist_owner_only: "⚠️ Bu butonu yalnızca çalma listesi sahibi kullanabilir."
+playlist_deleted_cb: "🗑️ Çalma listesi silindi."
+playlist_delete_fail_cb: "❌ Çalma listesi silinemedi."
+playlist_not_found_cb: "❌ Çalma listesi bulunamadı."
+playlist_track_not_found_cb: "ℹ️ Parça zaten kaldırılmış."
+playlist_track_remove_fail_cb: "❌ Parça kaldırılamadı."
+playlist_track_removed_cb: "🗑️ Parça kaldırıldı."
+playlist_list: "<h3>🎵 Çalma Listeleriniz</h3>\n<table bordered striped compact>\n<tr><th>Ad</th><th>Parçalar</th><th>Kimlik</th></tr>\n{rows}</table>\n<footer>{count} / {max} çalma listesi kullanılıyor</footer>"
+playlist_list_empty: "<h3>🎵 Çalma Listeleriniz</h3>\n<aside>Henüz hiç çalma listesi oluşturmadınız.</aside>\n<footer><code>/createplaylist &lt;ad&gt;</code> veya <code>/addplaylist &lt;şarkı&gt;</code> kullanın.</footer>"
+playlist_view_tracks_hdr: "<summary><b>📜 Parçalar</b></summary>"
+playlist_view_empty: "<footer>Boş liste. <code>/addplaylist {id} &lt;şarkı&gt;</code> kullanın</footer>"
+playlist_btn_delete_all: "🗑️ Tüm Listeyi Sil"
+playlist_btn_confirm_delete: "✅ Silmeyi Onayla"
+playlist_btn_cancel: "⬅️ İptal"
+playlist_delete_confirm: "<h3>⚠️ Çalma Listesi Silinsin mi?</h3>\n<aside><b>{name}</b> (<code>{id}</code>) listesini <b>{count}</b> parçasıyla silmek istediğinize emin misiniz?</aside>"

@@ -28,9 +28,9 @@ import (
 	td "github.com/AshokShau/gotdbot"
 
 	"yukkimusic/internal/core"
+	state "yukkimusic/internal/core/models"
 	"yukkimusic/internal/database"
 	"yukkimusic/internal/locales"
-	"yukkimusic/internal/platforms"
 	"yukkimusic/internal/utils"
 )
 
@@ -82,7 +82,7 @@ func roomHandle(c *td.Client, u *td.UpdateNewCallbackQuery) error {
 	r, ok := core.Rooms.Get(roomID)
 	if !ok || !r.Active() {
 		u.Answer(c, F(chatID, "room_not_active_cb"), &td.CallbackAnswerOpts{ShowAlert: true})
-		u.EditMessageText(c, F(chatID, "room_no_active"), nil)
+		editCallbackMessage(c, u, F(chatID, "room_no_active"))
 		return nil
 	}
 
@@ -262,6 +262,7 @@ func handlePauseAction(c *td.Client, u *td.UpdateNewCallbackQuery, r *core.Room)
 
 	if r.Paused() {
 		u.Answer(c, F(chatID, "room_already_paused"), &td.CallbackAnswerOpts{ShowAlert: true})
+		applyActionEdit(c, u, r, "paused", "pause_success", core.GetPauseToggle(chatID, r))
 		return nil
 	}
 
@@ -288,6 +289,7 @@ func handleResumeAction(c *td.Client, u *td.UpdateNewCallbackQuery, r *core.Room
 
 	if !r.Paused() {
 		u.Answer(c, F(chatID, "cb_already_playing"), &td.CallbackAnswerOpts{ShowAlert: true})
+		applyActionEdit(c, u, r, "playing", "resume_success", core.GetPauseToggle(chatID, r))
 		return nil
 	}
 
@@ -328,11 +330,9 @@ func handleReplayAction(c *td.Client, u *td.UpdateNewCallbackQuery, r *core.Room
 	r.SetStatusMsg(statusMsg)
 
 	u.Answer(c, F(chatID, "cb_replay_success"), &td.CallbackAnswerOpts{ShowAlert: true})
-	if _, err := u.EditMessageText(c, F(chatID, "cb_replay_edited", locales.Arg{
+	editCallbackMessage(c, u, F(chatID, "cb_replay_edited", locales.Arg{
 		"user": mention(sender, u.SenderUserId),
-	}), &td.EditMessageTextOpts{ParseMode: "HTML"}); err != nil {
-		utils.Log.Errorf("Edit error: %v", err)
-	}
+	}))
 	return nil
 }
 
@@ -341,28 +341,61 @@ func handleSkipAction(c *td.Client, u *td.UpdateNewCallbackQuery, r *core.Room) 
 	sender, _ := c.GetUser(u.SenderUserId)
 	utils.Log.Infof("Callback → skip, chatID=%d", chatID)
 
+	var (
+		autoplayCandidates []*state.Track
+		t                  *state.Track
+	)
 	if r.QueueLen() == 0 {
-		core.Rooms.Delete(r.ChatID)
-		if _, err := u.EditMessageText(c, F(chatID, "skip_stopped", locales.Arg{
-			"user": mention(sender, u.SenderUserId),
-		}), &td.EditMessageTextOpts{ParseMode: "HTML"}); err != nil {
-			utils.Log.Errorf("Edit error: %v", err)
+		autoplayCandidates = pickAutoplayTracks(r, r.Track())
+		if len(autoplayCandidates) == 0 {
+			core.Rooms.Delete(r.ChatID)
+			editCallbackMessage(c, u, F(chatID, "skip_stopped", locales.Arg{
+				"user": mention(sender, u.SenderUserId),
+			}))
+			u.Answer(c, F(chatID, "cb_skip_queue_empty"), &td.CallbackAnswerOpts{ShowAlert: true})
+			return nil
 		}
-		u.Answer(c, F(chatID, "cb_skip_queue_empty"), &td.CallbackAnswerOpts{ShowAlert: true})
-		return nil
 	}
 
 	r.SetLoop(0)
-	t := r.NextTrack()
 
-	statusMsg := cbRespond(c, u, F(chatID, "stream_downloading_next"), nil)
-	if statusMsg == nil {
-		utils.Log.Errorf("Failed to send status message")
+	var (
+		statusMsg *td.Message
+		path      string
+		err       error
+	)
+	if len(autoplayCandidates) > 0 {
+		statusMsg = cbRespond(c, u, autoplayStatusText(chatID, autoplayCandidates[0]), nil)
+		if statusMsg == nil {
+			utils.Log.Errorf("Failed to send status message")
+		}
+		t, path, err = downloadAutoplayTrack(context.Background(), r, autoplayCandidates, statusMsg)
+	} else {
+		t = r.NextTrack()
+		for t != nil {
+			var msg *td.Message
+			path, msg, err = downloadQueuedTrack(r, t, func() *td.Message {
+				if statusMsg != nil {
+					return statusMsg
+				}
+				m := cbRespond(c, u, F(chatID, "stream_downloading_next"), nil)
+				if m == nil {
+					utils.Log.Errorf("Failed to send status message")
+				}
+				return m
+			})
+			if msg != nil {
+				statusMsg = msg
+			}
+			if err == nil || r.QueueLen() == 0 {
+				break
+			}
+			utils.Log.Warnf("[callback.go] Download failed for %s, switching to next: %v", t.URL, err)
+			t = r.NextTrack()
+		}
 	}
-
-	path, err := platforms.Download(context.Background(), t, statusMsg)
 	if err != nil {
-		utils.Log.Errorf("Download failed for %s: %v", t.URL, err)
+		utils.Log.Errorf("Download failed: %v", err)
 		utils.EOR(c, statusMsg, F(chatID, "stream_download_fail", locales.Arg{
 			"error": err.Error(),
 		}), nil)
@@ -384,12 +417,7 @@ func handleSkipAction(c *td.Client, u *td.UpdateNewCallbackQuery, r *core.Room) 
 
 	statusMsg = sendNowPlaying(c, statusMsg, chatID, r, t)
 	r.SetStatusMsg(statusMsg)
-
-	_, err = statusMsg.ReplyText(c, F(chatID, "cb_skip_edited", locales.Arg{
-		"user": mention(sender, u.SenderUserId),
-	}), &td.SendMessageOpts{ParseMode: "HTML"})
-
-	return err
+	return nil
 }
 
 func handleStopAction(c *td.Client, u *td.UpdateNewCallbackQuery, r *core.Room) error {
@@ -400,12 +428,41 @@ func handleStopAction(c *td.Client, u *td.UpdateNewCallbackQuery, r *core.Room) 
 	core.Rooms.Delete(r.ChatID)
 
 	u.Answer(c, F(chatID, "cb_stop_success"), &td.CallbackAnswerOpts{ShowAlert: true})
-	if _, err := u.EditMessageText(c, F(chatID, "stopped", locales.Arg{
+	editCallbackMessage(c, u, F(chatID, "stopped", locales.Arg{
 		"user": mention(sender, u.SenderUserId),
-	}), &td.EditMessageTextOpts{ParseMode: "HTML"}); err != nil {
+	}))
+	return nil
+}
+
+func isRichMessage(msg *td.Message) bool {
+	if msg == nil {
+		return false
+	}
+	_, ok := msg.Content.(*td.MessageRichMessage)
+	return ok
+}
+
+func editCallbackMessage(c *td.Client, u *td.UpdateNewCallbackQuery, text string) {
+	msg, err := u.GetMessage(c)
+	if err != nil || msg == nil {
+		return
+	}
+	switch {
+	case isRichMessage(msg):
+		_, err = msg.EditRichMessageHTML(c, text, nil)
+	case isPhotoMessage(msg):
+		_, err = msg.EditCaption(c, text, &td.EditMessageCaptionOpts{
+			ParseMode: "HTML",
+		})
+	default:
+		_, err = msg.EditText(c, text, &td.EditMessageTextOpts{
+			ParseMode:             "HTML",
+			DisableWebPagePreview: true,
+		})
+	}
+	if err != nil {
 		utils.Log.Errorf("Edit error: %v", err)
 	}
-	return nil
 }
 
 func handleMuteAction(c *td.Client, u *td.UpdateNewCallbackQuery, r *core.Room) error {
@@ -500,44 +557,47 @@ func updatePlaybackMessageFor(c *td.Client, msg *td.Message, userID int64, r *co
 
 	chatID := msg.ChatID()
 	safeTitle := utils.EscapeHTML(utils.ShortTitle(track.Title, 25))
-	sender, _ := c.GetUser(userID)
-	mention := mention(sender, userID)
+	suffix := ""
+	if isRichMessage(msg) {
+		suffix = "_rich"
+		safeTitle = utils.EscapeHTML(track.Title)
+	}
 
 	var msgText string
 	switch state {
 	case "paused":
-		msgText = F(chatID, "cb_pause_message", locales.Arg{
+		sender, _ := c.GetUser(userID)
+		msgText = F(chatID, "cb_pause_message"+suffix, locales.Arg{
 			"url":      track.URL,
 			"title":    safeTitle,
 			"position": utils.FormatDuration(r.Position()),
 			"duration": utils.FormatDuration(track.Duration),
-			"user":     mention,
+			"user":     mention(sender, userID),
 		})
-	case "playing":
-		msgText = F(chatID, "cb_resume_message", locales.Arg{
+	case "muted":
+		sender, _ := c.GetUser(userID)
+		msgText = F(chatID, "cb_mute_message"+suffix, locales.Arg{
+			"url":   track.URL,
+			"title": safeTitle,
+			"user":  mention(sender, userID),
+		})
+	case "playing", "unmuted":
+		msgText = F(chatID, "stream_now_playing"+suffix, locales.Arg{
 			"url":      track.URL,
 			"title":    safeTitle,
 			"duration": utils.FormatDuration(track.Duration),
-			"user":     mention,
-		})
-	case "muted":
-		msgText = F(chatID, "cb_mute_message", locales.Arg{
-			"url":   track.URL,
-			"title": safeTitle,
-			"user":  mention,
-		})
-	case "unmuted":
-		msgText = F(chatID, "cb_unmute_message", locales.Arg{
-			"url":   track.URL,
-			"title": safeTitle,
-			"user":  mention,
+			"by":       track.Requester,
 		})
 	}
 
-	markup := core.GetPlayMarkup(chatID, r, false)
+	markup := core.GetPlayMarkup(chatID, r.ChatID, r.Snapshot(), false)
 
 	var err error
 	switch {
+	case isRichMessage(msg):
+		_, err = msg.EditRichMessageHTML(c, msgText, &td.EditRichTextOpts{
+			ReplyMarkup: markup,
+		})
 	case isPhotoMessage(msg):
 		_, err = msg.EditCaption(c, msgText, &td.EditMessageCaptionOpts{
 			ParseMode:   "HTML",

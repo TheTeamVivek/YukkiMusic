@@ -18,11 +18,14 @@
 package modules
 
 import (
+	"context"
 	"time"
 
 	td "github.com/AshokShau/gotdbot"
 
 	"yukkimusic/internal/core"
+	state "yukkimusic/internal/core/models"
+	"yukkimusic/internal/platforms"
 )
 
 func MonitorRooms() {
@@ -40,9 +43,20 @@ func MonitorRooms() {
 				defer func() { <-sem }()
 
 				snap := r.Snapshot()
-				if !snap.Active() || snap.Playback == core.PlaybackPaused {
+				if !snap.Active() {
 					return
 				}
+				if checkRoomAutoEnd(r) {
+					return
+				}
+				if checkRoomAutoMute(r) {
+					return
+				}
+				if snap.Playback == core.PlaybackPaused {
+					return
+				}
+
+				maybePreDownload(r, snap)
 
 				track := snap.Track
 				statusMsg := r.StatusMsg()
@@ -51,9 +65,13 @@ func MonitorRooms() {
 				}
 
 				text := nowPlayingText(r.ControlChatID, track)
-				markup := core.GetPlayMarkup(r.ControlChatID, r, false)
+				markup := core.GetPlayMarkup(r.ControlChatID, r.ChatID, snap, false)
 
 				switch statusMsg.Content.(type) {
+				case *td.MessageRichMessage:
+					_, _ = statusMsg.EditReplyMarkup(core.Bot, &td.EditMessageReplyMarkupOpts{
+						ReplyMarkup: markup,
+					})
 				case *td.MessagePhoto:
 					_, _ = statusMsg.EditCaption(core.Bot, text, &td.EditMessageCaptionOpts{
 						ParseMode:   td.ParseModeHTML,
@@ -68,5 +86,26 @@ func MonitorRooms() {
 				}
 			}(room)
 		}
+	}
+}
+
+const (
+	preDownloadMinDuration = 60
+	preDownloadLeadSeconds = 15
+)
+
+func maybePreDownload(r *core.Room, snap core.RoomState) {
+	if snap.Track == nil || snap.Track.Duration <= preDownloadMinDuration ||
+		snap.QueueLen == 0 || r.Loop() > 0 || r.Shuffle() {
+		return
+	}
+	remaining := float64(snap.Track.Duration-snap.Position) / r.Speed()
+	if remaining <= 0 || remaining > preDownloadLeadSeconds {
+		return
+	}
+	if q := r.Queue(); len(q) > 0 && q[0] != nil {
+		r.StartPreDownload(q[0], func(ctx context.Context, t *state.Track) (string, error) {
+			return platforms.Download(ctx, t, nil)
+		})
 	}
 }

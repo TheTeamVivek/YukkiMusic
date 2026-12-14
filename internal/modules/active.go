@@ -29,21 +29,21 @@ import (
 )
 
 func init() {
-	helpTexts["/active"] = `<i>Show all active voice chat sessions.</i>
-
-<u>Usage:</u>
-<b>/active</b> or <b>/ac</b> — List active chats
-
-<b>📊 Information Shown:</b>
-• Total active voice chats
-• Playback status (playing/paused/muted)
-• Now playing track and queue size
-
-<b>🔒 Restrictions:</b>
-• <b>Sudo users</b> only
-
-<b>💡 Use Case:</b>
-Monitor bot usage and identify issues.`
+	helpTexts["/active"] = `<aside>Monitor every voice and video chat where the bot is currently streaming audio or video.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/active</code></td><td>List all active voice/video chat sessions</td></tr>
+<tr><td><code>/ac</code></td><td>Short alias for <code>/active</code></td></tr>
+<tr><td><code>/activevc</code></td><td>Alias for <code>/active</code></td></tr>
+<tr><td><code>/activevoice</code></td><td>Alias for <code>/active</code></td></tr>
+</table>
+<h4>📊 What It Shows</h4>
+<ul>
+<li>Total number of live streaming rooms</li>
+<li>Each chat's Telegram ID and current state (Playing Audio/Video, Paused, or Muted)</li>
+<li>Now Playing track title, link, duration, and remaining queue count</li>
+</ul>
+<footer>Sudo users &amp; Owner only.</footer>`
 
 	keys := []string{"/ac", "/activevc", "/activevoice"}
 	for _, k := range keys {
@@ -59,7 +59,7 @@ func activeHandler(c *td.Client, m *td.Message) error {
 
 	// Only truly active sessions are reported: skip destroyed rooms and
 	// rooms that are not actively playing anything.
-	states := make(map[int64]core.State)
+	states := make(map[int64]core.RoomState)
 	for id, r := range core.Rooms.All() {
 		if r == nil {
 			continue
@@ -122,7 +122,7 @@ func activeHandler(c *td.Client, m *td.Message) error {
 	return err
 }
 
-func activeStatusCell(s core.State) string {
+func activeStatusCell(s core.RoomState) string {
 	switch s.Playback {
 	case core.PlaybackMuted:
 		return "<b>🔇 Muted</b>"
@@ -138,7 +138,7 @@ func activeStatusCell(s core.State) string {
 	return "<b>⏹ Idle</b>"
 }
 
-func activeTrackCell(s core.State) string {
+func activeTrackCell(s core.RoomState) string {
 	t := s.Track
 	if t == nil {
 		return "<i>🔇 No song playing.</i>"
@@ -155,7 +155,7 @@ func activeTrackCell(s core.State) string {
 	return fmt.Sprintf("%s <i>(%s)</i>", title, utils.FormatDuration(t.Duration))
 }
 
-func activeQueueCell(s core.State) string {
+func activeQueueCell(s core.RoomState) string {
 	n := s.QueueLen
 	if n == 0 {
 		return "<i>Empty</i>"

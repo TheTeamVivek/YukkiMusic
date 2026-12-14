@@ -24,29 +24,18 @@ import (
 	td "github.com/AshokShau/gotdbot"
 
 	"yukkimusic/internal/core"
+	state "yukkimusic/internal/core/models"
 	"yukkimusic/internal/locales"
-	"yukkimusic/internal/platforms"
 	"yukkimusic/internal/utils"
 )
 
 func init() {
-	helpTexts["/skip"] = `<i>Skip the currently playing track and play the next in queue.</i>
-
-<u>Usage:</u>
-<b>/skip</b> — Skip current track
-
-<b>⚙️ Behavior:</b>
-• Downloads next track in queue
-• Starts playback automatically
-• If queue is empty and loop is 0, stops playback
-
-<b>🔒 Restrictions:</b>
-• Only <b>chat admins</b> or <b>authorized users</b> can use this
-
-<b>⚠️ Notes:</b>
-• Cannot be undone
-• If no tracks in queue, playback stops
-• Loop count affects skip behavior`
+	helpTexts["/skip"] = `<aside>Skip the current song and move straight to the next track in the queue (or autoplay recommendations if enabled).</aside>
+<table bordered striped compact>
+<tr><td><code>/skip</code></td><td>Skip current track</td></tr>
+<tr><td><code>/cskip</code></td><td>Skip in linked channel</td></tr>
+</table>
+<footer>If the queue is empty and autoplay is off, playback stops.</footer>`
 }
 
 func skipHandler(c *td.Client, m *td.Message) error {
@@ -76,7 +65,8 @@ func handleSkip(c *td.Client, m *td.Message, cplay bool) error {
 		return err
 	}
 
-	mention := mention(nil, m.SenderID())
+	sender, _ := m.GetUser(c)
+	mention := mention(sender, m.SenderID())
 	skipCount := 1
 
 	if args := m.Args(); args != "" {
@@ -104,7 +94,7 @@ func handleSkip(c *td.Client, m *td.Message, cplay bool) error {
 		skipCount = parsed + 1
 	}
 
-	if r.QueueLen() == 0 {
+	stopAndReply := func() error {
 		core.Rooms.Delete(r.ChatID)
 		_, err := m.ReplyText(c, F(chatID, "skip_stopped", locales.Arg{
 			"user": mention,
@@ -116,42 +106,55 @@ func handleSkip(c *td.Client, m *td.Message, cplay bool) error {
 
 	for i := 1; i < skipCount; i++ {
 		if r.QueueLen() == 0 {
-			core.Rooms.Delete(r.ChatID)
-			_, err := m.ReplyText(c, F(chatID, "skip_stopped", locales.Arg{
-				"user": mention,
-			}), nil)
-			return err
+			return stopAndReply()
 		}
 		_ = r.NextTrack()
 	}
 
-	if r.QueueLen() == 0 {
-		core.Rooms.Delete(r.ChatID)
-		_, err := m.ReplyText(c, F(chatID, "skip_stopped", locales.Arg{
-			"user": mention,
-		}), nil)
-		return err
-	}
-
-	t := r.NextTrack()
-	if t == nil {
-		core.Rooms.Delete(r.ChatID)
-		_, err := m.ReplyText(c, F(chatID, "skip_stopped", locales.Arg{
-			"user": mention,
-		}), nil)
-		return err
-	}
-
-	statusMsg, err := core.Bot.SendMessage(
-		chatID,
-		F(chatID, "stream_downloading_next"),
-		nil,
+	var (
+		t                  = r.NextTrack()
+		autoplayCandidates []*state.Track
 	)
-	if err != nil {
-		utils.Log.Errorf("[skip.go] err: %v", err)
+	if t == nil {
+		autoplayCandidates = pickAutoplayTracks(r, r.Track())
+		if len(autoplayCandidates) == 0 {
+			return stopAndReply()
+		}
 	}
 
-	path, err := platforms.Download(context.Background(), t, statusMsg)
+	var (
+		statusMsg *td.Message
+		path      string
+	)
+	if len(autoplayCandidates) > 0 {
+		statusMsg, err = core.Bot.SendMessage(chatID, autoplayStatusText(chatID, autoplayCandidates[0]), nil)
+		if err != nil {
+			utils.Log.Errorf("[skip.go] err: %v", err)
+		}
+		t, path, err = downloadAutoplayTrack(context.Background(), r, autoplayCandidates, statusMsg)
+	} else {
+		for t != nil {
+			var msg *td.Message
+			path, msg, err = downloadQueuedTrack(r, t, func() *td.Message {
+				if statusMsg != nil {
+					return statusMsg
+				}
+				m, sendErr := core.Bot.SendMessage(chatID, F(chatID, "stream_downloading_next"), nil)
+				if sendErr != nil {
+					utils.Log.Errorf("[skip.go] err: %v", sendErr)
+				}
+				return m
+			})
+			if msg != nil {
+				statusMsg = msg
+			}
+			if err == nil || r.QueueLen() == 0 {
+				break
+			}
+			utils.Log.Warnf("[skip.go] Download failed for %s, switching to next: %v", t.URL, err)
+			t = r.NextTrack()
+		}
+	}
 	if err != nil {
 		txt := F(chatID, "stream_download_fail", locales.Arg{
 			"error": err.Error(),

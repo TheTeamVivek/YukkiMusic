@@ -104,7 +104,7 @@ func (q *cleanQueue) sweep(now time.Time) {
 			// A failure is final: the message is usually gone already.
 			err := core.Bot.DeleteMessages(chatID, ids[:n], &td.DeleteMessagesOpts{Revoke: true})
 			if err != nil {
-				utils.Log.Debugf("cleanmode delete failed chat=%d err=%v", chatID, err)
+				utils.Log.Errorf("cleanmode delete failed chat=%d count=%d err=%v", chatID, n, err)
 			}
 			ids = ids[n:]
 		}

@@ -96,7 +96,7 @@ func filterAuthUsers(c *td.Client, m *td.Message) bool {
 	if isAdminOrAuth(c, m.ChatID(), m.SenderID()) {
 		return true
 	}
-	if _, err := m.ReplyRichMessageHTML(c, F(m.ChatID(), adminDeniedKey(m.ChatID())), nil); err != nil {
+	if _, err := m.ReplyText(c, F(m.ChatID(), adminDeniedKey(m.ChatID())), nil); err != nil {
 		utils.Log.Error(err.Error())
 	}
 	return false
@@ -166,25 +166,41 @@ func isOwnerOrSudo(userID int64) bool {
 	return err == nil && isSudo
 }
 
-func getEffectiveRoom(chatID int64, cplay bool) (*core.Room, error) {
-	origChatID := chatID
-
-	if cplay {
-		cplayID, err := database.LinkedChannel(chatID)
-		if err != nil || cplayID == 0 {
-			return nil, errors.New(F(chatID, "cplay_id_not_set"))
-		}
-		chatID = cplayID
+func resolveTargetChat(chatID int64, cplay bool) (int64, error) {
+	if !cplay {
+		return chatID, nil
 	}
-	ass, err := core.Assistants.ForChat(chatID)
+	cplayID, err := database.LinkedChannel(chatID)
+	if err != nil || cplayID == 0 {
+		return 0, errors.New(F(chatID, "cplay_id_not_set"))
+	}
+	return cplayID, nil
+}
+
+// createRoom resolves or allocates a Room for starting playback (/play).
+func createRoom(chatID int64, cplay bool) (*core.Room, error) {
+	targetID, err := resolveTargetChat(chatID, cplay)
+	if err != nil {
+		return nil, err
+	}
+	ass, err := core.Assistants.ForChat(targetID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get assistant for your chat: %w", err)
 	}
-	r := core.Rooms.GetOrCreate(chatID, ass)
-
+	r := core.Rooms.GetOrCreate(targetID, ass)
 	if cplay {
-		r.ControlChatID = origChatID
+		r.ControlChatID = chatID
 	}
+	return r, nil
+}
+
+// getEffectiveRoom looks up an existing Room for chatID without creating one.
+func getEffectiveRoom(chatID int64, cplay bool) (*core.Room, error) {
+	targetID, err := resolveTargetChat(chatID, cplay)
+	if err != nil {
+		return nil, err
+	}
+	r, _ := core.Rooms.Get(targetID)
 	return r, nil
 }
 
@@ -215,9 +231,15 @@ func activeRoomFor(c *td.Client, m *td.Message, cplay bool) (*core.Room, error) 
 
 // nowPlayingText builds the "now playing" status text for a track.
 func nowPlayingText(chatID int64, t *state.Track) string {
-	return F(chatID, "stream_now_playing", locales.Arg{
+	key := "stream_now_playing"
+	title := utils.EscapeHTML(utils.ShortTitle(t.Title, 25))
+	if noThumb, _ := database.ThumbnailsDisabled(chatID); noThumb || t.Artwork == "" {
+		key = "stream_now_playing_rich"
+		title = utils.EscapeHTML(t.Title)
+	}
+	return F(chatID, key, locales.Arg{
 		"url":      t.URL,
-		"title":    utils.EscapeHTML(utils.ShortTitle(t.Title, 25)),
+		"title":    title,
 		"duration": utils.FormatDuration(t.Duration),
 		"by":       t.Requester,
 	})
@@ -247,15 +269,9 @@ func showTrackMessage(
 	msgText string,
 	queued bool,
 ) *td.Message {
-	markup := core.GetPlayMarkup(chatID, r, queued)
+	markup := core.GetPlayMarkup(chatID, r.ChatID, r.Snapshot(), queued)
 
-	opts := &td.SendMessageOpts{
-		ParseMode:             "HTML",
-		ReplyMarkup:           markup,
-		DisableWebPagePreview: true,
-	}
-
-	if noThumb, _ := database.ThumbnailsDisabled(chatID); t.Artwork != "" && !noThumb {
+	if noThumb, _ := database.ThumbnailsDisabled(chatID); !queued && t.Artwork != "" && !noThumb {
 		content := &td.InputMessagePhoto{
 			Photo: &td.InputPhoto{
 				Photo: td.InputFileRemote{Id: utils.CleanURL(t.Artwork)},
@@ -288,23 +304,44 @@ func showTrackMessage(
 				ReplyMarkup: markup,
 			},
 		)
-		if err != nil {
-			utils.Log.Errorf("SendPhoto (track message) failed: %v", err)
-			m, _ := c.SendMessage(chatID, msgText, opts)
-			return m
+		if err == nil {
+			return photo
 		}
-		return photo
+		utils.Log.Errorf("SendPhoto (track message) failed: %v", err)
+		return editOrSendRichHTML(c, chatID, nil, F(chatID, "stream_now_playing_rich", locales.Arg{
+			"url":      t.URL,
+			"title":    utils.EscapeHTML(t.Title),
+			"duration": utils.FormatDuration(t.Duration),
+			"by":       t.Requester,
+		}), markup)
 	}
 
+	return editOrSendRichHTML(c, chatID, statusMsg, msgText, markup)
+}
+
+func editOrSendRichHTML(
+	c *td.Client,
+	chatID int64,
+	statusMsg *td.Message,
+	htmlText string,
+	markup td.ReplyMarkup,
+) *td.Message {
 	if statusMsg != nil {
-		m, _ := utils.EOR(c, statusMsg, msgText, &td.EditMessageTextOpts{
-			ParseMode:             "HTML",
-			ReplyMarkup:           markup,
-			DisableWebPagePreview: true,
+		m, err := statusMsg.EditRichMessageHTML(c, htmlText, &td.EditRichTextOpts{
+			ReplyMarkup: markup,
 		})
-		return m
+		if err == nil {
+			return m
+		}
+		_ = statusMsg.Delete(c, &td.DeleteMessagesOpts{Revoke: true})
 	}
-	m, _ := c.SendMessage(chatID, msgText, opts)
+	m, err := c.SendRichMessageHTML(chatID, htmlText, &td.SendRichTextOpts{
+		SendMessageOpts: td.SendMessageOpts{ReplyMarkup: markup},
+	})
+	if err != nil {
+		utils.Log.Errorf("SendRichMessageHTML failed: %v", err)
+		return nil
+	}
 	return m
 }
 
@@ -358,31 +395,37 @@ func sendPlayLogs(c *td.Client, m *td.Message, track *state.Track, queued bool) 
 		}
 	}
 
-	var sb strings.Builder
-	sb.WriteString("🎵 ")
+	groupDisplay := html.EscapeString(groupName)
 	if groupLink != "" {
-		fmt.Fprintf(&sb, "<b><a href=\"%s\">%s</a></b>\n\n", groupLink, header)
-	} else {
-		fmt.Fprintf(&sb, "<b><u>%s</u></b>\n\n", header)
+		groupDisplay = fmt.Sprintf(`<a href="%s">%s</a>`, html.EscapeString(groupLink), groupDisplay)
+	}
+
+	mediaType := "Audio"
+	if track.Video {
+		mediaType = "Video"
 	}
 
 	sender, _ := m.GetUser(c)
 	requestedBy := mention(sender, m.SenderID())
 
-	sb.WriteString(F(m.ChatID(), "logger_playback_template", locales.Arg{
-		"track_url":       track.URL,
+	body := F(m.ChatID(), "logger_playback_template", locales.Arg{
+		"header":          header,
+		"track_url":       html.EscapeString(track.URL),
 		"track":           utils.EscapeHTML(utils.ShortTitle(track.Title)),
-		"source":          string(track.Source),
-		"group":           groupName,
+		"source":          html.EscapeString(string(track.Source)),
+		"duration":        utils.FormatDuration(track.Duration),
+		"media_type":      mediaType,
+		"group":           groupDisplay,
 		"group_id":        m.ChatID(),
 		"requested_by":    requestedBy,
 		"requested_by_id": m.SenderID(),
-	}))
+		"time":            time.Now().UTC().Format("2006-01-02 15:04:05 UTC"),
+	})
 
-	_, err := core.Bot.SendMessage(
+	_, err := core.Bot.SendRichMessage(
 		config.LoggerID,
-		sb.String(),
-		&td.SendMessageOpts{ParseMode: "HTML", DisableWebPagePreview: true},
+		&td.InputRichMessage{Source: &td.RichMessageSourceHtml{Text: body}},
+		&td.SendMessageOpts{DisableWebPagePreview: true},
 	)
 	if err != nil {
 		utils.Log.Error("failed to send logger msg: " + err.Error())

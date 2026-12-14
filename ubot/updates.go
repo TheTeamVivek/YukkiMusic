@@ -105,6 +105,28 @@ func (ctx *Context) registerHandlers() {
 
 				}
 			case *tg.PhoneCallDiscarded:
+				if migrate, ok := call.Reason.(*tg.PhoneCallDiscardReasonMigrateConferenceCall); ok {
+					ctx.inputGroupCallsMutex.Lock()
+					ctx.inputGroupCalls[userID] = &tg.InputGroupCallSlug{Slug: migrate.Slug}
+					ctx.inputGroupCallsMutex.Unlock()
+
+					ctx.inputCallsMutex.Lock()
+					delete(ctx.inputCalls, userID)
+					ctx.inputCallsMutex.Unlock()
+
+					go func() {
+						lastBlock, err := ctx.getConferenceLastBlock(userID)
+						if err != nil {
+							fmt.Printf("migrate getConferenceLastBlock (%d): %v\n", userID, err)
+							return
+						}
+						if err = ctx.connectCall(userID, ntgcalls.MediaDescription{}, "", true, lastBlock); err != nil {
+							fmt.Printf("migrate connectCall (%d): %v\n", userID, err)
+						}
+					}()
+					return nil
+				}
+
 				var reasonMessage string
 
 				switch call.Reason.(type) {
@@ -159,6 +181,10 @@ func (ctx *Context) registerHandlers() {
 
 			var updates []participantUpdate
 			var selfUpdate *tg.GroupCallParticipant
+			var selfID int64
+			if me := ctx.getSelf(); me != nil {
+				selfID = me.ID
+			}
 
 			ctx.participantsMutex.Lock()
 			if ctx.callParticipants[chatID] == nil {
@@ -243,7 +269,7 @@ func (ctx *Context) registerHandlers() {
 					updates = append(updates, update)
 				}
 
-				if participantID == ctx.me.ID {
+				if selfID != 0 && participantID == selfID {
 					selfUpdate = participant
 				}
 			}
@@ -254,37 +280,50 @@ func (ctx *Context) registerHandlers() {
 
 			for _, update := range updates {
 				if update.cameraEndpoint != "" {
-					_, _ = ctx.binding.AddIncomingVideo(
+					if _, err := ctx.binding.AddIncomingVideo(
 						chatID,
 						update.participantID,
 						update.cameraEndpoint,
 						parseVideoSources(update.cameraSourceGroups),
-					)
+					); err != nil {
+						fmt.Printf("AddIncomingVideo camera (%d, %s): %v\n", chatID, update.cameraEndpoint, err)
+					}
 				}
 				if update.oldCameraEndpoint != "" {
-					_, _ = ctx.binding.RemoveIncomingVideo(
+					if _, err := ctx.binding.RemoveIncomingVideo(
 						chatID,
 						update.oldCameraEndpoint,
-					)
+					); err != nil {
+						fmt.Printf("RemoveIncomingVideo camera (%d, %s): %v\n", chatID, update.oldCameraEndpoint, err)
+					}
 				}
 
 				if update.screenEndpoint != "" {
-					_, _ = ctx.binding.AddIncomingVideo(
+					if _, err := ctx.binding.AddIncomingVideo(
 						chatID,
 						update.participantID,
 						update.screenEndpoint,
 						parseVideoSources(update.screenSourceGroups),
-					)
+					); err != nil {
+						fmt.Printf("AddIncomingVideo screen (%d, %s): %v\n", chatID, update.screenEndpoint, err)
+					}
 				}
 				if update.oldScreenEndpoint != "" {
-					_, _ = ctx.binding.RemoveIncomingVideo(
+					if _, err := ctx.binding.RemoveIncomingVideo(
 						chatID,
 						update.oldScreenEndpoint,
-					)
+					); err != nil {
+						fmt.Printf("RemoveIncomingVideo screen (%d, %s): %v\n", chatID, update.oldScreenEndpoint, err)
+					}
 				}
 			}
 
 			if selfUpdate != nil {
+				if selfUpdate.Left {
+					go ctx.handleDisconnect(chatID)
+					return nil
+				}
+
 				connectionMode, err := ctx.binding.GetConnectionMode(chatID)
 				if err != nil {
 					return nil
@@ -297,29 +336,38 @@ func (ctx *Context) registerHandlers() {
 					ctx.pendingConnectionsMutex.RUnlock()
 
 					if pending != nil {
-						ctx.connectCall(
+						_ = ctx.connectCall(
 							chatID,
 							pending.MediaDescription,
 							pending.Payload,
+							false,
+							nil,
 						)
 					}
 
 				} else if !selfUpdate.CanSelfUnmute {
 					ctx.mutedByAdminMutex.Lock()
-					if !slices.Contains(ctx.mutedByAdmin, chatID) {
+					newlyMuted := !slices.Contains(ctx.mutedByAdmin, chatID)
+					if newlyMuted {
 						ctx.mutedByAdmin = append(ctx.mutedByAdmin, chatID)
 					}
 					ctx.mutedByAdminMutex.Unlock()
+					if newlyMuted {
+						ctx.notifyAdminMute(chatID, true)
+					}
 
 				} else {
 					ctx.mutedByAdminMutex.Lock()
 					wasMuted := slices.Contains(ctx.mutedByAdmin, chatID)
 					if wasMuted {
-						ctx.mutedByAdmin = stdRemove(ctx.mutedByAdmin, chatID)
+						ctx.mutedByAdmin = slices.DeleteFunc(ctx.mutedByAdmin, func(id int64) bool {
+							return id == chatID
+						})
 					}
 					ctx.mutedByAdminMutex.Unlock()
 
 					if wasMuted {
+						ctx.notifyAdminMute(chatID, false)
 						state, err := ctx.binding.GetState(chatID)
 						if err != nil {
 							return nil
@@ -357,13 +405,90 @@ func (ctx *Context) registerHandlers() {
 					ctx.inputGroupCallsMutex.Lock()
 					delete(ctx.inputGroupCalls, chatID)
 					ctx.inputGroupCallsMutex.Unlock()
-					ctx.binding.Stop(chatID)
+					_ = ctx.binding.Stop(chatID)
+					ctx.notifyCallDrop(chatID)
 					return nil
 				}
 			}
 			return nil
 		},
 	)
+
+	ctx.app.AddRawHandler(
+		&tg.UpdateMessageID{},
+		func(m tg.Update, _ *tg.Client) error {
+			ctx.handleCallMessageUpdate(m)
+			return nil
+		},
+	)
+
+	ctx.app.AddRawHandler(
+		&tg.UpdateGroupCallMessage{},
+		func(m tg.Update, _ *tg.Client) error {
+			ctx.handleCallMessageUpdate(m)
+			return nil
+		},
+	)
+
+	ctx.app.AddRawHandler(
+		&tg.UpdateDeleteGroupCallMessages{},
+		func(m tg.Update, _ *tg.Client) error {
+			ctx.handleCallMessageUpdate(m)
+			return nil
+		},
+	)
+
+	ctx.app.AddRawHandler(
+		&tg.UpdateGroupCallEncryptedMessage{},
+		func(m tg.Update, _ *tg.Client) error {
+			ctx.handleCallMessageUpdate(m)
+			return nil
+		},
+	)
+
+	ctx.app.AddRawHandler(
+		&tg.UpdateGroupCallChainBlocks{},
+		func(m tg.Update, _ *tg.Client) error {
+			u := m.(*tg.UpdateGroupCallChainBlocks)
+			if chatID, ok := ctx.chatIDFromInputCall(u.Call); ok {
+				_ = ctx.binding.ApplyBlocks(
+					chatID,
+					u.SubChainID,
+					u.NextOffset,
+					u.Blocks,
+					false,
+				)
+			}
+			return nil
+		},
+	)
+
+	ctx.binding.OnOutboundBlock(func(chatID int64, block []byte) {
+		ctx.sendConferenceCallBroadcast(chatID, block)
+	})
+
+	ctx.binding.OnSubchainRequest(func(chatID int64, request ntgcalls.SubchainRequest) {
+		blocks, nextOffset, err := ctx.getSubchainBlocks(chatID, request)
+		if err == nil && len(blocks) > 0 {
+			_ = ctx.binding.ApplyBlocks(chatID, request.Subchain, nextOffset, blocks, true)
+		}
+		_ = ctx.binding.FinishSubchainRequest(chatID, request.Subchain)
+	})
+
+	ctx.binding.OnRequestParticipants(func(chatID int64, _ ntgcalls.ParticipantsRequest) {
+		_, _ = ctx.GetParticipants(chatID)
+	})
+
+	ctx.binding.OnUpdateEmojis(func(chatID int64, emojis string) {
+		ctx.callbacksMutex.RLock()
+		callbacks := make([]ntgcalls.EmojisCallback, len(ctx.emojisCallbacks))
+		copy(callbacks, ctx.emojisCallbacks)
+		ctx.callbacksMutex.RUnlock()
+
+		for _, callback := range callbacks {
+			go callback(chatID, emojis)
+		}
+	})
 
 	ctx.binding.OnRequestBroadcastTimestamp(func(chatID int64) {
 		ctx.inputGroupCallsMutex.RLock()
@@ -447,16 +572,38 @@ func (ctx *Context) registerHandlers() {
 			waitChan := ctx.waitConnect[chatID]
 			ctx.waitConnectMutex.RUnlock()
 
+			if state.State == ntgcalls.Connecting {
+				if chatID < 0 && state.Kind == ntgcalls.NormalConnection && waitChan == nil {
+					go ctx.monitorReconnecting(chatID)
+				}
+				return
+			}
+
+			if state.State == ntgcalls.Connected && state.Kind == ntgcalls.NormalConnection {
+				ctx.stopReconnecting(chatID)
+			}
+
 			if waitChan != nil {
+				var err error
 				switch state.State {
 				case ntgcalls.Connected:
-					waitChan <- nil
+					err = nil
 				case ntgcalls.Closed, ntgcalls.Failed:
-					waitChan <- ErrConnectionFailed
+					err = ErrConnectionFailed
 				case ntgcalls.Timeout:
-					waitChan <- ErrConnectionTimeout
+					err = ErrConnectionTimeout
+				default:
+					return
+				}
+				select {
+				case waitChan <- err:
 				default:
 				}
+				return
+			}
+
+			if state.State != ntgcalls.Connected && state.Kind == ntgcalls.NormalConnection {
+				go ctx.clearCall(chatID)
 			}
 		},
 	)

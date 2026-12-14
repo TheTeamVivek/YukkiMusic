@@ -36,10 +36,13 @@ var (
 	database         *mongo.Database
 	settingsColl     *mongo.Collection
 	chatSettingsColl *mongo.Collection
+	playlistsColl    *mongo.Collection
 
-	logr              = utils.Log.With("logger", "database")
-	dbCache           = utils.NewCache[string, any](60 * time.Minute)
-	chatSettingsCache = utils.NewCache[int64, *ChatSettings](60 * time.Minute)
+	logr               = utils.Log.With("logger", "database")
+	dbCache            = utils.NewCache[string, any](60 * time.Minute)
+	chatSettingsCache  = utils.NewCache[int64, *ChatSettings](60 * time.Minute)
+	playlistCache      = utils.NewCache[string, *Playlist](60 * time.Minute)
+	userPlaylistsCache = utils.NewCache[int64, []*Playlist](60 * time.Minute)
 )
 
 func Init(mongoURL string) (func(), error) {
@@ -55,7 +58,9 @@ func Init(mongoURL string) (func(), error) {
 	database = client.Database(config.DBName)
 	settingsColl = database.Collection("bot_settings")
 	chatSettingsColl = database.Collection("chat_settings")
+	playlistsColl = database.Collection("playlists")
 
+	ensurePlaylistIndexes()
 	migrateData()
 
 	return func() {

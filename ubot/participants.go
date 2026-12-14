@@ -55,6 +55,31 @@ func (ctx *Context) GetParticipants(
 	), nil
 }
 
+// HasOtherListeners reports whether at least one participant other than the
+// assistant itself is currently in the group call.
+func (ctx *Context) HasOtherListeners(chatID int64) (bool, error) {
+	participants, err := ctx.GetParticipants(chatID)
+	if err != nil {
+		return false, err
+	}
+
+	var selfID int64
+	if me := ctx.getSelf(); me != nil {
+		selfID = me.ID
+	}
+
+	for _, p := range participants {
+		if p == nil || p.Left {
+			continue
+		}
+		if selfID != 0 && getParticipantID(p.Peer) == selfID {
+			continue
+		}
+		return true, nil
+	}
+	return false, nil
+}
+
 func getParticipantID(peer tg.Peer) int64 {
 	var participantID int64
 	switch chatObj := peer.(type) {
@@ -83,6 +108,10 @@ func (ctx *Context) addIncomingSources(chatID int64) error {
 
 	var pendingVideos []pendingVideo
 	var shouldAddToMutedByAdmin bool
+	var selfID int64
+	if self := ctx.getSelf(); self != nil {
+		selfID = self.ID
+	}
 
 	ctx.callSourcesMutex.Lock()
 	if ctx.callSources[chatID] == nil {
@@ -116,7 +145,7 @@ func (ctx *Context) addIncomingSources(chatID int64) error {
 			})
 		}
 
-		if participantID == ctx.me.ID && !participant.CanSelfUnmute {
+		if selfID != 0 && participantID == selfID && !participant.CanSelfUnmute {
 			shouldAddToMutedByAdmin = true
 		}
 	}
@@ -136,10 +165,14 @@ func (ctx *Context) addIncomingSources(chatID int64) error {
 
 	if shouldAddToMutedByAdmin {
 		ctx.mutedByAdminMutex.Lock()
-		if !slices.Contains(ctx.mutedByAdmin, chatID) {
+		newlyMuted := !slices.Contains(ctx.mutedByAdmin, chatID)
+		if newlyMuted {
 			ctx.mutedByAdmin = append(ctx.mutedByAdmin, chatID)
 		}
 		ctx.mutedByAdminMutex.Unlock()
+		if newlyMuted {
+			ctx.notifyAdminMute(chatID, true)
+		}
 	}
 
 	return nil

@@ -37,37 +37,19 @@ type (
 		Source    PlatformName // unique PlatformName
 	}
 
-	// Platform defines the common contract for all supported platforms
-	// (e.g. YouTube, Spotify, Telegram). Each platform is responsible for
-	// deciding whether it can resolve and download tracks from a query.
-	Platform interface {
-		// Name returns the unique identifier of the platform.
+	// Resolver resolves a query or URL into playable tracks.
+	Resolver interface {
 		Name() PlatformName
-
-		// Priority returns the priority of this platform when multiple
-		// platforms could handle the same query. Higher values take precedence.
 		Priority() int
-
-		// CanGet reports whether this platform can resolve
-		// tracks from the given query or search term.
 		CanGet(query string) bool
-
-		// Get fetches track metadata for the given query.
-		//
-		// video indicates whether video playback is requested.
-		// Platforms that do not support video should still return tracks,
-		// but must leave Track.Video false.
 		Get(query string, video bool) ([]*Track, error)
+	}
 
-		// CanDownload reports whether this platform can download tracks
-		// originating from the given source platform.
+	// Downloader downloads a resolved track and returns its local file path.
+	Downloader interface {
+		Name() PlatformName
+		Priority() int
 		CanDownload(source PlatformName) bool
-
-		// Download downloads the given track and returns the local file path.
-		//
-		// ctx is used for cancellation and timeouts.
-		// track is the track to download.
-		// msg is used to send progress updates (if not nil).
 		Download(ctx context.Context, track *Track, msg *td.Message) (string, error)
 	}
 )

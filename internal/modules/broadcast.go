@@ -45,31 +45,21 @@ const (
 var activeBroadcast atomic.Pointer[broadcast]
 
 func init() {
-	helpTexts["broadcast"] = `<i>Broadcast a message to all served chats and users.</i>
-
-<u>Usage:</u>
-<b>/broadcast [flags] [text]</b> — Broadcast a text message.
-<b>/broadcast [flags]</b> (as a reply) — Broadcast the replied message.
-<b>/broadcast -cancel</b> — Cancel the ongoing broadcast.
-
-<blockquote>
-<b>📋 Flags:</b>
-• <code>-nochat</code> — Skip groups
-• <code>-nouser</code> — Skip users
-• <code>-copy</code> — Send the replied message without the forwarded tag
-• <code>-pin</code> — Pin the message silently
-• <code>-cancel</code> — Cancel the ongoing broadcast
-</blockquote>
-<blockquote>
-<b>📌 Examples:</b>
-/broadcast -nochat Important announcement
-/broadcast -copy -pin [reply to message]
-</blockquote>
-<b>⚠️ Notes:</b>
-• Only the <b>owner</b> can use this command
-• Flags go first, before the text
-• You can cancel with the inline button or <code>/broadcast -cancel</code>
-• Only one broadcast can run at a time`
+	helpTexts["broadcast"] = `<aside>Send an announcement to all served groups and DM users (runs asynchronously).</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/broadcast [flags] &lt;text&gt;</code></td><td>Broadcast text</td></tr>
+<tr><td><code>/broadcast [flags]</code> <i>(reply)</i></td><td>Broadcast replied message</td></tr>
+<tr><td><code>/broadcast -cancel</code></td><td>Stop an active broadcast</td></tr>
+</table>
+<h4>🚩 Flags</h4>
+<table bordered striped compact>
+<tr><td><code>-nochat</code></td><td>Skip groups (users only)</td></tr>
+<tr><td><code>-nouser</code></td><td>Skip users (groups only)</td></tr>
+<tr><td><code>-copy</code></td><td>Send without forwarded tag</td></tr>
+<tr><td><code>-pin</code></td><td>Pin silently in groups</td></tr>
+</table>
+<footer>Put flags before the message text. Example: <code>/broadcast -copy -pin</code></footer>`
 
 	helpTexts["gcast"] = helpTexts["broadcast"]
 	helpTexts["bcast"] = helpTexts["broadcast"]
@@ -213,9 +203,9 @@ func parseBroadcast(m *td.Message) (broadcastFlags, string) {
 		}
 
 		switch strings.ToLower(strings.TrimLeft(word, "-")) {
-		case "nochat":
+		case "nochat", "user":
 			f.noChat = true
-		case "nouser":
+		case "nouser", "chat":
 			f.noUser = true
 		case "copy":
 			f.copy = true

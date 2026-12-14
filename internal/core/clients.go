@@ -50,6 +50,7 @@ func Init() (func(), error) {
 	Assistants = cm
 
 	detectPremium(cm)
+	startCleanup()
 
 	shutdown := func() {
 		utils.Log.Info("Stopping bot...")
@@ -69,16 +70,17 @@ func Init() (func(), error) {
 
 func initBot() error {
 	opts := td.DefaultClientConfig()
-	opts.LibraryPath = "./libtdjson.so.1.8.69"
 	opts.ParseMode = td.ParseModeHTML
 	opts.PanicHandler = clientPanicHandler
 	opts.ErrorHandler = clientErrorHandler
 	opts.AutoRetry = &td.AutoRetry{
 		ChatNotFound:    true,
 		MessageNotFound: true,
-		MaxFloodWait:    15 * time.Second,
+		MaxFloodWait:    3 * time.Second,
 	}
+	opts.UpdateWorkers = 32
 	opts.DatabaseDirectory = "database"
+	opts.DropPendingUpdates = true
 	opts.Logger = utils.Log
 
 	client, err := td.NewClient(config.APIID, config.APIHash, config.Token, opts)
@@ -93,7 +95,7 @@ func initBot() error {
 	Bot = client
 
 	if config.LoggerID != 0 {
-		_, _ = client.SendMessage(config.LoggerID, "Bot Started", nil)
+		go func() { _, _ = client.SendMessage(config.LoggerID, "Bot Started", nil) }()
 	}
 
 	utils.Log.Infof("Bot started as @%s", botUsername())

@@ -2,6 +2,7 @@ package ubot
 
 import (
 	"fmt"
+	"slices"
 
 	tg "github.com/xAmarnath/gogram/telegram"
 
@@ -46,17 +47,9 @@ func (ctx *Context) Play(
 		}
 	}
 
-	err := ctx.connectCall(chatID, mediaDescription, "")
+	err := ctx.connectCall(chatID, mediaDescription, "", false, nil)
 	if err != nil {
 		return err
-	}
-
-	if chatID < 0 {
-		err = ctx.joinPresentation(chatID, mediaDescription.Screen != nil)
-		if err != nil {
-			return err
-		}
-		return ctx.addIncomingSources(chatID)
 	}
 
 	return nil
@@ -80,13 +73,21 @@ func (ctx *Context) Record(
 }
 
 func (ctx *Context) Stop(chatID int64) error {
+	ctx.stopReconnecting(chatID)
+
 	ctx.presentationsMutex.Lock()
-	ctx.presentations = stdRemove(ctx.presentations, chatID)
+	ctx.presentations = slices.DeleteFunc(ctx.presentations, func(id int64) bool {
+		return id == chatID
+	})
 	ctx.presentationsMutex.Unlock()
 
 	ctx.callSourcesMutex.Lock()
 	delete(ctx.callSources, chatID)
 	ctx.callSourcesMutex.Unlock()
+
+	ctx.messagesMutex.Lock()
+	delete(ctx.callMessages, chatID)
+	ctx.messagesMutex.Unlock()
 
 	ctx.waitConnectMutex.Lock()
 	if waitChan, exists := ctx.waitConnect[chatID]; exists {
@@ -124,11 +125,8 @@ func (ctx *Context) setCallStatus(
 ) error {
 	_, err := ctx.app.PhoneEditGroupCallParticipant(
 		&tg.PhoneEditGroupCallParticipantParams{
-			Call: call,
-			Participant: &tg.InputPeerUser{
-				UserID:     ctx.me.ID,
-				AccessHash: ctx.me.AccessHash,
-			},
+			Call:               call,
+			Participant:        ctx.selfInputPeer(),
 			Muted:              state.Muted,
 			VideoPaused:        state.VideoPaused,
 			VideoStopped:       state.VideoStopped,
@@ -136,4 +134,9 @@ func (ctx *Context) setCallStatus(
 		},
 	)
 	return err
+}
+
+// CpuUsage returns the estimated CPU usage of the underlying NTgCalls client.
+func (ctx *Context) CpuUsage() (float64, error) {
+	return ctx.binding.CpuUsage()
 }

@@ -46,21 +46,20 @@ type autoLeaveService struct {
 }
 
 func init() {
-	helpTexts["autoleave"] = fmt.Sprintf(
-		`<i>Automatically makes the assistant leave inactive or unnecessary chats every 10 minutes.</i>
-
-<u>Usage:</u>
-<b>/autoleave </b>— Shows current auto-leave status (enabled/disabled).  
-<b>/autoleave enable</b> — Enable auto-leave mode.  
-<b>/autoleave disable</b> — Disable auto-leave mode.
-
-<b>🧠 Details:</b>
-Once enabled, the bot checks all joined groups/channels every <b>10 minutes</b> and leaves up to <b>%d chats per cycle</b> that are not in the active room  list.
-
-<b>⚠️ Restrictions:</b>
-This command can only be used by <b>owners</b> or <b>sudo users</b>.`,
-		autoLeaveLimit,
-	)
+	helpTexts["/autoleave"] = fmt.Sprintf(`<aside>Automatically make the assistant leave inactive or unnecessary chats every 10 minutes.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/autoleave</code></td><td>Open the interactive auto-leave control panel</td></tr>
+<tr><td><code>/autoleave enable</code></td><td>Enable automatic inactive chat cleanup</td></tr>
+<tr><td><code>/autoleave disable</code></td><td>Disable automatic chat cleanup</td></tr>
+</table>
+<h4>⚙️ Behavior</h4>
+<ul>
+<li>Checks joined groups/channels every <b>10 minutes</b></li>
+<li>Leaves up to <b>%d chats per cycle</b> that have no active voice chat session</li>
+</ul>
+<footer>Owner &amp; Sudo only.</footer>`, autoLeaveLimit)
+	helpTexts["autoleave"] = helpTexts["/autoleave"]
 
 	dashboards["autoleave"] = dashboardDef{
 		title:       func(chatID int64) string { return F(chatID, "autoleave_title") },

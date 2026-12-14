@@ -32,24 +32,16 @@ import (
 	"yukkimusic/internal/core"
 	"yukkimusic/internal/database"
 	"yukkimusic/internal/locales"
+	"yukkimusic/ntgcalls"
 )
 
 func init() {
 	go cpu.Percent(0, false)
-	helpTexts["/ping"] = `<i>Check bot responsiveness and system stats.</i>
-
-<u>Usage:</u>
-<b>/ping</b> — Get bot status
-
-<b>📊 Information Shown:</b>
-• Response latency (ms)
-• Uptime
-• RAM usage
-• CPU usage
-• Disk usage
-
-<b>💡 Use Case:</b>
-Check if bot is responsive and view system health.`
+	helpTexts["/ping"] = `<aside>Check bot response latency, NTgCalls ping, uptime, and live server resource usage.</aside>
+<h4>📌 Usage</h4>
+<table bordered striped compact>
+<tr><td><code>/ping</code></td><td>Display latency, uptime, CPU, RAM, and disk stats</td></tr>
+</table>`
 }
 
 func formatUptime(d time.Duration) string {
@@ -121,13 +113,20 @@ func pingHandler(c *td.Client, m *td.Message) error {
 		diskUsage = fmt.Sprintf("%.2f / %.2f GB", usedGB, totalGB)
 	}
 
+	ntgStart := time.Now()
+	ntgLatency := "N/A"
+	if _, err := ntgcalls.Ping(); err == nil {
+		ntgLatency = fmt.Sprintf("%.2fms", float64(time.Since(ntgStart).Microseconds())/1000.0)
+	}
+
 	msg := F(chatID, "ping_result", locales.Arg{
-		"latency":    latency,
-		"bot":        c.Me().Mention(td.ParseModeHTML),
-		"uptime":     uptimeStr,
-		"ram_info":   ramInfo,
-		"cpu_usage":  cpuUsage,
-		"disk_usage": diskUsage,
+		"latency":     latency,
+		"ntg_latency": ntgLatency,
+		"bot":         c.Me().Mention(td.ParseModeHTML),
+		"uptime":      uptimeStr,
+		"ram_info":    ramInfo,
+		"cpu_usage":   cpuUsage,
+		"disk_usage":  diskUsage,
 	})
 
 	markup := core.SuppMarkup(chatID)

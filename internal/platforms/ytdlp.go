@@ -24,7 +24,9 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"time"
@@ -145,7 +147,7 @@ func (y *YtdlpPlatform) Download(
 	track *state.Track,
 	_ *td.Message,
 ) (string, error) {
-	if f := findFile(track); f != "" {
+	if f := y.findDownloaded(track); f != "" {
 		utils.Log.Debug("YtDlp: cache hit " + f)
 		return f, nil
 	}
@@ -162,17 +164,16 @@ func (y *YtdlpPlatform) Download(
 		"--ignore-errors",
 		"--no-check-certificate",
 		"-q",
-		"-o", getPath(track, ".%(ext)s"),
+		"-o", trackPath(track, ".%(ext)s"),
 	}
 
 	if track.Video {
 		args = append(args,
-			"-f", "(b[height>=360][height<=1080]/bv*[height>=360][height<=1080]/bv*)+(ba[abr>=180][abr<=360]/ba)/b",
+			"-f", "(bv*[height>=360][height<=720]/bv*[height<=1080]/bv*)+(ba[acodec=opus]/ba)/b",
 		)
 	} else {
 		args = append(args,
-			"-f", "ba[abr>=180][abr<=360]/ba",
-			"-x",
+			"-f", "ba[acodec=opus]/ba/b",
 			"--concurrent-fragments", "4",
 		)
 	}
@@ -191,7 +192,10 @@ func (y *YtdlpPlatform) Download(
 	cmd.Stderr = &stderr
 
 	if err := cmd.Run(); err != nil {
-		findAndRemove(track)
+		files, _ := filepath.Glob(trackPath(track, ".*"))
+		for _, f := range files {
+			_ = os.Remove(f)
+		}
 		if isDownloadCancelled(err) || (ctx != nil && ctx.Err() != nil) {
 			return "", context.Canceled
 		}
@@ -201,13 +205,23 @@ func (y *YtdlpPlatform) Download(
 		)
 	}
 
-	p := findFile(track)
+	p := y.findDownloaded(track)
 	if p == "" {
 		return "", errors.New("yt-dlp produced no output file")
 	}
 
 	utils.Log.Infof("YtDlp: downloaded %s", p)
 	return p, nil
+}
+
+func (y *YtdlpPlatform) findDownloaded(track *state.Track) string {
+	files, _ := filepath.Glob(trackPath(track, ".*"))
+	for _, f := range files {
+		if !strings.HasSuffix(f, ".part") && fileExists(f) {
+			return f
+		}
+	}
+	return ""
 }
 
 func (y *YtdlpPlatform) extractMetadata(urlStr string) (*ytdlpInfo, error) {

@@ -18,8 +18,10 @@
 package modules
 
 import (
+	"cmp"
 	"fmt"
 	"html"
+	"regexp"
 	"strings"
 
 	td "github.com/AshokShau/gotdbot"
@@ -32,14 +34,12 @@ import (
 var helpTexts = map[string]string{}
 
 func init() {
-	helpTexts["/help"] = fmt.Sprintf(`ℹ️ <b>Help Command</b>
-<i>Displays general bot help or detailed information about a specific command.</i>
-
-<u>Usage:</u>
-<code>/help</code> — Show the main help menu.  
-<code>/help &lt;command&gt;</code> — Show help for a specific command.
-
-For more info, visit our <a href="%s">Support Chat</a>.`, config.SupportChat)
+	helpTexts["/help"] = fmt.Sprintf(`<aside>Browse all bot commands by category or inspect any command in detail.</aside>
+<table bordered striped compact>
+<tr><td><code>/help</code></td><td>Open the interactive help menu</td></tr>
+<tr><td><code>/help &lt;command&gt;</code></td><td>View detailed guide &amp; tips for a command</td></tr>
+</table>
+<footer>Need help? Visit our <a href="%s">Support Chat</a>.</footer>`, html.EscapeString(config.SupportChat))
 }
 
 func helpHandler(c *td.Client, m *td.Message) error {
@@ -49,18 +49,26 @@ func helpHandler(c *td.Client, m *td.Message) error {
 
 	args := strings.Fields(m.Text())
 	if len(args) > 1 {
-		cmd := args[1]
+		cmd := strings.TrimLeft(args[1], "/")
 		if cmd != "pm_help" {
-			if !strings.HasPrefix(cmd, "/") {
-				cmd = "/" + cmd
+			clean := strings.ToLower(cmd)
+			if !m.IsPrivate() {
+				_, err := m.ReplyRichMessageHTML(c, F(m.ChatID(), "help_private_only"), &td.SendRichTextOpts{
+					SendMessageOpts: td.SendMessageOpts{
+						ReplyMarkup: core.GetGroupHelpKeyboard(m.ChatID(), "help_"+clean),
+					},
+				})
+				return err
 			}
-			return showHelpFor(c, m, cmd)
+			return showHelpFor(c, m, "/"+clean)
 		}
 	}
 
 	if !m.IsPrivate() {
-		_, err := m.ReplyText(c, F(m.ChatID(), "help_private_only"), &td.SendMessageOpts{
-			ReplyMarkup: core.GetGroupHelpKeyboard(m.ChatID()),
+		_, err := m.ReplyRichMessageHTML(c, F(m.ChatID(), "help_private_only"), &td.SendRichTextOpts{
+			SendMessageOpts: td.SendMessageOpts{
+				ReplyMarkup: core.GetGroupHelpKeyboard(m.ChatID()),
+			},
 		})
 		return err
 	}
@@ -71,30 +79,42 @@ func helpHandler(c *td.Client, m *td.Message) error {
 	return err
 }
 
+var helpTableCmdRe = regexp.MustCompile(`<tr><td><code>/([a-zA-Z0-9_]+)</code></td>`)
+
+func linkifyHelpCommands(section, text string) string {
+	return helpTableCmdRe.ReplaceAllStringFunc(text, func(match string) string {
+		sub := helpTableCmdRe.FindStringSubmatch(match)
+		if len(sub) < 2 {
+			return match
+		}
+		cmdName := sub[1]
+		if helpTexts["/"+cmdName] == "" && helpTexts[cmdName] == "" {
+			return match
+		}
+		return fmt.Sprintf(`<tr><td><tg-button type="callback_data" data="help:cmd:%s:%s">/%s</tg-button></td>`, section, cmdName, cmdName)
+	})
+}
+
 // helpRich builds a rich help message for the given locale key. On the main
 // help menu it links the support chat.
 func helpRich(chatID int64, key string) *td.InputRichMessage {
 	var args locales.Arg
-
 	if key == "help_main" {
-		support := config.SupportChat
-		if support == "" {
-			support = config.SupportChannel
-		}
-		if support == "" {
-			support = "https://t.me/TheTeamVk"
-		}
+		support := cmp.Or(config.SupportChat, config.SupportChannel, "https://t.me/TheTeamVk")
 		args = locales.Arg{"support": html.EscapeString(support)}
 	}
 
 	text := F(chatID, key, args)
+	if section, ok := strings.CutPrefix(key, "help_"); ok && section != "main" {
+		text = linkifyHelpCommands(section, text)
+	}
 
 	return &td.InputRichMessage{
 		Source: &td.RichMessageSourceHtml{Text: text},
 	}
 }
 
-func helpCB(c *td.Client, cb *td.UpdateNewCallbackQuery) error {
+func editHelpMessage(c *td.Client, cb *td.UpdateNewCallbackQuery, suffix string) error {
 	cb.Answer(c, "", nil)
 
 	msg, err := cb.GetMessage(c)
@@ -102,74 +122,91 @@ func helpCB(c *td.Client, cb *td.UpdateNewCallbackQuery) error {
 		return err
 	}
 
-	rich := &td.InputMessageRichMessage{Message: helpRich(cb.ChatId, "help_main")}
-	_, err = c.EditContent(cb.ChatId, msg.Id, rich, &td.EditMessageMediaOpts{ReplyMarkup: core.GetHelpKeyboard(cb.ChatId)})
-	return err
-}
-
-func helpCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery) error {
-	data := cb.DataString()
-	cb.Answer(c, "", nil)
-	if data == "" {
-		return nil
-	}
-	chatID := cb.ChatId
-	parts := strings.SplitN(data, ":", 2)
-	if len(parts) < 2 {
-		return nil
+	btn := core.GetBackKeyboard(cb.ChatId)
+	if suffix == "main" {
+		btn = core.GetHelpKeyboard(cb.ChatId)
 	}
 
-	key := ""
-	btn := core.GetBackKeyboard(chatID)
-
-	switch parts[1] {
-	case "admins":
-		key = "help_admin"
-	case "sudoers":
-		key = "help_sudo"
-	case "owner":
-		key = "help_owner"
-	case "public":
-		key = "help_public"
-	case "main":
-		key = "help_main"
-		btn = core.GetHelpKeyboard(chatID)
-	}
-
-	msg, err := cb.GetMessage(c)
-	if err != nil {
-		return err
-	}
-
-	rich := &td.InputMessageRichMessage{Message: helpRich(chatID, key)}
+	rich := &td.InputMessageRichMessage{Message: helpRich(cb.ChatId, "help_"+suffix)}
 	_, err = c.EditContent(cb.ChatId, msg.Id, rich, &td.EditMessageMediaOpts{ReplyMarkup: btn})
 	return err
 }
 
-func showHelpFor(c *td.Client, m *td.Message, cmd string) error {
-	helpText, ok := helpTexts[cmd]
-	if !ok {
-		trimmed := strings.TrimPrefix(cmd, "/")
-		if value, exists := helpTexts[trimmed]; exists {
-			helpText = value
-		}
-	}
+func helpCB(c *td.Client, cb *td.UpdateNewCallbackQuery) error {
+	return editHelpMessage(c, cb, "main")
+}
 
-	if helpText == "" {
-		_, err := m.ReplyText(
-			c,
-			"⚠️ <i>No help found for command <code>"+
-				html.EscapeString(cmd)+
-				"</code></i>",
-			nil,
-		)
+func isHelpSection(s string) bool {
+	switch s {
+	case "admin", "public", "autoplay", "playlist", "owner", "sudo", "main":
+		return true
+	default:
+		return false
+	}
+}
+
+func helpCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery) error {
+	suffix, ok := strings.CutPrefix(cb.DataString(), "help:")
+	if !ok {
+		cb.Answer(c, "", nil)
+		return nil
+	}
+	if isHelpSection(suffix) {
+		return editHelpMessage(c, cb, suffix)
+	}
+	if cmdRest, ok := strings.CutPrefix(suffix, "cmd:"); ok {
+		section, cmdName, found := strings.Cut(cmdRest, ":")
+		if !found || !isHelpSection(section) || cmdName == "" {
+			cb.Answer(c, "", nil)
+			return nil
+		}
+		cb.Answer(c, "", nil)
+		msg, err := cb.GetMessage(c)
+		if err != nil {
+			return err
+		}
+		text, _ := buildHelpCmdText(c, "/"+cmdName)
+		rich := &td.InputMessageRichMessage{
+			Message: &td.InputRichMessage{
+				Source: &td.RichMessageSourceHtml{Text: text},
+			},
+		}
+		_, err = c.EditContent(cb.ChatId, msg.Id, rich, &td.EditMessageMediaOpts{
+			ReplyMarkup: core.GetBackKeyboard(cb.ChatId, "help:"+section),
+		})
 		return err
 	}
+	cb.Answer(c, "", nil)
+	return nil
+}
 
-	_, err := m.ReplyText(
-		c,
-		"📘 <b>Help for</b> <code>"+cmd+"</code>:\n\n"+helpText,
-		nil,
-	)
+func buildHelpCmdText(c *td.Client, cmd string) (string, bool) {
+	clean := strings.TrimLeft(strings.TrimSpace(cmd), "/")
+	display := "/" + clean
+	helpText := helpTexts[display]
+	if helpText == "" {
+		helpText = helpTexts[clean]
+	}
+
+	escaped := html.EscapeString(display)
+	if helpText == "" {
+		return "<h3>⚠️ Command Not Found</h3>\n<aside>No help found for <code>" + escaped + "</code>. Tap Back to browse all commands.</aside>", false
+	}
+
+	botTag := "@bot"
+	if me := c.Me(); me != nil && me.Usernames != nil && len(me.Usernames.ActiveUsernames) > 0 {
+		botTag = "@" + html.EscapeString(me.Usernames.ActiveUsernames[0])
+	}
+	helpText = strings.ReplaceAll(helpText, "{bot}", botTag)
+	return "<h3>📘 <code>" + escaped + "</code></h3>\n" + helpText, true
+}
+
+func showHelpFor(c *td.Client, m *td.Message, cmd string) error {
+	text, _ := buildHelpCmdText(c, cmd)
+	_, err := m.ReplyRichMessageHTML(c, text, &td.SendRichTextOpts{
+		SendMessageOpts: td.SendMessageOpts{
+			ReplyMarkup: core.GetBackKeyboard(m.ChatID()),
+		},
+	})
 	return err
 }
