@@ -38,7 +38,7 @@ type BotState struct {
 	AutoEnd       bool       `bson:"autoend"`
 	AutoMute      bool       `bson:"automute"`
 	LoggerEnabled bool       `bson:"logger"`
-	Maintenance   bool       `bson:"maintenance,omitempty"`
+	Maintenance   bool       `bson:"maintenance"`
 
 	// runtime indexes for fast lookup
 	servedUsersMap map[int64]struct{} `bson:"-"`

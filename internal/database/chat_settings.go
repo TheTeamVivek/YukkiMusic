@@ -30,7 +30,7 @@ type ChatSettings struct {
 	AuthUsers             []int64   `bson:"auth_users"`
 	AdminMode             AdminMode `bson:"admin_mode,omitempty"`
 	Language              string    `bson:"language"`
-	AssistantIndex        int       `bson:"ass_index,omitempty"`
+	AssistantIndex        int       `bson:"ass_index"`
 	ThumbnailsDisabled    bool      `bson:"no_thumb"`
 	PlayModeAdminsOnly    bool      `bson:"play_mode"`
 	CommandDelete         bool      `bson:"cmd_delete"`
