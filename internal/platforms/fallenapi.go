@@ -122,7 +122,7 @@ func (f *FallenApiPlatform) CanGet(query string) bool {
 
 func (f *FallenApiPlatform) Get(query string, _ bool) ([]*state.Track, error) {
 	var resp fallenAPIResults
-	if _, err := fallenGet(nil, "/api/get_url", query, &resp); err != nil {
+	if _, err := fallenGet(context.Background(), "/api/get_url", query, &resp); err != nil {
 		return nil, err
 	}
 

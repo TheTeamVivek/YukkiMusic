@@ -9,7 +9,6 @@ import (
 
 	"yukkimusic/internal/core"
 	"yukkimusic/internal/database"
-	"yukkimusic/internal/locales"
 	"yukkimusic/internal/utils"
 )
 
@@ -151,17 +150,4 @@ func cleanModeDelay(chatID int64) time.Duration {
 		return defaultCleanDelay
 	}
 	return time.Duration(settings.CleanModeDurationMins) * time.Minute
-}
-
-func cleanModeStatusText(chatID int64, enabled bool) string {
-	settings, _ := database.GetChatSettings(chatID)
-	duration := 15
-	if settings != nil && settings.CleanModeDurationMins > 0 {
-		duration = settings.CleanModeDurationMins
-	}
-	return F(
-		chatID,
-		"cleanmode_status",
-		locales.Arg{"action": F(chatID, utils.IfElse(enabled, "enabled", "disabled")), "duration": duration},
-	)
 }

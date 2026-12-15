@@ -74,12 +74,6 @@ func Init(mongoURL string) (func(), error) {
 	}, nil
 }
 
-// MongoDatabaseStats holds the on-disk size of a single database.
-type MongoDatabaseStats struct {
-	Name       string
-	SizeOnDisk int64
-}
-
 // MongoCollectionStats holds usage of a single collection.
 type MongoCollectionStats struct {
 	Name        string
@@ -89,36 +83,15 @@ type MongoCollectionStats struct {
 
 // MongoStats is a display-ready snapshot of MongoDB usage.
 type MongoStats struct {
-	Databases       []MongoDatabaseStats
-	TotalDatabases  int
 	CollectionStats []MongoCollectionStats
 }
 
-// GetMongoDBStats collects MongoDB usage. Each part is best-effort: a command
-// that fails (e.g. missing privileges) simply leaves that part empty.
+// GetMongoDBStats collects MongoDB collection usage (best-effort).
 func GetMongoDBStats() *MongoStats {
 	ctx, cancel := ctx()
 	defer cancel()
 
 	s := &MongoStats{}
-
-	var list struct {
-		Databases []struct {
-			Name       string `bson:"name"`
-			SizeOnDisk int64  `bson:"sizeOnDisk"`
-		} `bson:"databases"`
-	}
-	if err := client.Database("admin").RunCommand(ctx, bson.D{{Key: "listDatabases", Value: 1}}).Decode(&list); err == nil {
-		for _, db := range list.Databases {
-			if db.SizeOnDisk > 0 && !isInternalDatabase(db.Name) {
-				s.Databases = append(s.Databases, MongoDatabaseStats{Name: db.Name, SizeOnDisk: db.SizeOnDisk})
-			}
-		}
-		sort.Slice(s.Databases, func(i, j int) bool {
-			return s.Databases[i].SizeOnDisk > s.Databases[j].SizeOnDisk
-		})
-		s.TotalDatabases = len(s.Databases)
-	}
 
 	if names, err := database.ListCollectionNames(ctx, bson.D{}); err == nil {
 		for _, name := range names {
@@ -141,15 +114,4 @@ func GetMongoDBStats() *MongoStats {
 	}
 
 	return s
-}
-
-// isInternalDatabase reports whether name is a MongoDB-managed database that
-// should not be counted or displayed.
-func isInternalDatabase(name string) bool {
-	switch name {
-	case "admin", "local", "config":
-		return true
-	default:
-		return false
-	}
 }

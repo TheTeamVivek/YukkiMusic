@@ -33,12 +33,13 @@ import (
 	"yukkimusic/internal/utils"
 )
 
+const PlatformYouTube state.PlatformName = "YouTube"
+
 const (
-	PlatformYouTube        state.PlatformName = "YouTube"
-	innerTubeKey                              = "AIzaSyBOti4mM-6x9WDnZIjIeyEU21OpBXqWBgw"
-	innerTubeClientVersion                    = "2.20250101.01.00"
-	innerTubeClientName                       = "WEB"
-	innerTubeUserAgent                        = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Mobile Safari/537.36"
+	innerTubeKey           = "AIzaSyBOti4mM-6x9WDnZIjIeyEU21OpBXqWBgw"
+	innerTubeClientVersion = "2.20250101.01.00"
+	innerTubeClientName    = "WEB"
+	innerTubeUserAgent     = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Mobile Safari/537.36"
 )
 
 type YouTubePlatform struct {

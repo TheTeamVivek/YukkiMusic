@@ -185,14 +185,7 @@ func buildStats() string {
 	// MongoDB
 	db := database.GetMongoDBStats()
 
-	b.WriteString("<details>\n<summary>🌐 MongoDB</summary>\n<table bordered striped compact>\n")
-	fmt.Fprintf(&b, "<tr><td>Databases</td><td>%s</td></tr>\n", code(strconv.Itoa(db.TotalDatabases)))
-	for _, d := range db.Databases {
-		fmt.Fprintf(&b, "<tr><td>%s</td><td>%s</td></tr>\n", code(d.Name), code(utils.FormatBytes(d.SizeOnDisk)))
-	}
-	b.WriteString("</table>\n</details>\n\n")
-
-	b.WriteString("<details>\n<summary>📂 Collections · " + code(config.DBName) + "</summary>\n<table bordered striped compact>\n")
+	b.WriteString("<details>\n<summary>🌐 MongoDB - " + code(config.DBName) + "</summary>\n<table bordered striped compact>\n")
 	for _, coll := range db.CollectionStats {
 		fmt.Fprintf(&b, "<tr><td>%s</td><td>%s</td><td>%s</td></tr>\n", code(coll.Name), code(utils.FormatBytes(coll.StorageSize)), code(strconv.FormatInt(coll.Objects, 10)))
 	}
