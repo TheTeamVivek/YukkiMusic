@@ -96,6 +96,25 @@ func GetMediaDevices() (MediaDevices, error) {
 	}, nil
 }
 
+func GetGPUs() ([]GPUInfo, error) {
+	var buffer *C.ntg_gpu_info
+	var length C.size_t
+	if err := parseResult(C.ntg_get_gpus(&buffer, &length)); err != nil {
+		return nil, err
+	}
+	defer func() {
+		if buffer == nil {
+			return
+		}
+		raw := unsafe.Slice(buffer, int(length))
+		for i := range raw {
+			C.ntg_gpu_info_free(&raw[i])
+		}
+		C.ntg_bytes_free(unsafe.Pointer(buffer))
+	}()
+	return parseGPUInfoVector(buffer, length), nil
+}
+
 func GetMediaInfo(path string, streamMode StreamMode) (MediaInfo, error) {
 	pathC := C.CString(path)
 	defer C.free(unsafe.Pointer(pathC))

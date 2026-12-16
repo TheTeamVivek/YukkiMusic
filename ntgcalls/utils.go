@@ -227,6 +227,24 @@ func parseDeviceInfoVector(devices *C.ntg_device_info, size C.size_t) []DeviceIn
 	return result
 }
 
+func parseGPUInfoVector(gpus *C.ntg_gpu_info, size C.size_t) []GPUInfo {
+	if gpus == nil || size == 0 {
+		return nil
+	}
+	raw := unsafe.Slice(gpus, int(size))
+	result := make([]GPUInfo, len(raw))
+	for i, gpu := range raw {
+		result[i] = GPUInfo{
+			ID:         C.GoString(gpu.id),
+			Name:       C.GoString(gpu.name),
+			Decoders:   parseStringVector(gpu.decoders, gpu.decoders_len),
+			Encoders:   parseStringVector(gpu.encoders, gpu.encoders_len),
+			IsSoftware: bool(gpu.is_software),
+		}
+	}
+	return result
+}
+
 func parseMediaInfo(info C.ntg_media_info) MediaInfo {
 	result := MediaInfo{
 		Container:  C.GoString(info.container),

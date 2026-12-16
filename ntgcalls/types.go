@@ -120,6 +120,14 @@ const (
 	ConferenceCallType
 )
 
+type HDRMapping int
+
+const (
+	HDRMappingAuto HDRMapping = iota
+	HDRMappingCPU
+	HDRMappingOff
+)
+
 type (
 	ConnectionChangeCallback    func(chatID int64, state NetworkInfo)
 	StreamEndCallback           func(chatID int64, streamType StreamType, streamDevice StreamDevice)
@@ -149,6 +157,14 @@ type CallInfo struct {
 type DeviceInfo struct {
 	Name     string
 	Metadata string
+}
+
+type GPUInfo struct {
+	ID         string
+	Name       string
+	Decoders   []string
+	Encoders   []string
+	IsSoftware bool
 }
 
 type AudioInfo struct {
@@ -216,6 +232,10 @@ type VideoDescription struct {
 	FPS           uint8
 	KeepOpen      bool
 	Format        *Format
+	Decoder       string
+	Encoder       string
+	HDR           *HDRMapping
+	AdaptiveFPS   *bool
 }
 
 type DhConfig struct {
@@ -411,6 +431,19 @@ func (d StreamDevice) ParseToC() C.ntg_stream_device {
 	}
 }
 
+func (h HDRMapping) ParseToC() C.ntg_hdr_mapping {
+	switch h {
+	case HDRMappingAuto:
+		return C.NTG_HDR_MAPPING_AUTO
+	case HDRMappingCPU:
+		return C.NTG_HDR_MAPPING_CPU
+	case HDRMappingOff:
+		return C.NTG_HDR_MAPPING_OFF
+	default:
+		return C.NTG_HDR_MAPPING_AUTO
+	}
+}
+
 func (s MediaSegmentStatus) ParseToC() C.ntg_media_segment_part_status {
 	switch s {
 	case SegmentStatusNotReady:
@@ -477,6 +510,10 @@ func freeVideoDescriptionC(desc *C.ntg_video_description) {
 	}
 	C.free(unsafe.Pointer(desc.input))
 	C.free(unsafe.Pointer(desc.format))
+	C.free(unsafe.Pointer(desc.decoder))
+	C.free(unsafe.Pointer(desc.encoder))
+	C.free(unsafe.Pointer(desc.hdr))
+	C.free(unsafe.Pointer(desc.adaptive_fps))
 	C.free(unsafe.Pointer(desc))
 }
 
@@ -527,6 +564,24 @@ func (d *VideoDescription) ParseToC() C.ntg_video_description {
 		if ptr := C.malloc(C.size_t(unsafe.Sizeof(C.ntg_format(0)))); ptr != nil {
 			*(*C.ntg_format)(ptr) = d.Format.ParseToC()
 			x.format = (*C.ntg_format)(ptr)
+		}
+	}
+	if d.Decoder != "" {
+		x.decoder = C.CString(d.Decoder)
+	}
+	if d.Encoder != "" {
+		x.encoder = C.CString(d.Encoder)
+	}
+	if d.HDR != nil {
+		if ptr := C.malloc(C.size_t(unsafe.Sizeof(C.ntg_hdr_mapping(0)))); ptr != nil {
+			*(*C.ntg_hdr_mapping)(ptr) = d.HDR.ParseToC()
+			x.hdr = (*C.ntg_hdr_mapping)(ptr)
+		}
+	}
+	if d.AdaptiveFPS != nil {
+		if ptr := C.malloc(C.size_t(unsafe.Sizeof(C.bool(false)))); ptr != nil {
+			*(*C.bool)(ptr) = C.bool(*d.AdaptiveFPS)
+			x.adaptive_fps = (*C.bool)(ptr)
 		}
 	}
 	return x
